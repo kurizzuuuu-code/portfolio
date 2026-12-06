@@ -1737,7 +1737,7 @@
       const loader = new THREE.GLTFLoader();
       const loadGlbFallback = () => {
         try {
-          loader.load('../game/rigged-modelkurizu.glb', onOk, undefined, () => {});
+          loader.load('../game/rigged-modelkurizu.glb?v=12', onOk, undefined, () => {});
         } catch {}
       };
       if (global.PLAYER_MODEL_BASE64) {

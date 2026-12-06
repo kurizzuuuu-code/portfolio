@@ -1985,6 +1985,7 @@
       pendingWisteriaBot = false;
     }
     openDialog(gameDialog);
+    if (typeof syncPetGameWindowState === "function") syncPetGameWindowState();
     window.setTimeout(() => {
       try { gameIframe.focus(); } catch (error) { /* noop */ }
     }, 300);
@@ -2031,6 +2032,7 @@
       }
       unlockScroll();
       stopGame();
+      if (typeof syncPetGameWindowState === "function") syncPetGameWindowState();
       if (gameMusicWasOn) {
         gameMusicWasOn = false;
         play();
@@ -2207,9 +2209,30 @@
     if (urlInput) urlInput.value = "kurizu://games/wisteria-chess";
   }
 
+  let secretUtBossAudio = null;
+  function getSecretUtBossAudio() {
+    if (!secretUtBossAudio) {
+      secretUtBossAudio = new Audio("chess/wisteria-ut-boss.mp3");
+      secretUtBossAudio.loop = true;
+      secretUtBossAudio.volume = 0.46;
+      secretUtBossAudio.preload = "auto";
+    }
+    return secretUtBossAudio;
+  }
+  function stopSecretUtBossAudio() {
+    if (!secretUtBossAudio) return;
+    try {
+      secretUtBossAudio.pause();
+      secretUtBossAudio.currentTime = 0;
+    } catch (_) {}
+  }
+
   window.addEventListener("message", (event) => {
     const chessFrame = $("#chessIframe");
-    if (!chessFrame || event.source !== chessFrame.contentWindow) return;
+    const secretUtFrame = $("#secretUndertaleFrame");
+    const fromChess = Boolean(chessFrame && event.source === chessFrame.contentWindow);
+    const fromSecretUt = Boolean(secretUtFrame && event.source === secretUtFrame.contentWindow);
+    if (!fromChess && !fromSecretUt) return;
     const data = event.data;
     if (!data || data.type !== "kurizu-chess-egg") return;
     if (typeof data.rate === "number" && !document.body.classList.contains("is-wisteria-mad")) {
@@ -2218,19 +2241,69 @@
     if (typeof data.glitchIcons === "boolean") {
       setDesktopChessGlitch(data.glitchIcons);
     }
+    if (data.stage === "undertale-music-start" && fromSecretUt) {
+      try { bgAudio?.pause(); } catch (_) {}
+      document.querySelectorAll("audio").forEach((a) => {
+        try { if (!a.paused) a.pause(); } catch (_) {}
+      });
+      const bossA = getSecretUtBossAudio();
+      try {
+        bossA.muted = false;
+        bossA.volume = 0.46;
+        bossA.currentTime = 0;
+        bossA.play().catch(() => {});
+      } catch (_) {}
+      return;
+    }
+    if (data.stage === "undertale-music-stop" && fromSecretUt) {
+      stopSecretUtBossAudio();
+      return;
+    }
+    if (data.stage === "undertale-exit" && fromSecretUt) {
+      stopSecretUtBossAudio();
+      $("#secretUndertaleOverlay")?.remove();
+      petSay("ok ok you won sheesh..", 4200);
+      return;
+    }
     const urlInput = $("#chessUrlInput");
-    if (urlInput) {
-      if (data.stage === "snap-backrooms") {
+    if (data.stage === "snap-backrooms") {
+      if (urlInput && fromChess) {
         urlInput.value = data.realm === "level0"
           ? "kurizu://games/wisteria-chess-level0"
           : "kurizu://games/wisteria-chess-plains";
-      } else if (data.stage === "caught-close-site") {
-        triggerWebsiteShutdownByWisteria();
-      } else if (data.stage === "pc-restart-reset") {
-        triggerWebsiteResetByPcRestart();
-      } else if (data.stage === "reset") {
-        urlInput.value = "kurizu://games/wisteria-chess";
       }
+    } else if (data.stage === "undertale-enter") {
+      if (urlInput && fromChess) urlInput.value = "kurizu://games/wisteria-chess-undertale";
+      try { bgAudio?.pause(); } catch (_) {}
+      document.querySelectorAll("audio").forEach((a) => {
+        try { if (!a.paused) a.pause(); } catch (_) {}
+      });
+    } else if (data.stage === "caught-close-site") {
+      stopSecretUtBossAudio();
+      $("#secretUndertaleOverlay")?.remove();
+      triggerWebsiteShutdownByWisteria(data.reason);
+    } else if (data.stage === "pc-restart-reset") {
+      triggerWebsiteResetByPcRestart();
+    } else if (data.stage === "reset") {
+      if (urlInput && fromChess) urlInput.value = "kurizu://games/wisteria-chess";
+    }
+  });
+
+  window.addEventListener("message", (event) => {
+    const lsFrame = $("#lastStandIframe");
+    if (!lsFrame || event.source !== lsFrame.contentWindow) return;
+    const data = event.data;
+    if (!data || data.type !== "kurizu-laststand-bsod-close") return;
+    const info = managedWindows.get("laststand");
+    if (info) {
+      info.el.classList.remove("is-maximized", "is-minimized", "is-focused");
+      info.el.classList.add("is-closed");
+      lsFrame.src = "about:blank";
+      updateTaskbarTray();
+    }
+    toast("BSOD! MALFOID.EXE deleted System32 & closed last_stand.exe!");
+    if (typeof petSay === "function") {
+      petSay("WAAAH!! MALFOID.EXE BSOD'd last_stand.exe!! ask me to play last stand again to reboot it!! 💀💙", 4600);
     }
   });
 
@@ -2393,7 +2466,8 @@
     rafId = requestAnimationFrame(tickGlitch);
   }
 
-  function triggerWebsiteShutdownByWisteria() {
+  function triggerWebsiteShutdownByWisteria(reasonText) {
+    const shutdownSubtitle = String(reasonText || "wisteria caught you in level 0.");
     runMemzGlitchOverlay({
       headerText: "KURIZU.EXE // FATAL_ERR_0x000",
       accentColor: "#c084fc",
@@ -2457,7 +2531,7 @@
       <div style="display:flex;flex-direction:column;align-items:center;gap:14px;padding:24px;">
         <div style="width:min(90vw,420px);height:2px;background:linear-gradient(90deg,transparent,#ff2a6d,#fff,#ff2a6d,transparent);box-shadow:0 0 24px #ff2a6d;"></div>
         <div style="font-size:16px;letter-spacing:0.2em;color:#ff2a6d;font-weight:700;">CONNECTION TERMINATED</div>
-        <div style="font-size:12px;letter-spacing:0.1em;color:#c084fc;opacity:0.8;">wisteria caught you in level 0.</div>
+        <div style="font-size:12px;letter-spacing:0.1em;color:#c084fc;opacity:0.8;">${shutdownSubtitle}</div>
       </div>
     `;
     document.body.appendChild(ov);
@@ -2479,10 +2553,20 @@
     const raw = input.value.trim().toLowerCase();
     input.blur();
 
-    if (/level[-_\s]?0|lvl[-_\s]?0|lobby/.test(raw)) {
+    if (/undertale|ut[-_\s]?battle|full[-_\s]?control[-_\s]?boss/.test(raw)) {
+      input.value = "kurizu://games/wisteria-chess-undertale";
+      if (!frame.getAttribute("src") || frame.getAttribute("src") === "about:blank") {
+        frame.src = "chess/index.html?windowed=1&egg=undertale&v=37";
+      } else {
+        try {
+          frame.contentWindow?.postMessage({ type: "kurizu-chess-cmd", action: "trigger-undertale" }, "*");
+        } catch (_) {}
+      }
+      frame.focus();
+    } else if (/level[-_\s]?0|lvl[-_\s]?0|lobby/.test(raw)) {
       input.value = "kurizu://games/wisteria-chess-level0";
       if (!frame.getAttribute("src") || frame.getAttribute("src") === "about:blank") {
-        frame.src = "chess/index.html?windowed=1&egg=level0";
+        frame.src = "chess/index.html?windowed=1&egg=level0&v=37";
       } else {
         try {
           frame.contentWindow?.postMessage({ type: "kurizu-chess-cmd", action: "trigger-snap-level0" }, "*");
@@ -2492,7 +2576,7 @@
     } else if (/plains|level[-_\s]?94|backrooms|snap/.test(raw)) {
       input.value = "kurizu://games/wisteria-chess-plains";
       if (!frame.getAttribute("src") || frame.getAttribute("src") === "about:blank") {
-        frame.src = "chess/index.html?windowed=1&egg=plains";
+        frame.src = "chess/index.html?windowed=1&egg=plains&v=37";
       } else {
         try {
           frame.contentWindow?.postMessage({ type: "kurizu-chess-cmd", action: "trigger-snap-plains" }, "*");
@@ -2502,7 +2586,7 @@
     } else if (/wisteria-chess|chess/.test(raw)) {
       input.value = "kurizu://games/wisteria-chess";
       if (!frame.getAttribute("src") || frame.getAttribute("src") === "about:blank") {
-        frame.src = "chess/index.html?windowed=1";
+        frame.src = "chess/index.html?windowed=1&v=37";
       } else {
         try {
           frame.contentWindow?.postMessage({ type: "kurizu-chess-cmd", action: "reset-chess" }, "*");
@@ -3309,6 +3393,16 @@
         <circle cx="20.5" cy="14" r="1.7" fill="#1e0936"/>
       </svg>`,
     },
+    "win-laststand": {
+      bg: "linear-gradient(145deg, #ec4899, #4c1d95)",
+      svg: `<svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <path d="M35 8 23 20l5 5L40 13V8h-5Z" fill="#fde047" stroke="#1e0936" stroke-width="2.3" stroke-linejoin="round"/>
+        <path d="m19 24-6 6 3 3 6-6" fill="#ff5ea8" stroke="#1e0936" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="m17 19 12 12" stroke="#bef264" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M13 8 25 20l-5 5L8 13V8h5Z" fill="#c084fc" stroke="#1e0936" stroke-width="2.3" stroke-linejoin="round"/>
+        <circle cx="24" cy="36" r="4" fill="#22d3ee" stroke="#1e0936" stroke-width="2"/>
+      </svg>`,
+    },
   };
 
   function getCustomAppIcon(id) {
@@ -3482,7 +3576,7 @@
     if (!grids.length) return;
     const allItems = getDesktopShortcutItems();
     // Main desktop shows only the folders & system icons (including the my_apps.dir folder);
-    // Opening my_apps.dir reveals the 9 apps made by Kurizu!
+    // Opening my_apps.dir reveals the apps made by Kurizu (and a few open-source picks).
     const desktopOnlyItems = allItems.filter((item) => item.kind === "os-win");
     const myAppsOnlyItems = allItems.filter((item) => item.kind !== "os-win");
     const statusEl = $("#desktopSelectionStatus");
@@ -3593,6 +3687,16 @@
     updateTaskbarTray();
   }
 
+  function syncPetGameWindowState() {
+    const gameIds = ["laststand", "chess"];
+    const anyGameWindowOpen = gameIds.some((gid) => {
+      const info = managedWindows.get(gid);
+      return Boolean(info && !info.el.classList.contains("is-closed") && !info.el.classList.contains("is-minimized"));
+    });
+    const modalOpen = Boolean(gameDialog && gameDialog.open);
+    document.body.classList.toggle("is-playing-game", anyGameWindowOpen || modalOpen);
+  }
+
   function openDesktopWindow(id) {
     if (document.body.classList.contains("is-wisteria-mad")) {
       const madInput = $("#madCmdInput");
@@ -3622,10 +3726,16 @@
     } else if (id === "chess") {
       const frame = $("#chessIframe");
       if (frame && (!frame.getAttribute("src") || frame.getAttribute("src") === "about:blank")) {
-        frame.src = "chess/index.html?windowed=1";
+        frame.src = "chess/index.html?windowed=1&v=37";
       }
       window.setTimeout(nudgePetOutsideChessWindow, 40);
+    } else if (id === "laststand") {
+      const frame = $("#lastStandIframe");
+      if (frame && (!frame.getAttribute("src") || frame.getAttribute("src") === "about:blank")) {
+        frame.src = "last-stand/index.html?windowed=1&v=37";
+      }
     }
+    syncPetGameWindowState();
   }
 
   function restoreWindowById(id) {
@@ -3652,6 +3762,7 @@
       `);
     });
     tray.innerHTML = pills.join("");
+    syncPetGameWindowState();
   }
 
   function restoreAllDesktopWindows() {
@@ -3715,9 +3826,12 @@
 
       listEl.innerHTML = filtered.map((it) => {
         const iconMeta = getCustomAppIcon(it.id);
+        const artMarkup = iconMeta.img
+          ? `<img src="${esc(iconMeta.img)}" alt="" loading="lazy">`
+          : (iconMeta.svg || "");
         return `
         <button type="button" class="start-prog-btn" role="menuitem" data-start-app="${esc(it.id)}">
-          <span class="start-prog-btn__art" style="--icon-bg:${esc(iconMeta.bg)}">${iconMeta.svg}</span>
+          <span class="start-prog-btn__art${iconMeta.img ? " start-prog-btn__art--img" : ""}" style="--icon-bg:${esc(iconMeta.bg)}">${artMarkup}</span>
           <span class="start-prog-btn__text">
             <strong>${esc(it.title)}</strong>
             <small>${esc(it.subtitle)}</small>
@@ -3780,6 +3894,7 @@
       { id: "profile", sel: ".profile-card", title: "profile.card", startOpen: true },
       { id: "dropship", sel: "#dropshipWindow", title: "kurizu.dropship", startOpen: false },
       { id: "chess", sel: "#chessWindow", title: "wisteria_chess.exe", startOpen: false },
+      { id: "laststand", sel: "#lastStandWindow", title: "last_stand.exe", startOpen: false },
       { id: "app", sel: "#appWindow", title: "case_study.exe", startOpen: false },
       { id: "launchpad", sel: "#desktopLaunchpad", title: "my_apps.dir", startOpen: false },
     ];
@@ -4154,6 +4269,7 @@
   const PET_MAD_KEY = "kurizu.wisteriaMad";
   const PET_MAD_STARE_SPRITE = "assets/Pet/poke animation/SampleCharacter7_Hurt_2026-11-17-16-32-43.webp";
   let petIsMad = false;
+  let petWasAppeasedOnce = false;
   let petPokeCount = 0;
   let petPokeDecayTimer = 0;
   let petMadTimers = [];
@@ -4354,6 +4470,7 @@
 
     window.setTimeout(() => {
       petIsMad = false;
+      petWasAppeasedOnce = true;
       petPokeCount = 0;
       try { window.localStorage.removeItem(PET_MAD_KEY); } catch (_) {}
 
@@ -4877,6 +4994,52 @@
     petActionTimer = window.setTimeout(() => { petBusy = false; petToIdle(); }, 900);
   }
 
+  function triggerSecretUndertaleBossFromPet() {
+    petWasAppeasedOnce = false;
+    petPokeCount = 0;
+    petStopWalk();
+    petBusy = true;
+    playSfx("error");
+    // Unlock boss theme Audio synchronously inside this user poke gesture so autoplay NEVER blocks it!
+    try {
+      const bossA = getSecretUtBossAudio();
+      bossA.muted = true;
+      bossA.play().then(() => {
+        bossA.pause();
+        bossA.currentTime = 0;
+        bossA.muted = false;
+      }).catch(() => { bossA.muted = false; });
+    } catch (_) {}
+    if (petImg) petImg.src = petSrc(PET_MAD_STARE_SPRITE);
+    document.body.classList.remove("is-wisteria-poke-warn");
+    void document.body.offsetWidth;
+    document.body.classList.add("is-wisteria-poke-warn");
+    petSay("...you poked me AGAIN?! after i literally just forgave you?! ...okay. THAT'S IT.", 3000);
+
+    window.setTimeout(() => {
+      document.body.classList.remove("is-wisteria-poke-warn");
+      petBusy = false;
+      petToIdle();
+
+      // Launch fullscreen Undertale Boss Battle directly over the desktop (NO chess window!)
+      $("#secretUndertaleOverlay")?.remove();
+      const wrap = document.createElement("div");
+      wrap.id = "secretUndertaleOverlay";
+      wrap.style.cssText =
+        "position:fixed;inset:0;z-index:99995;background:transparent;pointer-events:auto;";
+      const frame = document.createElement("iframe");
+      frame.id = "secretUndertaleFrame";
+      frame.title = "Wisteria Secret Undertale Boss Battle";
+      frame.allow = "autoplay";
+      frame.style.cssText =
+        "width:100%;height:100%;border:0;display:block;background:transparent;";
+      frame.src = "chess/index.html?windowed=1&egg=undertale&standalone=1&source=pet&v=60";
+      wrap.appendChild(frame);
+      document.body.appendChild(wrap);
+      try { frame.focus(); } catch (_) {}
+    }, 1250);
+  }
+
   function poke() {
     if (petIsMad) {
       setPetSilentStare();
@@ -4897,9 +5060,13 @@
 
     updatePetHappyUI(-15);
 
-    // 5th poke snaps Wisteria into full Mad Mode!
+    // 5th poke: 1st time opens wisteria_revenge.bat; 2nd time (after appeasing with RAM/cookies) skips .bat and launches Secret Undertale Boss Battle!
     if (petPokeCount >= 5) {
-      triggerPetMadMode({ fromReload: false });
+      if (petWasAppeasedOnce) {
+        triggerSecretUndertaleBossFromPet();
+      } else {
+        triggerPetMadMode({ fromReload: false });
+      }
       return;
     }
 
@@ -4922,7 +5089,12 @@
       document.body.classList.add("is-wisteria-poke-warn");
       if (petImg) petImg.src = petSrc(PET_MAD_STARE_SPRITE);
       rampMusicPlaybackRate(0.84, 300);
-      petSay("FINAL WARNING. one more poke and i'm deleting your desktop.", 3600);
+      petSay(
+        petWasAppeasedOnce
+          ? "FINAL WARNING. no wisteria_revenge.bat this time — one more poke and you're fighting ME."
+          : "FINAL WARNING. one more poke and i'm deleting your desktop.",
+        3600
+      );
     } else {
       petSay(petPick(petBubblesFor("poke")) || "stop poking me!!");
     }
@@ -5180,10 +5352,22 @@
 
     // Chess vs Wisteria
     if (/\bchess\b/i.test(raw)) {
-      if (petSay("opening wisteria_chess.exe!! I'll move the pieces with my actual 3D hands!! ♟️✨", 3600)) {
-        openDesktopWindow("chess");
-      }
-      return "♟️ Let's play! Launching **Wisteria 3D Chess** (`chess.exe`) — pick **Easy**, **Medium**, **Hard**, or **Grandmaster** and face me across the board!";
+      petSay("opening wisteria_chess.exe!! I'll move the pieces with my actual 3D hands!! ♟️✨", 3600);
+      openDesktopWindow("chess");
+      return {
+        kind: "chat",
+        reply: "♟️ Let's play! Launching Wisteria 3D Chess (wisteria_chess.exe) — pick Easy, Medium, Hard, or Grandmaster and face me across the board!",
+      };
+    }
+
+    // Wisteria: Last Stand 3D Survivor (Secret Gamemode via Wisteria Chat!)
+    if (/\b(last\s*stand|laststand|secret\s*(game|mode|gamemode)|vampire|survivor|virus\s*game|gremlin\s*boss)\b/i.test(raw)) {
+      petSay("shhh!! secret gamemode unlocked!! arming my Rocket Blaster & warping to last_stand.exe!! ⚔️💜", 3800);
+      openDesktopWindow("laststand");
+      return {
+        kind: "chat",
+        reply: "⚡ [SECRET GAMEMODE UNLOCKED] Taking you to Wisteria: Last Stand (last_stand.exe)! Defend the Magic Tree Core against the Gun-Bots, Malfoid.exe, and Gremlin.exe! ⚔️💜",
+      };
     }
 
     // 14. Projects (AIPET, pixify, wobble, malfoy, forest run, ai blocker, etc.)
@@ -5252,11 +5436,44 @@
     return facts.length ? facts[Math.floor(Math.random() * facts.length)] : "i vibed really hard today.";
   }
 
+  function launchSecretLevelEditor() {
+    $("#secretUndertaleOverlay")?.remove();
+    const wrap = document.createElement("div");
+    wrap.id = "secretUndertaleOverlay";
+    wrap.style.cssText =
+      "position:fixed;inset:0;z-index:99995;background:#000;pointer-events:auto;";
+    const frame = document.createElement("iframe");
+    frame.id = "secretUndertaleFrame";
+    frame.title = "Wisteria Secret Undertale Level Designer";
+    frame.allow = "autoplay";
+    frame.style.cssText =
+      "width:100%;height:100%;border:0;display:block;background:#000;";
+    frame.src = "chess/index.html?windowed=1&egg=undertale&standalone=1&source=editor&v=60";
+    wrap.appendChild(frame);
+    document.body.appendChild(wrap);
+    try { frame.focus(); } catch (_) {}
+  }
+
   function sendPetChat(raw) {
     const value = (raw || "").trim();
     if (!value) return;
     if (petChatInput) petChatInput.value = "";
     chatPush("user", value);
+    // Secret: asking Wisteria to make/design your own custom Undertale level unlocks the Secret Level Designer!
+    if (/\b(my own|custom)\s*(level|boss|stage|map|fight|attack)\b|\b(make|create|design|build|edit)\b.*\b(level|boss|stage|map)\b|\b(level editor|level maker|boss maker)\b/i.test(value)) {
+      chatPush("bot", "oh?? you wanna make your own boss level?! hehe~ okay fine, i'll lend you my secret attack editor... don't make it impossible!! ♡");
+      try {
+        secretUtBossAudio.currentTime = 0;
+        secretUtBossAudio.volume = 0;
+        const p = secretUtBossAudio.play();
+        if (p && p.then) p.then(() => { secretUtBossAudio.pause(); secretUtBossAudio.currentTime = 0; }).catch(() => {});
+      } catch (_) {}
+      window.setTimeout(() => {
+        chatClose();
+        launchSecretLevelEditor();
+      }, 950);
+      return;
+    }
     const target = resolvePetCommand(value);
     if (target) {
       chatPush("bot", target.reply);
@@ -5528,6 +5745,7 @@
   const OP_LOCK_DURATION_MS = 15 * 60 * 1000;
 
   let activeReviewRefresh = null;
+  let activeNotifOperatorRefresh = null;
 
   function loadOpSession() {
     try {
@@ -5741,6 +5959,9 @@
 
     if (typeof activeReviewRefresh === "function") {
       activeReviewRefresh();
+    }
+    if (typeof activeNotifOperatorRefresh === "function") {
+      activeNotifOperatorRefresh();
     }
   }
 
@@ -6658,6 +6879,501 @@
   }
 
   syncAllReviewSummaries();
+
+  /* ============================================================
+     LIVE SITE UPDATES & FIXES NOTIFICATIONS + AURA CLASH <aura-toast>
+     ============================================================ */
+  function initSiteNotifications() {
+    const NOTIF_API = REVIEWS_API.replace(/\/api\/reviews\/?$/, "/api/notifications");
+    const NOTIF_CACHE_KEY = "kurizu_site_notifications_v1";
+    const NOTIF_SEEN_KEY = "kurizu_seen_notifs_v1";
+
+    const bellBtn = $("#notifBellBtn");
+    const badgeEl = $("#notifBadge");
+    const panelEl = $("#notifPanel");
+    const closeBtn = $("#notifCloseBtn");
+    const refreshBtn = $("#notifRefreshBtn");
+    const listEl = $("#notifList");
+    const composerForm = $("#notifOpComposer");
+    const typeInput = $("#notifTypeInput");
+    const appInput = $("#notifAppInput");
+    const headingInput = $("#notifHeadingInput");
+    const messageInput = $("#notifMessageInput");
+    const durationInput = $("#notifDurationInput");
+    const composerStatus = $("#notifComposerStatus");
+    const sendBtn = $("#notifSendBtn");
+    const auraToast = $("#siteAuraToast");
+    const gateOpenBtn = $("#kurizuOpenNotifComposerBtn");
+
+    const auraDock = $("#auraNotifDock");
+
+    if (!bellBtn || !panelEl || !listEl) return;
+
+    // Match Aura Clash theme to Kurizu's purple midnight desktop
+    if (!document.documentElement.dataset.auraTheme) {
+      document.documentElement.dataset.auraTheme = "dark";
+    }
+
+    function polishAuraShadow() {
+      const sr = auraToast?.shadowRoot;
+      if (!sr || sr.querySelector("#kurizuAuraCleanStyle")) return;
+      const st = document.createElement("style");
+      st.id = "kurizuAuraCleanStyle";
+      st.textContent = `
+        .nm-send, .line, .nm .dim { display: none !important; }
+        .ac-body, .cell, .stage, .nm-outer, .nm, .ac-body.dark .nm {
+          background: transparent !important;
+          border: none !important;
+          box-shadow: none !important;
+          padding: 0 !important;
+          min-height: 0 !important;
+          pointer-events: none !important;
+        }
+        .nm {
+          height: 152px !important;
+          overflow: visible !important;
+        }
+        .nm .toast-slot {
+          pointer-events: none !important;
+        }
+        .nm .toast, .nm .toast button {
+          pointer-events: auto !important;
+        }
+      `;
+      sr.appendChild(st);
+    }
+
+    let notifications = [];
+    let panelOpen = false;
+    let auraQueue = [];
+    let currentAuraId = null;
+    let hideDockTimer = 0;
+    let bc = null;
+    try {
+      if ("BroadcastChannel" in window) bc = new BroadcastChannel("kurizu_live_notifications");
+    } catch (_) {}
+
+    function loadLocalNotifs() {
+      try {
+        const raw = window.localStorage.getItem(NOTIF_CACHE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveLocalNotifs(list) {
+      try {
+        window.localStorage.setItem(NOTIF_CACHE_KEY, JSON.stringify(list));
+      } catch (_) {}
+    }
+
+    function getSeenSet() {
+      try {
+        const raw = window.sessionStorage.getItem(NOTIF_SEEN_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return new Set(Array.isArray(arr) ? arr : []);
+      } catch (_) {
+        return new Set();
+      }
+    }
+
+    function markSeen(id) {
+      if (!id) return;
+      const set = getSeenSet();
+      set.add(id);
+      try {
+        window.sessionStorage.setItem(NOTIF_SEEN_KEY, JSON.stringify([...set].slice(-80)));
+      } catch (_) {}
+    }
+
+    function pruneExpired(list) {
+      const now = Date.now();
+      return (Array.isArray(list) ? list : [])
+        .filter((n) => n && typeof n === "object" && Number(n.expiresAt) > now)
+        .sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+    }
+
+    function formatRemaining(expiresAt) {
+      const diff = Math.max(0, Number(expiresAt) - Date.now());
+      const mins = Math.ceil(diff / 60000);
+      if (mins < 60) return `${mins}m left`;
+      const hrs = Math.ceil(diff / 3600000);
+      if (hrs < 48) return `${hrs}h left`;
+      const days = Math.ceil(diff / 86400000);
+      if (days < 45) return `${days}d left`;
+      const months = Math.max(1, Math.round(days / 30));
+      return `${months}mo left`;
+    }
+
+    function formatAgo(createdAt) {
+      const diff = Math.max(0, Date.now() - Number(createdAt || Date.now()));
+      const mins = Math.floor(diff / 60000);
+      if (mins < 1) return "just now";
+      if (mins < 60) return `${mins}m ago`;
+      const hrs = Math.floor(mins / 60);
+      if (hrs < 24) return `${hrs}h ago`;
+      const days = Math.floor(hrs / 24);
+      return `${days}d ago`;
+    }
+
+    function pulseBell() {
+      bellBtn.classList.remove("is-popping");
+      void bellBtn.offsetWidth;
+      bellBtn.classList.add("is-popping");
+    }
+
+    function showAuraToast(item, { force = false } = {}) {
+      if (!auraToast || !item) return;
+      const headingText = `${item.type || "UPDATE"} · ${item.heading || item.app || "kurizu.exe"}`;
+      const bodyText = item.app && item.app !== "Website"
+        ? `[${item.app}] ${item.message || ""}`
+        : (item.message || "");
+
+      if (!force && auraToast.open && currentAuraId && currentAuraId !== item.id) {
+        if (!auraQueue.some((q) => q.id === item.id)) auraQueue.push(item);
+        return;
+      }
+
+      const trigger = () => {
+        window.clearTimeout(hideDockTimer);
+        polishAuraShadow();
+        if (auraDock) auraDock.classList.add("is-active");
+        currentAuraId = item.id || null;
+        auraToast.setAttribute("heading", headingText);
+        const headingEl = auraToast.shadowRoot?.querySelector(".toast b");
+        if (headingEl) headingEl.textContent = headingText;
+        if (typeof auraToast.arrive === "function") {
+          auraToast.arrive(bodyText);
+        }
+        pulseBell();
+      };
+
+      if (window.customElements && !window.customElements.get("aura-toast")) {
+        // Fallback: dynamically load classic build if module script was blocked (e.g. file:// or strict CSP)
+        if (!document.querySelector('script[data-aura-classic-fallback]')) {
+          const fb = document.createElement("script");
+          fb.src = "aura-clash-ui/toast/toast.classic.js";
+          fb.dataset.auraClassicFallback = "1";
+          document.head.appendChild(fb);
+        }
+        window.customElements.whenDefined("aura-toast").then(() => {
+          window.setTimeout(trigger, 60);
+        });
+      } else {
+        trigger();
+      }
+    }
+
+    auraToast?.addEventListener("aura-dismiss", () => {
+      if (currentAuraId) {
+        markSeen(currentAuraId);
+        currentAuraId = null;
+      }
+      renderNotifications();
+      if (auraQueue.length) {
+        const next = auraQueue.shift();
+        window.setTimeout(() => showAuraToast(next, { force: true }), 650);
+      } else {
+        hideDockTimer = window.setTimeout(() => {
+          if (auraDock && !auraToast?.open) auraDock.classList.remove("is-active");
+        }, 760);
+      }
+    });
+
+    function updateBadge() {
+      const seen = getSeenSet();
+      const activeCount = notifications.length;
+      const unreadCount = notifications.filter((n) => !seen.has(n.id)).length;
+      const count = unreadCount > 0 ? unreadCount : activeCount;
+      if (badgeEl) {
+        badgeEl.hidden = count === 0;
+        badgeEl.textContent = count > 9 ? "9+" : String(count);
+        badgeEl.classList.toggle("is-unread", unreadCount > 0);
+      }
+      bellBtn.classList.toggle("has-notifs", activeCount > 0);
+      bellBtn.classList.toggle("has-unread", unreadCount > 0);
+    }
+
+    function renderNotifications() {
+      notifications = pruneExpired(notifications);
+      const isOp = isOperatorLoggedIn();
+      if (composerForm) composerForm.hidden = !isOp;
+      updateBadge();
+
+      if (!notifications.length) {
+        listEl.innerHTML = `<p class="notif-list__empty">no active updates or fixes right now ♡${isOp ? "<br><small>use the operator broadcast box above to push one live!</small>" : ""}</p>`;
+        return;
+      }
+
+      const seen = getSeenSet();
+      listEl.innerHTML = notifications.map((n) => {
+        const typeKey = String(n.type || "UPDATE").toLowerCase();
+        const isUnread = !seen.has(n.id);
+        return `
+          <article class="notif-card${isUnread ? " is-unread" : ""}" role="listitem" data-notif-id="${esc(n.id)}">
+            <div class="notif-card__top">
+              <span class="notif-pill notif-pill--${esc(typeKey)}">${esc(n.type || "UPDATE")}</span>
+              <span class="notif-card__app">${esc(n.app || "Website")}</span>
+              <span class="notif-card__exp" title="Auto-expires">${esc(formatRemaining(n.expiresAt))}</span>
+            </div>
+            <h4 class="notif-card__heading">${esc(n.heading || "Site Update")}</h4>
+            <p class="notif-card__msg">${esc(n.message || "")}</p>
+            <div class="notif-card__foot">
+              <span class="notif-card__meta">by kurizu · ${esc(formatAgo(n.createdAt))}</span>
+              <div class="notif-card__actions">
+                <button type="button" class="notif-mini-btn" data-notif-replay="${esc(n.id)}" title="Replay Aura Clash cut-in">⚡ cut-in</button>
+                ${isOp ? `<button type="button" class="notif-mini-btn notif-mini-btn--del" data-notif-del="${esc(n.id)}" title="Delete notification (operator)">delete</button>` : ""}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function setPanelOpen(open) {
+      panelOpen = Boolean(open);
+      panelEl.hidden = !panelOpen;
+      bellBtn.setAttribute("aria-expanded", String(panelOpen));
+      if (panelOpen) {
+        playSfx("pop");
+        setStartMenu(false);
+        renderNotifications();
+      }
+    }
+
+    bellBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      setPanelOpen(!panelOpen);
+    });
+    closeBtn?.addEventListener("click", () => setPanelOpen(false));
+    refreshBtn?.addEventListener("click", () => {
+      playSfx("click");
+      fetchNotifications({ announceNew: true });
+    });
+
+    gateOpenBtn?.addEventListener("click", () => {
+      if (kurizuGateDialog?.open) kurizuGateDialog.close();
+      setPanelOpen(true);
+      window.setTimeout(() => headingInput?.focus(), 60);
+    });
+
+    document.addEventListener("click", (e) => {
+      if (panelOpen && !panelEl.contains(e.target) && !bellBtn.contains(e.target)) {
+        setPanelOpen(false);
+      }
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && panelOpen) setPanelOpen(false);
+    });
+
+    listEl.addEventListener("click", async (e) => {
+      const replayBtn = e.target.closest("[data-notif-replay]");
+      if (replayBtn) {
+        const item = notifications.find((n) => n.id === replayBtn.dataset.notifReplay);
+        if (item) {
+          playSfx("powerup");
+          showAuraToast(item, { force: true });
+        }
+        return;
+      }
+
+      const delBtn = e.target.closest("[data-notif-del]");
+      if (delBtn) {
+        if (!isOperatorLoggedIn()) {
+          toast("operator login required ★");
+          return;
+        }
+        const id = delBtn.dataset.notifDel;
+        notifications = notifications.filter((n) => n.id !== id);
+        saveLocalNotifs(notifications);
+        renderNotifications();
+        try {
+          bc?.postMessage({ type: "sync", notifications });
+        } catch (_) {}
+        try {
+          const res = await fetch(`${NOTIF_API}?id=${encodeURIComponent(id)}`, {
+            method: "DELETE",
+            mode: "cors",
+            headers: { "Content-Type": "application/json", ...getOpAuthHeaders() },
+          });
+          if (res.ok) {
+            const data = await res.json().catch(() => ({}));
+            if (Array.isArray(data.notifications)) {
+              notifications = pruneExpired(data.notifications);
+              saveLocalNotifs(notifications);
+              renderNotifications();
+            }
+          }
+        } catch (_) {}
+        toast("notification deleted ★");
+      }
+    });
+
+    composerForm?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!isOperatorLoggedIn()) {
+        toast("only kurizu (operator) can send live notifications ★");
+        return;
+      }
+      const type = typeInput ? typeInput.value : "UPDATE";
+      const app = appInput ? appInput.value : "Website";
+      const heading = (headingInput?.value || "").trim();
+      const message = (messageInput?.value || "").trim();
+      const durationMs = Number(durationInput?.value || 86400000);
+      if (!heading || !message) {
+        if (composerStatus) composerStatus.textContent = "add heading & message first!";
+        return;
+      }
+
+      const now = Date.now();
+      const newItem = {
+        id: `n_${now.toString(36)}_${Math.random().toString(36).slice(2, 7)}`,
+        type,
+        app,
+        heading,
+        message,
+        createdAt: now,
+        expiresAt: now + durationMs,
+        durationMs,
+        author: "kurizu",
+      };
+
+      if (sendBtn) sendBtn.disabled = true;
+      if (composerStatus) composerStatus.textContent = "broadcasting live...";
+
+      // Optimistically show & trigger the Aura Clash cut-in right away
+      notifications = pruneExpired([newItem, ...notifications]);
+      saveLocalNotifs(notifications);
+      renderNotifications();
+      if (headingInput) headingInput.value = "";
+      if (messageInput) messageInput.value = "";
+      playSfx("powerup");
+      showAuraToast(newItem, { force: true });
+      try {
+        bc?.postMessage({ type: "push", item: newItem, notifications });
+      } catch (_) {}
+
+      let syncedServer = false;
+      try {
+        const res = await fetch(NOTIF_API, {
+          method: "POST",
+          mode: "cors",
+          headers: { "Content-Type": "application/json", ...getOpAuthHeaders() },
+          body: JSON.stringify(newItem),
+        });
+        if (res.ok) {
+          const data = await res.json().catch(() => ({}));
+          if (Array.isArray(data.notifications)) {
+            notifications = pruneExpired(data.notifications);
+            saveLocalNotifs(notifications);
+            renderNotifications();
+            syncedServer = true;
+          }
+        }
+      } catch (_) {}
+
+      if (composerStatus) {
+        composerStatus.textContent = syncedServer ? "sent live to all visitors! ⚡" : "saved & pushed locally! ⚡";
+      }
+      if (sendBtn) sendBtn.disabled = false;
+    });
+
+    async function fetchNotifications({ announceNew = false } = {}) {
+      const prevIds = new Set(notifications.map((n) => n.id));
+      let merged = pruneExpired(loadLocalNotifs());
+
+      try {
+        const res = await fetch(NOTIF_API, { mode: "cors", cache: "no-store" });
+        if (res.ok) {
+          const data = await res.json().catch(() => ({}));
+          if (Array.isArray(data.notifications)) {
+            const byId = new Map();
+            data.notifications.forEach((n) => { if (n && n.id) byId.set(n.id, n); });
+            // Keep locally created offline-operator notifications if not yet expired
+            merged.forEach((n) => { if (n && n.id && !byId.has(n.id)) byId.set(n.id, n); });
+            merged = pruneExpired([...byId.values()]);
+            saveLocalNotifs(merged);
+          }
+        }
+      } catch (_) {}
+
+      notifications = merged;
+      renderNotifications();
+
+      if (announceNew && notifications.length) {
+        const seen = getSeenSet();
+        const unseen = notifications.filter((n) => !seen.has(n.id) && !prevIds.has(n.id));
+        if (unseen.length) {
+          pulseBell();
+          const [first, ...rest] = unseen;
+          rest.forEach((item) => {
+            if (!auraQueue.some((q) => q.id === item.id)) auraQueue.push(item);
+          });
+          showAuraToast(first);
+        }
+      }
+    }
+
+    if (bc) {
+      bc.onmessage = (ev) => {
+        const msg = ev.data;
+        if (!msg) return;
+        if (Array.isArray(msg.notifications)) {
+          notifications = pruneExpired(msg.notifications);
+          saveLocalNotifs(notifications);
+          renderNotifications();
+        }
+        if (msg.type === "push" && msg.item) {
+          showAuraToast(msg.item, { force: true });
+        }
+      };
+    }
+
+    window.addEventListener("storage", (ev) => {
+      if (ev.key === NOTIF_CACHE_KEY) {
+        const next = pruneExpired(loadLocalNotifs());
+        const prevIds = new Set(notifications.map((n) => n.id));
+        const newest = next.find((n) => !prevIds.has(n.id));
+        notifications = next;
+        renderNotifications();
+        if (newest) showAuraToast(newest, { force: true });
+      }
+    });
+
+    activeNotifOperatorRefresh = () => renderNotifications();
+
+    // Load immediately on site open; announce unseen active notifications on the right side!
+    notifications = pruneExpired(loadLocalNotifs());
+    renderNotifications();
+    window.setTimeout(() => {
+      const seen = getSeenSet();
+      const localUnseen = notifications.filter((n) => !seen.has(n.id));
+      if (localUnseen.length) {
+        const [first, ...rest] = localUnseen;
+        rest.forEach((item) => auraQueue.push(item));
+        showAuraToast(first);
+      }
+      fetchNotifications({ announceNew: true });
+    }, 900);
+
+    // Poll live every 30s for new operator broadcasts + prune expired notifications
+    window.setInterval(() => {
+      if (!document.hidden) fetchNotifications({ announceNew: true });
+    }, 30000);
+
+    window.kurizuNotifications = {
+      open: () => setPanelOpen(true),
+      close: () => setPanelOpen(false),
+      preview: (heading = "Saved", message = "Your changes are live on kurizu.exe!") => {
+        showAuraToast({ id: "preview_" + Date.now(), type: "UPDATE", app: "Website", heading, message }, { force: true });
+      },
+      list: () => notifications.slice(),
+    };
+  }
+
+  initSiteNotifications();
 
   /* deep link: #project-aipet */
   const hashMatch = /^#project-(.+)$/.exec(window.location.hash);

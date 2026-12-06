@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Wisteria: Last Stand — Moonlit Tree Defense</title>
+  <link rel="stylesheet" href="../css/fonts.css">
+  <link rel="stylesheet" href="style.css?v=10">
+</head>
+<body>
+  <div id="gameRoot">
+    <canvas id="gameCanvas" aria-label="Wisteria Last Stand 3D arena"></canvas>
+    <canvas id="meltCanvas" class="melt-canvas" aria-hidden="true" hidden></canvas>
+
+    <!-- Screen Glitch / Damage FX Overlay -->
+    <div id="fxOverlay" class="fx-overlay" aria-hidden="true"></div>
+    <div id="bossGlitchOverlay" class="boss-glitch-overlay" aria-hidden="true">
+      <div class="boss-glitch-overlay__slices"></div>
+      <div class="boss-glitch-overlay__tag" id="bossGlitchTag">ERR_0x09 // TRANSPORTING TO POTIONS_CLASSROOM.EXE...</div>
+    </div>
+    <div id="bossFadeOverlay" class="boss-fade-overlay" aria-hidden="true"></div>
+    <div id="damageFloatLayer" class="dmg-float-layer" aria-hidden="true"></div>
+
+    <!-- Boss Intro Cinematic Letterbox -->
+    <div class="letterbox letterbox--top" id="letterboxTop" aria-hidden="true"></div>
+    <div class="letterbox letterbox--bottom" id="letterboxBottom" aria-hidden="true"></div>
+    <div class="boss-intro-banner" id="bossIntroBanner" hidden>
+      <span class="boss-intro-banner__tag" id="bossIntroTag">MALWARE BREACH DETECTED</span>
+      <h2 class="boss-intro-banner__title" id="bossIntroTitle">MALFOID.EXE</h2>
+      <p class="boss-intro-banner__sub" id="bossIntroSub">Glitch Wizard · Bullet-Hell Curse</p>
+    </div>
+
+    <!-- In-Game Shooter & Defense HUD -->
+    <div id="hud" class="hud" hidden>
+      <!-- Top Left: Shooter Status -->
+      <div class="hud-left">
+        <div class="stat-panel">
+          <div class="stat-panel__top">
+            <img class="stat-panel__avatar" src="../assets/sprites/avatar-still.webp" alt="Kurizu Wisteria" width="36" height="36">
+            <div class="stat-panel__meta">
+              <div class="stat-panel__row">
+                <strong>KURIZU</strong>
+                <span class="lvl-pill" id="hudWeaponBadge">ROCKET BLASTER</span>
+              </div>
+              <div class="hp-bar" aria-label="Health">
+                <div class="hp-bar__fill" id="hudHpFill" style="width: 100%"></div>
+                <span class="hp-bar__text" id="hudHpText">120 / 120</span>
+              </div>
+            </div>
+          </div>
+          <div class="stat-panel__stats">
+            <span><i class="dot dot--cyan"></i>TIME <b id="hudTimer">00:00</b></span>
+            <span><i class="dot dot--pink"></i>PURGED <b id="hudKills">0</b></span>
+            <span><i class="dot dot--lime"></i>WAVE <b id="hudWave">1</b></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top Center: Magic Tree (CPU Core) + Spider Bot Repair -->
+      <div class="hud-center-stack">
+        <div class="tree-bar" id="treeBar">
+          <div class="tree-bar__row">
+            <div class="tree-bar__head">
+              <strong>MAGIC TREE · CORE</strong>
+              <span id="spiderStatus" class="tree-bar__status">SPIDER REPAIRING</span>
+            </div>
+            <div class="tree-bar__bars">
+              <div class="tree-hp-track" title="Tree Core Integrity">
+                <div class="tree-hp-fill" id="treeHpFill" style="width: 100%"></div>
+                <span class="tree-bar__text" id="treeHpText">CORE HP 500 / 500</span>
+              </div>
+              <div class="repair-track" title="Tree Restoration Progress">
+                <div class="repair-fill" id="repairFill" style="width: 0%"></div>
+                <span class="tree-bar__text" id="repairText">REPAIR · 0%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top Right: Quick Toggles -->
+      <div class="hud-right">
+        <button type="button" class="hud-btn" id="btnAimToggle" title="Toggle Cursor Aim vs Auto-Aim">AIM <b id="aimModeText">CURSOR</b></button>
+        <button type="button" class="hud-btn" id="btnAutoFireToggle" title="Toggle Auto-Fire vs Hold Click">FIRE <b id="autoFireText">AUTO</b></button>
+        <button type="button" class="hud-btn" id="btnMute" title="Toggle Sound Effects">SFX <b id="muteText">ON</b></button>
+        <button type="button" class="hud-btn" id="btnPause" title="Pause Game [P]">PAUSE</button>
+        <span class="fps-pill" id="hudFps">60 FPS</span>
+      </div>
+
+      <!-- Bottom Left: Active Curse Status Pills + Tactical Action Pills -->
+      <div class="hud-bottom">
+        <div class="status-debuff-bar" id="statusDebuffBar" aria-live="polite"></div>
+        <div class="action-pills">
+          <div class="dash-pill" id="hudDashPill">
+            <span class="dash-pill__key">SPACE</span>
+            <span class="dash-pill__label" id="hudDashText">BLINK READY</span>
+          </div>
+          <div class="dash-pill rocket-pill" id="hudRocketPill">
+            <span class="dash-pill__key">RMB / E</span>
+            <span class="dash-pill__label" id="hudRocketText">ROCKET READY</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Center: Dark Souls / Elden Ring Style Boss Health Bar -->
+      <div class="boss-bar" id="bossBar" hidden>
+        <div class="boss-cast" id="bossCastBox" hidden>
+          <div class="boss-cast__head">
+            <span class="boss-cast__label" id="bossCastLabel">CASTING: SCREEN_MELT.EXE</span>
+            <span class="boss-cast__hint" id="bossCastHint">SHOOT BOSS TO INTERRUPT!</span>
+          </div>
+          <div class="boss-cast__track">
+            <div class="boss-cast__fill" id="bossCastFill" style="width: 0%"></div>
+          </div>
+          <div class="boss-cast__break">
+            <span>SHIELD</span>
+            <div class="boss-cast__break-track"><div class="boss-cast__break-fill" id="bossCastBreakFill" style="width: 100%"></div></div>
+          </div>
+        </div>
+        <div class="boss-bar__head">
+          <div class="boss-bar__identity">
+            <img class="boss-bar__portrait" id="bossPortrait" src="../assets/images/project-malfoy.webp" alt="Boss portrait" width="28" height="28">
+            <strong id="bossName">MALFOID.EXE</strong>
+          </div>
+          <span id="bossPhase">PHASE I · INTRUSION</span>
+        </div>
+        <div class="boss-bar__track">
+          <div class="boss-bar__trail" id="bossHpTrail" style="width: 100%"></div>
+          <div class="boss-bar__fill" id="bossHpFill" style="width: 100%"></div>
+        </div>
+        <p class="boss-bar__taunt" id="bossTaunt">System32 deletion imminent...</p>
+      </div>
+
+      <!-- Touch Controls (Mobile / Tablet) -->
+      <div class="touch-controls" id="touchControls">
+        <div class="touch-stick" id="touchStick" aria-label="Movement joystick">
+          <div class="touch-stick__knob" id="touchStickKnob"></div>
+        </div>
+        <div class="touch-action-stack">
+          <button type="button" class="touch-dash-btn touch-rocket-btn" id="touchRocketBtn">ROCKET</button>
+          <button type="button" class="touch-dash-btn" id="touchDashBtn">BLINK</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Preloader & Title Screen -->
+    <section class="overlay-screen title-screen" id="titleScreen">
+      <div class="title-card">
+        <div class="title-card__bar">
+          <span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span>sanctuary_os://last_stand.exe</span>
+          <span class="title-card__ver">MOONLIT CORE DEFENSE</span>
+        </div>
+
+        <div class="title-card__body">
+          <div class="boot-log" id="bootLog" aria-live="polite">
+            <p>&gt; illuminating lunar water sanctuary · arming rocket blaster...</p>
+            <p id="bootModelLine">&gt; binding hero rig &amp; spider repair bot...</p>
+            <p id="bootStatusLine">&gt; scanning rifts: GUN-BOTS · MALFOID.EXE · GREMLIN.EXE...</p>
+          </div>
+
+          <div class="title-hero" id="titleReadyBox">
+            <p class="title-kicker">CODE // CORE DEFENSE PROTOCOL</p>
+            <h1>WISTERIA: <span>LAST STAND</span></h1>
+            <p class="title-story">
+              The sacred <strong>Purple Magic Tree (CPU Core)</strong> was shattered beneath the crimson moon! Defend the <strong>Cute Spider Cat Bot</strong> while it welds the Tree back together — wield your <strong>Rocket Blaster</strong> to shred <strong>Small, Medium &amp; Large Gun-Bots</strong> and stop <strong>Malfoid.exe</strong> &amp; <strong>Gremlin.exe</strong>.
+            </p>
+
+            <div class="title-actions">
+              <button type="button" class="btn btn--primary" id="btnStartNormal" disabled>DEFEND THE TREE</button>
+              <button type="button" class="btn btn--boss" id="btnStartBossRush" disabled>BOSS RUSH</button>
+            </div>
+
+            <div class="controls-legend">
+              <span><kbd>WASD</kbd> / <kbd>Arrows</kbd> Move</span>
+              <span><kbd>Mouse</kbd> + <kbd>LMB</kbd> Aim &amp; Shoot</span>
+              <span><kbd>RMB</kbd> / <kbd>E</kbd> Rocket Salvo</span>
+              <span><kbd>SPACE</kbd> / <kbd>SHIFT</kbd> Blink Teleport</span>
+              <span><kbd>P</kbd> Pause</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pause / Settings Modal -->
+    <section class="overlay-screen modal-backdrop" id="pauseModal" hidden>
+      <div class="modal-card modal-card--pause">
+        <div class="modal-card__head">
+          <span class="modal-badge">SYSTEM PAUSED</span>
+          <h2>SANCTUARY SETTINGS</h2>
+        </div>
+        <div class="settings-list">
+          <label class="setting-row">
+            <span>Auto-Aim Nearest Threat</span>
+            <input type="checkbox" id="optAutoAim">
+          </label>
+          <label class="setting-row">
+            <span>Auto-Fire Rocket Blaster</span>
+            <input type="checkbox" id="optAutoFire" checked>
+          </label>
+          <label class="setting-row">
+            <span>Bloom Glow Post-FX</span>
+            <input type="checkbox" id="optBloom" checked>
+          </label>
+          <label class="setting-row">
+            <span>Dynamic 3D Shadows</span>
+            <input type="checkbox" id="optShadows" checked>
+          </label>
+          <label class="setting-row">
+            <span>Malware Glitch FX</span>
+            <input type="checkbox" id="optGlitchFx" checked>
+          </label>
+          <label class="setting-row">
+            <span>Sound Effects</span>
+            <input type="checkbox" id="optSfx" checked>
+          </label>
+        </div>
+        <div class="modal-card__actions">
+          <button type="button" class="btn btn--primary" id="btnResume">RESUME</button>
+          <button type="button" class="btn" id="btnPauseRestart">RESTART</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Victory / Defeat Modal -->
+    <section class="overlay-screen modal-backdrop" id="endModal" hidden>
+      <div class="modal-card modal-card--end">
+        <div class="modal-card__head">
+          <span class="modal-badge" id="endBadge">TREE RESTORED</span>
+          <h2 id="endTitle">MAGIC TREE PURIFIED!</h2>
+          <p id="endSubtitle">The Spider Bot finished restoring the CPU Tree and banished Malfoy.exe &amp; Gremlin.exe!</p>
+        </div>
+        <div class="end-stats">
+          <div><small>TIME</small><strong id="endTime">00:00</strong></div>
+          <div><small>BOTS PURGED</small><strong id="endKills">0</strong></div>
+          <div><small>TREE REPAIR</small><strong id="endLevel">100%</strong></div>
+        </div>
+        <div class="modal-card__actions">
+          <button type="button" class="btn btn--primary" id="btnContinueEndless" hidden>CONTINUE ENDLESS</button>
+          <button type="button" class="btn btn--primary" id="btnPlayAgain">PLAY AGAIN</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Multiplying Fake System32 CMD Layer -->
+    <div id="cmdLayer" class="cmd-layer" aria-live="assertive"></div>
+
+    <!-- Fake Windows BSOD & Site Shutdown Overlay -->
+    <section id="bsodOverlay" class="bsod-overlay" hidden aria-live="assertive">
+      <div class="bsod-inner">
+        <div class="bsod-face" aria-hidden="true">:(</div>
+        <h1 class="bsod-title">Your PC ran into a problem and needs to restart. MALFOID.EXE deleted C:\Windows\System32.</h1>
+        <p class="bsod-progress"><span id="bsodPct">0</span>% complete</p>
+        <div class="bsod-meta">
+          <div class="bsod-qr" aria-hidden="true"></div>
+          <div class="bsod-meta__text">
+            <p>For more information about this breach, stop Malfoy's magic before System32 hits 100%.</p>
+            <p class="bsod-stopcode">Stop code: <strong>MALFOID_DELETED_SYSTEM32</strong></p>
+            <p class="bsod-stopcode">What failed: <strong>AvadaKedavra.sys · GeminioClone.dll</strong></p>
+          </div>
+        </div>
+      </div>
+      <div id="bsodShutdown" class="bsod-shutdown" hidden>
+        <div class="bsod-shutdown__box">
+          <span class="bsod-shutdown__led"></span>
+          <p class="bsod-shutdown__title">NO SIGNAL // CONNECTION TERMINATED BY MALFOID.EXE</p>
+          <p class="bsod-shutdown__sub">C:\Windows\System32 was erased. Session shutdown complete.</p>
+          <button type="button" class="bsod-reboot-btn" id="btnRebootPc">POWER ON / REBOOT</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="../game/three.min.js"></script>
+  <script src="../game/GLTFLoader.js"></script>
+  <script src="../game/player_model_data.js?v=14"></script>
+  <script src="assets/rockets_gun_model_data.js?v=10"></script>
+  <script src="assets/gun_bot_model_data.js?v=10"></script>
+  <script src="assets/magic_tree_model_data.js?v=10"></script>
+  <script src="assets/spider_bot_model_data.js?v=10"></script>
+  <script src="assets/malfoid_model_data.js?v=10"></script>
+  <script src="assets/magic_circle_model_data.js?v=10"></script>
+  <script src="assets/rift_model_data.js?v=10"></script>
+  <script src="assets/shield_model_data.js?v=10"></script>
+  <script src="assets/potions_classroom_model_data.js?v=10"></script>
+  <script src="game.js?v=19"></script>
+</body>
+</html>

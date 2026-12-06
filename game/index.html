@@ -11,7 +11,7 @@
 <script src="three.min.js"></script>
 <script src="GLTFLoader.js"></script>
 <script src="smily_monster_data.js"></script>
-<script src="player_model_data.js"></script>
+<script src="player_model_data.js?v=13"></script>
 <style>
   :root {
     --mint: #d6b7f0;
@@ -5296,8 +5296,8 @@
       });
     } else {
       const buf = getPlayerArrayBuffer();
-      if (buf) loader.parse(buf.slice(0), "", swap, () => loader.load("rigged-modelkurizu.glb", swap));
-      else loader.load("rigged-modelkurizu.glb", swap);
+      if (buf) loader.parse(buf.slice(0), "", swap, () => loader.load("rigged-modelkurizu.glb?v=12", swap));
+      else loader.load("rigged-modelkurizu.glb?v=12", swap);
     }
   }
 
@@ -5454,13 +5454,13 @@
     } else if (buf) {
       try {
         loader.parse(buf.slice(0), "", onGltf, () => {
-          loader.load("rigged-modelkurizu.glb", onGltf);
+          loader.load("rigged-modelkurizu.glb?v=12", onGltf);
         });
       } catch (e) {
-        loader.load("rigged-modelkurizu.glb", onGltf);
+        loader.load("rigged-modelkurizu.glb?v=12", onGltf);
       }
     } else {
-      loader.load("rigged-modelkurizu.glb", onGltf);
+      loader.load("rigged-modelkurizu.glb?v=12", onGltf);
     }
   }
 
@@ -6936,7 +6936,7 @@
     };
     // browsers block fetching local files from a file:// page, so the model is also embedded as base64
     // (player_model_data.js). If that file is missing we fall back to loading the .glb over http(s).
-    const loadFromFile = () => loader.load("rigged-modelkurizu.glb", onOk, undefined, err => {
+    const loadFromFile = () => loader.load("rigged-modelkurizu.glb?v=12", onOk, undefined, err => {
       playerModelLoading = false;
       console.warn("[player model] could not load rigged-modelkurizu.glb. Serve the folder over http(s) (a file:// page cannot fetch it) or keep player_model_data.js next to index.html:", err);
     });

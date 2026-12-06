@@ -498,6 +498,96 @@ function handleReviewsApi(req, res) {
   sendJson(res, 405, { error: "Method not allowed" });
 }
 
+/* ------------------------------ live site notifications API (Kurizu Operator-only write) ------------------------------ */
+const NOTIFICATIONS_FILE = path.join(ROOT, "notifications.json");
+let notificationsStore = [];
+try {
+  if (fs.existsSync(NOTIFICATIONS_FILE)) {
+    const parsed = JSON.parse(fs.readFileSync(NOTIFICATIONS_FILE, "utf8"));
+    if (Array.isArray(parsed)) notificationsStore = parsed;
+  }
+} catch (e) { notificationsStore = []; }
+
+function saveNotifications() {
+  try { fs.writeFileSync(NOTIFICATIONS_FILE, JSON.stringify(notificationsStore, null, 2), "utf8"); } catch (e) {}
+}
+
+function getActiveNotifications(now = Date.now()) {
+  const before = notificationsStore.length;
+  notificationsStore = notificationsStore
+    .filter((n) => n && typeof n === "object" && Number(n.expiresAt) > now)
+    .sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0))
+    .slice(0, 40);
+  if (notificationsStore.length !== before) saveNotifications();
+  return notificationsStore;
+}
+
+function handleNotificationsApi(req, res) {
+  if (req.method === "OPTIONS") { sendJson(res, 204, {}); return; }
+  const u = new URL(req.url || "/api/notifications", "http://localhost");
+
+  if (req.method === "GET") {
+    sendJson(res, 200, { notifications: getActiveNotifications() });
+    return;
+  }
+
+  if (req.method === "POST") {
+    const admin = verifyAdminToken(req);
+    if (!admin) { sendJson(res, 401, { error: "Operator authentication required." }); return; }
+    readJsonBody(req, 16384).then((data) => {
+      const heading = String(data.heading || "").trim().slice(0, 48);
+      const message = String(data.message || "").trim().slice(0, 220);
+      const rawType = String(data.type || "UPDATE").toUpperCase();
+      const type = ["UPDATE", "FIX", "NEW", "NOTICE"].includes(rawType) ? rawType : "UPDATE";
+      const app = String(data.app || "Website").trim().slice(0, 32) || "Website";
+      const now = Date.now();
+      const rawDur = Number(data.durationMs || 86400000);
+      const minDur = 5 * 60 * 1000;
+      const maxDur = 365 * 24 * 60 * 60 * 1000;
+      const durationMs = Math.max(minDur, Math.min(maxDur, Number.isFinite(rawDur) ? rawDur : 86400000));
+      if (!heading || !message) {
+        sendJson(res, 400, { error: "Heading and message are required." });
+        return;
+      }
+      const item = {
+        id: cleanCommentId(data.id) || `n_${now.toString(36)}_${Math.random().toString(36).slice(2, 7)}`,
+        type,
+        app,
+        heading,
+        message,
+        createdAt: now,
+        expiresAt: now + durationMs,
+        durationMs,
+        author: "kurizu",
+      };
+      getActiveNotifications(now);
+      notificationsStore.unshift(item);
+      if (notificationsStore.length > 40) notificationsStore.length = 40;
+      saveNotifications();
+      sendJson(res, 200, { ok: true, notification: item, notifications: notificationsStore });
+    }).catch((err) => {
+      sendJson(res, 400, { error: err.message || "Invalid request" });
+    });
+    return;
+  }
+
+  if (req.method === "DELETE") {
+    const admin = verifyAdminToken(req);
+    if (!admin) { sendJson(res, 401, { error: "Operator authentication required." }); return; }
+    const queryId = cleanCommentId(u.searchParams.get("id"));
+    readJsonBody(req, 4096).catch(() => ({})).then((data) => {
+      const targetId = queryId || cleanCommentId(data?.id);
+      if (!targetId) { sendJson(res, 400, { error: "Missing notification id." }); return; }
+      notificationsStore = notificationsStore.filter((n) => n && n.id !== targetId);
+      saveNotifications();
+      sendJson(res, 200, { ok: true, notifications: getActiveNotifications() });
+    });
+    return;
+  }
+
+  sendJson(res, 405, { error: "Method not allowed" });
+}
+
 /* ------------------------------ KURIZU.dropship API (SSE + File Relay for Netlify) ------------------------------ */
 const DS_UPLOAD_DIR = path.join(os.tmpdir(), "kurizu-dropship-uploads");
 try { fs.mkdirSync(DS_UPLOAD_DIR, { recursive: true }); } catch (e) {}
@@ -919,6 +1009,7 @@ const server = http.createServer((req, res) => {
     return;
   }
   if (url === "/api/reviews") { handleReviewsApi(req, res); return; }
+  if (url === "/api/notifications") { handleNotificationsApi(req, res); return; }
   if (url === "/api/events" || url === "/api/profile" || url === "/api/me" || url === "/api/signal" || url === "/api/upload" || url === "/api/offer" || url === "/api/respond" || url.startsWith("/api/file/")) {
     handleDropshipApi(req, res, url, parsedUrl.searchParams);
     return;
@@ -927,7 +1018,7 @@ const server = http.createServer((req, res) => {
   const file = path.join(ROOT, path.normalize(url));
   const base = path.basename(file);
   const ext = path.extname(file).toLowerCase();
-  if (!file.startsWith(ROOT + path.sep) || base.startsWith(".") || base === "server.js" || base === "package.json" || base === "reviews.json" || !MIME[ext]) {
+  if (!file.startsWith(ROOT + path.sep) || base.startsWith(".") || base === "server.js" || base === "package.json" || base === "reviews.json" || base === "notifications.json" || !MIME[ext]) {
     res.writeHead(404); res.end("Not found"); return;
   }
   fs.readFile(file, (err, data) => {

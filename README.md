@@ -272,7 +272,7 @@ portfolio/
 - [ ] Add an email address, or keep it blank to hide the email button.
 - [ ] Point `website` at your real site (currently the Carrd).
 - [ ] Change `og:image` and `twitter:image` in `index.html` to the absolute deployed URL.
-- [ ] Replace or approve the placeholder copy where needed (“9 projects”, “5 platforms”, the about stats).
+- [ ] Replace or approve the placeholder copy where needed (“10 projects”, “5 platforms”, the about stats).
 - [ ] Test the site on a phone with the real files served from your host.
 - [ ] Optional: swap the AIPet tutorial for a shorter cut if the 11 MB file feels heavy.
 

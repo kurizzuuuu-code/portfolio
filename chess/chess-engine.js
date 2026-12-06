@@ -609,10 +609,20 @@
     undoMove() {
       const record = this.history.pop();
       if (!record) return null;
-      const cnt = (this.positionCounts.get(record.posKey) || 1) - 1;
-      if (cnt <= 0) this.positionCounts.delete(record.posKey);
-      else this.positionCounts.set(record.posKey, cnt);
-      this.popRawMove(record.undo);
+      if (record.posKey) {
+        const cnt = (this.positionCounts.get(record.posKey) || 1) - 1;
+        if (cnt <= 0) this.positionCounts.delete(record.posKey);
+        else this.positionCounts.set(record.posKey, cnt);
+      }
+      if (record.cheatPrevFen) {
+        const savedHistory = this.history.slice();
+        const savedCounts = new Map(this.positionCounts);
+        this.loadFen(record.cheatPrevFen);
+        this.history = savedHistory;
+        this.positionCounts = savedCounts;
+        return record;
+      }
+      if (record.undo) this.popRawMove(record.undo);
       return record;
     }
 
@@ -641,6 +651,12 @@
     }
 
     getStatus() {
+      // Safety guard: if a King was ever removed from the board (e.g. cheat mode edge case), immediately end the game!
+      const whiteKing = this.findKing('w');
+      const blackKing = this.findKing('b');
+      if (!whiteKing) return { over: true, state: 'checkmate', winner: 'b', inCheck: true };
+      if (!blackKing) return { over: true, state: 'checkmate', winner: 'w', inCheck: true };
+
       const legal = this.getAllLegalMoves(this.turn);
       const check = this.inCheck(this.turn);
       if (legal.length === 0) {

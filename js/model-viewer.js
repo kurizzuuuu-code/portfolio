@@ -335,7 +335,7 @@
 
     function loadFromFile() {
       if (loadingText) loadingText.textContent = "LOADING RIGGED-MODELKURIZU.GLB...";
-      loader.load("game/rigged-modelkurizu.glb", onModelLoaded, undefined, err => {
+      loader.load("game/rigged-modelkurizu.glb?v=13", onModelLoaded, undefined, err => {
         console.error("[3D Viewer] Could not load GLB file:", err);
         if (loadingText) loadingText.textContent = "FAILED TO LOAD 3D MODEL";
       });
