@@ -2553,6 +2553,10 @@
     const raw = input.value.trim().toLowerCase();
     input.blur();
 
+    if (/omori|white[-_\s]?space|white[-_\s]?room|neighbor'?s?[-_\s]?room|omocat/.test(raw)) {
+      openDesktopWindow("omori");
+      return;
+    }
     if (/undertale|ut[-_\s]?battle|full[-_\s]?control[-_\s]?boss/.test(raw)) {
       input.value = "kurizu://games/wisteria-chess-undertale";
       if (!frame.getAttribute("src") || frame.getAttribute("src") === "about:blank") {
@@ -3403,6 +3407,24 @@
         <circle cx="24" cy="36" r="4" fill="#22d3ee" stroke="#1e0936" stroke-width="2"/>
       </svg>`,
     },
+    "win-buckshot": {
+      bg: "linear-gradient(145deg, #ef4444, #3b0764)",
+      svg: `<svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <rect x="11" y="10" width="11" height="20" rx="2" fill="#ef4444" stroke="#1e0936" stroke-width="2.3"/>
+        <rect x="10" y="30" width="13" height="8" rx="1.5" fill="#fde047" stroke="#1e0936" stroke-width="2.3"/>
+        <rect x="26" y="10" width="11" height="20" rx="2" fill="#38bdf8" stroke="#1e0936" stroke-width="2.3"/>
+        <rect x="25" y="30" width="13" height="8" rx="1.5" fill="#fde047" stroke="#1e0936" stroke-width="2.3"/>
+      </svg>`,
+    },
+    "win-wiggly": {
+      bg: "linear-gradient(145deg, #f472b6, #6d28d9)",
+      svg: `<svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <path d="M9 32c4-8 8-8 12 0s8 8 12 0 4-8 6-6" stroke="#fde047" stroke-width="3.6" stroke-linecap="round"/>
+        <path d="M32 9 39 16 22 33 13 35 15 26 32 9Z" fill="#fff" stroke="#1e0936" stroke-width="2.3" stroke-linejoin="round"/>
+        <circle cx="13" cy="14" r="3" fill="#38bdf8"/>
+        <circle cx="36" cy="34" r="2.5" fill="#4ade80"/>
+      </svg>`,
+    },
   };
 
   function getCustomAppIcon(id) {
@@ -3524,6 +3546,29 @@
         ext: ".3D",
         color: "#c084fc",
         image: "assets/sprites/pet-still.webp",
+      },
+      {
+        id: "win-buckshot",
+        kind: "os-win",
+        targetWin: "buckshot",
+        title: "Buckshot Roulette",
+        subtitle: "12-Gauge Showdown vs. 3D Wisteria",
+        file: "buckshot.exe",
+        ext: ".3D",
+        color: "#ef4444",
+        image: "assets/sprites/pet-still.webp",
+        isNew: true,
+      },
+      {
+        id: "win-wiggly",
+        kind: "os-win",
+        targetWin: "wiggly",
+        title: "WigglyPaint",
+        subtitle: "Animated Wobble MS Paint + GIF Export",
+        file: "wigglypaint.exe",
+        ext: ".APP",
+        color: "#f472b6",
+        isNew: true,
       },
     ];
 
@@ -3688,13 +3733,15 @@
   }
 
   function syncPetGameWindowState() {
-    const gameIds = ["laststand", "chess"];
-    const anyGameWindowOpen = gameIds.some((gid) => {
-      const info = managedWindows.get(gid);
-      return Boolean(info && !info.el.classList.contains("is-closed") && !info.el.classList.contains("is-minimized"));
+    let anyAppWindowOpen = false;
+    managedWindows.forEach((info, wid) => {
+      if (wid === "profile") return; // Default home desktop profile card stays visible alongside Wisteria
+      if (info && !info.el.classList.contains("is-closed") && !info.el.classList.contains("is-minimized")) {
+        anyAppWindowOpen = true;
+      }
     });
     const modalOpen = Boolean(gameDialog && gameDialog.open);
-    document.body.classList.toggle("is-playing-game", anyGameWindowOpen || modalOpen);
+    document.body.classList.toggle("is-playing-game", anyAppWindowOpen || modalOpen);
   }
 
   function openDesktopWindow(id) {
@@ -3733,6 +3780,21 @@
       const frame = $("#lastStandIframe");
       if (frame && (!frame.getAttribute("src") || frame.getAttribute("src") === "about:blank")) {
         frame.src = "last-stand/index.html?windowed=1&v=37";
+      }
+    } else if (id === "buckshot") {
+      const frame = $("#buckshotIframe");
+      if (frame && (!frame.getAttribute("src") || frame.getAttribute("src") === "about:blank")) {
+        frame.src = "buckshot/index.html?windowed=1&v=30";
+      }
+    } else if (id === "wiggly") {
+      const frame = $("#wigglyIframe");
+      if (frame && (!frame.getAttribute("src") || frame.getAttribute("src") === "about:blank")) {
+        frame.src = "wigglypaint/index.html?windowed=1&v=4";
+      }
+    } else if (id === "omori") {
+      const frame = $("#omoriIframe");
+      if (frame && (!frame.getAttribute("src") || frame.getAttribute("src") === "about:blank")) {
+        frame.src = "omori/index.html?windowed=1&v=25";
       }
     }
     syncPetGameWindowState();
@@ -3895,9 +3957,20 @@
       { id: "dropship", sel: "#dropshipWindow", title: "kurizu.dropship", startOpen: false },
       { id: "chess", sel: "#chessWindow", title: "wisteria_chess.exe", startOpen: false },
       { id: "laststand", sel: "#lastStandWindow", title: "last_stand.exe", startOpen: false },
+      { id: "buckshot", sel: "#buckshotWindow", title: "buckshot_roulette.exe", startOpen: false },
+      { id: "wiggly", sel: "#wigglyWindow", title: "wigglypaint.exe", startOpen: false },
+      { id: "omori", sel: "#omoriWindow", title: "whitespace.exe", startOpen: false },
       { id: "app", sel: "#appWindow", title: "case_study.exe", startOpen: false },
       { id: "launchpad", sel: "#desktopLaunchpad", title: "my_apps.dir", startOpen: false },
     ];
+
+    const omoriBulb = $("#omoriSecretBulb");
+    if (omoriBulb && !omoriBulb.dataset.bound) {
+      omoriBulb.dataset.bound = "1";
+      omoriBulb.addEventListener("click", () => {
+        openDesktopWindow("omori");
+      });
+    }
 
     windowSpecs.forEach((spec, index) => {
       const win = $(spec.sel);
@@ -3971,6 +4044,7 @@
           win.classList.add("is-minimized");
           playSfx("pop");
           updateTaskbarTray();
+          syncPetGameWindowState();
           toast(`minimized ${spec.title} to taskbar`);
         } else if (act === "maximize") {
           win.classList.remove("is-minimized");
@@ -3978,6 +4052,7 @@
           document.body.classList.toggle("has-maximized-window", !!$(".window.is-maximized"));
           focusDesktopWindow(spec.id);
           playSfx("pop");
+          syncPetGameWindowState();
           if (spec.id === "kurizu3d") window.setTimeout(() => window.dispatchEvent(new Event("resize")), 60);
         } else if (act === "close") {
           win.classList.remove("is-maximized", "is-minimized", "is-focused");
@@ -3986,8 +4061,56 @@
           if (spec.id === "chess") clearChessEggEffects();
           playSfx("pop");
           updateTaskbarTray();
+          syncPetGameWindowState();
         }
       });
+
+      // Add smooth bottom-right drag-to-resize handle on every floating window!
+      if (!$(".win-resize-handle", win)) {
+        const resizer = document.createElement("div");
+        resizer.className = "win-resize-handle";
+        resizer.title = "Drag to resize window";
+        win.appendChild(resizer);
+
+        let resizing = false, startX = 0, startY = 0, startW = 0, startH = 0;
+        resizer.addEventListener("pointerdown", (e) => {
+          if (win.classList.contains("is-maximized")) return;
+          e.preventDefault();
+          e.stopPropagation();
+          focusDesktopWindow(spec.id);
+          const rect = win.getBoundingClientRect();
+          resizing = true;
+          startX = e.clientX;
+          startY = e.clientY;
+          startW = rect.width;
+          startH = rect.height;
+          document.body.classList.add("is-resizing-win");
+          resizer.setPointerCapture(e.pointerId);
+        });
+        resizer.addEventListener("pointermove", (e) => {
+          if (!resizing) return;
+          const maxW = Math.max(460, window.innerWidth - 28);
+          const maxH = Math.max(340, window.innerHeight - 68);
+          const nw = Math.max(420, Math.min(maxW, Math.round(startW + (e.clientX - startX))));
+          const nh = Math.max(320, Math.min(maxH, Math.round(startH + (e.clientY - startY))));
+          win.style.width = `${nw}px`;
+          win.style.height = `${nh}px`;
+          win.style.maxWidth = "none";
+          win.style.maxHeight = "none";
+        });
+        const endResize = () => {
+          if (!resizing) return;
+          resizing = false;
+          document.body.classList.remove("is-resizing-win");
+          const frame = $("iframe", win);
+          if (frame && frame.contentWindow) {
+            try { frame.contentWindow.dispatchEvent(new Event("resize")); } catch (_) {}
+          }
+          if (spec.id === "kurizu3d") window.dispatchEvent(new Event("resize"));
+        };
+        resizer.addEventListener("pointerup", endResize);
+        resizer.addEventListener("pointercancel", endResize);
+      }
     });
 
     // Move the floating Music Player widget onto the desktop surface corner (toggled by bottom-right taskbar icon)
@@ -5033,7 +5156,7 @@
       frame.allow = "autoplay";
       frame.style.cssText =
         "width:100%;height:100%;border:0;display:block;background:transparent;";
-      frame.src = "chess/index.html?windowed=1&egg=undertale&standalone=1&source=pet&v=60";
+      frame.src = "chess/index.html?windowed=1&egg=undertale&standalone=1&source=pet&v=70";
       wrap.appendChild(frame);
       document.body.appendChild(wrap);
       try { frame.focus(); } catch (_) {}
@@ -5360,6 +5483,46 @@
       };
     }
 
+    // Secret OMORI × WISTERIA Easter Egg (WHITE SPACE & NEIGHBOR'S ROOM)
+    if (/\b(omori|omocat|white\s*space|white\s*room|neighbor'?s?\s*room|headspace|mewo)\b/i.test(raw)) {
+      petSay("shhh... you found the white door? welcome to WHITE SPACE~", 4000);
+      openDesktopWindow("omori");
+      return {
+        kind: "chat",
+        reply: "Opening secret easter egg whitespace.exe! Explore WHITE SPACE and step through the White Door into NEIGHBOR'S ROOM as pixel-art Wisteria (WASD / Arrows to walk, Z / Enter / Click to interact).",
+      };
+    }
+
+    // WigglyPaint Animated Paint App
+    if (/\b(wiggly\s*paint|wigglypaint|ms\s*paint|mspaint|paint|draw|doodle)\b/i.test(raw)) {
+      petSay("ooh~ art time?! opening wigglypaint.exe so your doodles wiggle to life~", 3600);
+      openDesktopWindow("wiggly");
+      return {
+        kind: "chat",
+        reply: "Launching wigglypaint.exe! Draw with 8 wobbling brushes (Pen, Marker, Rainbow, Dither, Spray, Sparkle, Fill, Eraser) and export looping animated GIFs!",
+      };
+    }
+
+    // Buckshot Roulette vs 3D Wisteria (with Desktop Memory!)
+    if (/\b(buckshot|roulette|shotgun)\b/i.test(raw)) {
+      let mem = null;
+      try { mem = JSON.parse(localStorage.getItem("wisteria_buckshot_memory") || "null"); } catch (_) {}
+      let taunt = "ooh~ buckshot roulette?! sign the waiver and sit across from me~";
+      if (mem && mem.beatGodmode) {
+        taunt = `still not over you killing wisteria_godmode.dll in Task Manager btw... (${mem.wins || 1}-${mem.losses || 0}). rematch?!`;
+      } else if (mem && mem.lastResult === "lose") {
+        taunt = `hehe, ${mem.losses || 1}-${mem.wins || 0} me in buckshot. wanna get flatlined again?`;
+      } else if (mem && mem.lastResult === "win") {
+        taunt = `ok ok you got lucky last time (${mem.wins || 1}-${mem.losses || 0}). sit back down!`;
+      }
+      petSay(taunt, 4200);
+      openDesktopWindow("buckshot");
+      return {
+        kind: "chat",
+        reply: `${taunt} Launching buckshot_roulette.exe now!`,
+      };
+    }
+
     // Wisteria: Last Stand 3D Survivor (Secret Gamemode via Wisteria Chat!)
     if (/\b(last\s*stand|laststand|secret\s*(game|mode|gamemode)|vampire|survivor|virus\s*game|gremlin\s*boss)\b/i.test(raw)) {
       petSay("shhh!! secret gamemode unlocked!! arming my Rocket Blaster & warping to last_stand.exe!! ⚔️💜", 3800);
@@ -5448,7 +5611,7 @@
     frame.allow = "autoplay";
     frame.style.cssText =
       "width:100%;height:100%;border:0;display:block;background:#000;";
-    frame.src = "chess/index.html?windowed=1&egg=undertale&standalone=1&source=editor&v=60";
+    frame.src = "chess/index.html?windowed=1&egg=undertale&standalone=1&source=editor&v=70";
     wrap.appendChild(frame);
     document.body.appendChild(wrap);
     try { frame.focus(); } catch (_) {}
@@ -7381,5 +7544,73 @@
     const project = projectById(decodeURIComponent(hashMatch[1]));
     if (project) window.setTimeout(() => openProject(project.id, { hash: false }), 180);
   }
+
+  // Secret Dev/Cheat URL Bar for Buckshot Roulette (kurizu://games/buckshot-roulette -> type god_mode or xray + Enter!)
+  const buckshotUrlInput = $("#buckshotUrlInput");
+  if (buckshotUrlInput) {
+    const sendBuckshotCheat = (rawVal) => {
+      const val = String(rawVal || "").trim().toLowerCase();
+      const frame = $("#buckshotIframe");
+      const cw = frame && frame.contentWindow;
+      let matched = false;
+      if (/\bgod_mode\b|\bgodmode\b/.test(val)) {
+        if (cw) cw.postMessage({ type: "buckshot-cheat", cheat: "god_mode" }, "*");
+        matched = true;
+      }
+      if (/\bxray\b|\bx_ray\b/.test(val)) {
+        if (cw) cw.postMessage({ type: "buckshot-cheat", cheat: "xray" }, "*");
+        matched = true;
+      }
+      const lvlMatch = val.match(/\blvl\s*([1234])\b|\blevel\s*([1234])\b/);
+      if (lvlMatch) {
+        const lvlNum = Number(lvlMatch[1] || lvlMatch[2]);
+        if (cw) cw.postMessage({ type: "buckshot-cheat", cheat: "level", level: lvlNum }, "*");
+        matched = true;
+      }
+      if (/\breset\b|\bnormal\b|\boff\b/.test(val)) {
+        if (cw) cw.postMessage({ type: "buckshot-cheat", cheat: "reset" }, "*");
+        matched = true;
+      }
+      if (matched) {
+        buckshotUrlInput.value = "kurizu://games/buckshot-roulette";
+        buckshotUrlInput.blur();
+      }
+    };
+    buckshotUrlInput.addEventListener("keydown", (e) => {
+      e.stopPropagation();
+      if (e.key === "Enter") {
+        e.preventDefault();
+        sendBuckshotCheat(buckshotUrlInput.value);
+      }
+    });
+    buckshotUrlInput.addEventListener("focus", () => {
+      window.setTimeout(() => buckshotUrlInput.select(), 0);
+    });
+  }
+
+  // Desktop OS Wisteria remembers your Buckshot Roulette match outcome live!
+  window.addEventListener("message", (ev) => {
+    const d = ev.data;
+    if (!d) return;
+    if (d.type === "wisteria-buckshot-close-to-desktop") {
+      const win = $("#buckshotWindow");
+      if (win) win.classList.add("is-closed");
+      updateTaskbarTray();
+      syncPetGameWindowState();
+      petSay("ughhh fine, you survived my godmode... welcome back to the desktop, tryhard~", 5600);
+      return;
+    }
+    if (d.type !== "wisteria-buckshot-result") return;
+    if (d.lastResult === "win") {
+      petSay(
+        d.beatGodmode
+          ? "HEY!! i can't believe you killed wisteria_godmode.dll in Task Manager... rude!!"
+          : `ok ok you beat me in buckshot (${d.wins || 1}-${d.losses || 0})... pure luck btw!`,
+        5200
+      );
+    } else {
+      petSay(`hehe~ flatlined on my table (${d.losses || 1}-${d.wins || 0} me). wanna run it back?`, 5000);
+    }
+  });
 
 })();

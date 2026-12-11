@@ -22,7 +22,7 @@
   <meta name="twitter:image:alt" content="kurizu.exe — a purple pixel portfolio with a chibi mascot">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/fonts.css">
-  <link rel="stylesheet" href="css/style.css?v=interactive30">
+  <link rel="stylesheet" href="css/style.css?v=interactive32">
 </head>
 <body class="is-desktop-os">
   <a class="skip-link" href="#main">skip to content</a>
@@ -979,7 +979,7 @@
         <input type="text" class="chess-url-input" id="chessUrlInput" value="kurizu://games/wisteria-chess" spellcheck="false" autocomplete="off" aria-label="Wisteria Chess address bar">
       </form>
       <div class="dropship-win__actions">
-        <a class="btn btn--small btn--primary" href="chess/index.html?v=60" target="_blank" rel="noopener"><svg class="icon"><use href="#i-external"/></svg>open in new tab</a>
+        <a class="btn btn--small btn--primary" href="chess/index.html?v=70" target="_blank" rel="noopener"><svg class="icon"><use href="#i-external"/></svg>open in new tab</a>
       </div>
     </div>
     <div class="dropship-win__frame">
@@ -1004,6 +1004,66 @@
       <iframe id="lastStandIframe" title="Wisteria: Last Stand — 3D Fantasy Survivor" src="about:blank" loading="lazy"></iframe>
     </div>
   </div>
+
+  <!-- ============ Wisteria 3D Buckshot Roulette Window ============ -->
+  <div class="window window--big dropship-window" id="buckshotWindow" aria-label="Buckshot Roulette vs Wisteria">
+    <div class="window__bar">
+      <span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="window__title"><svg class="icon"><use href="#i-sword"/></svg>buckshot_roulette.exe</span>
+      <span class="window__badge">BUCKSHOT ROULETTE · VS WISTERIA</span>
+    </div>
+    <div class="dropship-win__toolbar">
+      <span class="dropship-win__url"><svg class="icon"><use href="#i-sword"/></svg><input type="text" id="buckshotUrlInput" value="kurizu://games/buckshot-roulette" spellcheck="false" autocomplete="off" aria-label="Buckshot Roulette address bar" style="background:transparent;border:none;color:inherit;font:inherit;letter-spacing:inherit;outline:none;width:270px;max-width:52vw;padding:0;margin:0;" /></span>
+      <div class="dropship-win__actions">
+        <a class="btn btn--small btn--primary" href="buckshot/index.html?v=30" target="_blank" rel="noopener"><svg class="icon"><use href="#i-external"/></svg>open in new tab</a>
+      </div>
+    </div>
+    <div class="dropship-win__frame">
+      <iframe id="buckshotIframe" title="Buckshot Roulette — Play vs 3D Wisteria" src="about:blank" loading="lazy"></iframe>
+    </div>
+  </div>
+
+  <!-- ============ WigglyPaint Animated MS-Paint Window ============ -->
+  <div class="window window--big dropship-window" id="wigglyWindow" aria-label="WigglyPaint Animated Paint">
+    <div class="window__bar">
+      <span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="window__title"><svg class="icon"><use href="#i-sparkle"/></svg>wigglypaint.exe</span>
+      <span class="window__badge">WIGGLYPAINT · ANIMATED WOBBLE PAINT</span>
+    </div>
+    <div class="dropship-win__toolbar">
+      <span class="dropship-win__url"><svg class="icon"><use href="#i-sparkle"/></svg>kurizu://apps/wigglypaint</span>
+      <div class="dropship-win__actions">
+        <a class="btn btn--small btn--primary" href="wigglypaint/index.html?v=4" target="_blank" rel="noopener"><svg class="icon"><use href="#i-external"/></svg>open in new tab</a>
+      </div>
+    </div>
+    <div class="dropship-win__frame">
+      <iframe id="wigglyIframe" title="WigglyPaint — Animated Wobble MS Paint" src="about:blank" loading="lazy"></iframe>
+    </div>
+  </div>
+
+  <!-- ============ Secret OMORI Easter Egg Window (WHITE SPACE / NEIGHBOR'S ROOM) ============ -->
+  <div class="window window--big dropship-window" id="omoriWindow" aria-label="WHITE SPACE — Secret OMORI Easter Egg">
+    <div class="window__bar">
+      <span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="window__title"><svg class="icon"><use href="#i-sparkle"/></svg>whitespace.exe</span>
+      <span class="window__badge">OMORI × WISTERIA · SECRET EASTER EGG</span>
+    </div>
+    <div class="dropship-win__toolbar">
+      <span class="dropship-win__url"><svg class="icon"><use href="#i-sparkle"/></svg>kurizu://secret/white-space</span>
+      <div class="dropship-win__actions">
+        <a class="btn btn--small btn--primary" href="omori/index.html?v=25" target="_blank" rel="noopener"><svg class="icon"><use href="#i-external"/></svg>open in new tab</a>
+      </div>
+    </div>
+    <div class="dropship-win__frame">
+      <iframe id="omoriIframe" title="WHITE SPACE — OMORI × Wisteria Easter Egg" src="about:blank" loading="lazy"></iframe>
+    </div>
+  </div>
+
+  <!-- Hidden Dangling Black Lightbulb Easter Egg on Desktop -->
+  <button type="button" id="omoriSecretBulb" class="omori-secret-bulb" aria-label="A black lightbulb hangs from above..." title="...">
+    <span class="omori-secret-bulb__cord"></span>
+    <span class="omori-secret-bulb__glass"></span>
+  </button>
 
   <dialog class="modal" id="projectDialog" aria-labelledby="projectDialogTitle">
     <div class="window modal__window" id="appWindow">
@@ -1123,6 +1183,7 @@
         <button type="button" class="pet-chip" data-pet-ask="who are you">who are you?</button>
         <button type="button" class="pet-chip" data-pet-ask="play into the forest">play forest run 🎮</button>
         <button type="button" class="pet-chip" data-pet-ask="play chess">play chess ♟️</button>
+        <button type="button" class="pet-chip" data-pet-ask="play buckshot roulette">buckshot 🎯</button>
         <button type="button" class="pet-chip" data-pet-ask="tell me about AIPet">AIPet</button>
         <button type="button" class="pet-chip" data-pet-ask="pixify">pixify</button>
         <button type="button" class="pet-chip" data-pet-ask="wobble studio">wobble</button>
@@ -1275,7 +1336,7 @@
   <script src="tooltip.js"></script>
   <script src="button.js"></script>
   <script src="js/site.config.js?v=interactive27"></script>
-  <script src="js/main.js?v=interactive35"></script>
+  <script src="js/main.js?v=interactive105"></script>
   <script src="game/three.min.js"></script>
   <script src="game/GLTFLoader.js"></script>
   <script src="game/player_model_data.js?v=14"></script>

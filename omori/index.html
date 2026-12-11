@@ -1,0 +1,2516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WHITE SPACE // WISTERIA × OMORI</title>
+  <style>
+    @font-face {
+      font-family: 'OMORI_GAME2';
+      src: url('fonts/OMORI_GAME2.ttf') format('truetype');
+      font-display: swap;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #000;
+      font-family: 'OMORI_GAME2', "Courier New", Consolas, monospace;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .stage-wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #000;
+    }
+    #gameCanvas {
+      width: min(100vw, calc(100vh * 4 / 3));
+      height: min(100vh, calc(100vw * 3 / 4));
+      max-width: 100%;
+      max-height: 100%;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      background: #fff;
+      box-shadow: 0 0 0 2px #fff, 0 0 36px rgba(196, 181, 253, 0.22);
+      cursor: pointer;
+    }
+    .top-controls {
+      position: fixed;
+      top: 10px;
+      right: 12px;
+      z-index: 20;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .omori-btn {
+      background: #000;
+      color: #fff;
+      border: 2px solid #fff;
+      outline: 2px solid #000;
+      padding: 4px 10px;
+      font: 700 15px 'OMORI_GAME2', "Courier New", Consolas, monospace;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      transition: background 0.12s, color 0.12s;
+    }
+    .omori-btn:hover {
+      background: #fff;
+      color: #000;
+    }
+    .controls-bar {
+      position: fixed;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      background: rgba(0, 0, 0, 0.88);
+      border: 1.5px solid #fff;
+      padding: 4px 12px;
+      font-size: 13px;
+      letter-spacing: 0.06em;
+      color: #e4e4e7;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    .controls-bar b { color: #fff; }
+
+    /* OMORI-Style Boss Battle Command Menu Overlay */
+    .battle-ui {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .battle-ui[hidden] { display: none; }
+    .battle-anchor {
+      position: relative;
+      width: min(100vw, calc(100vh * 4 / 3));
+      height: min(100vh, calc(100vw * 3 / 4));
+      max-width: 100%;
+      max-height: 100%;
+    }
+    .battle-menu {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 2.5%;
+      width: 54%;
+      background: #000;
+      border: 3px solid #fff;
+      outline: 3px solid #000;
+      padding: 7px;
+      pointer-events: auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .battle-menu[hidden] { display: none; }
+    .b-btn {
+      background: #0b0b0f;
+      color: #fff;
+      border: 2px solid #fff;
+      padding: 8px 10px;
+      font: 700 clamp(14px, 2.3vw, 22px) 'OMORI_GAME2', "Courier New", monospace;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      text-align: center;
+      transition: transform 0.08s, filter 0.1s;
+      image-rendering: pixelated;
+    }
+    .b-btn:hover:not(:disabled) { transform: scale(1.03); filter: brightness(1.18); }
+    .b-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    /* Official OMORI BattleCommands_DreamWorld.png (2x2 sprite sheet) — switches to BlackSpace in Phase 2! */
+    .b-btn--img {
+      height: clamp(38px, 6.8vw, 54px);
+      padding: 0;
+      border: 0;
+      color: transparent;
+      background-image: url('assets/system/BattleCommands_DreamWorld.png');
+      background-size: 200% 200%;
+      background-repeat: no-repeat;
+    }
+    .battle-menu.is-phase2 .b-btn--img {
+      background-image: url('assets/system/BattleCommands_BlackSpace.png');
+    }
+    .b-btn--fight { background-position: 0% 0%; }
+    .b-btn--skill { background-position: 100% 0%; }
+    .b-btn--snack { background-position: 0% 100%; }
+    .b-btn--run   {
+      height: clamp(38px, 6.8vw, 54px);
+      padding: 0;
+      border: 0;
+      color: transparent;
+      background-image: url('assets/system/PartyCommands_DreamWorld.png');
+      background-size: 100% 200%;
+      background-position: 0% 100%;
+      background-repeat: no-repeat;
+    }
+    .battle-menu.is-phase2 .b-btn--run {
+      background-image: url('assets/system/PartyCommands_BlackSpace.png');
+    }
+    .b-btn--sub   { background: #18181b; border-color: #fff; font-size: clamp(12px, 1.9vw, 18px); text-align: left; }
+    .b-btn--full  { grid-column: 1 / -1; }
+
+    /* Native HTML Animated GIF Overlay for Playground Mirror (sits cleanly above the bottom dialogue box!) */
+    .mirror-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 15;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .mirror-overlay[hidden] { display: none; }
+    .mirror-frame {
+      position: relative;
+      width: min(100vw, calc(100vh * 4 / 3));
+      height: min(100vh, calc(100vw * 3 / 4));
+      max-width: 100%;
+      max-height: 100%;
+      overflow: hidden;
+    }
+    #mirrorGifImg {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 73.5%;
+      object-fit: cover;
+      object-position: center 26%;
+      display: block;
+      animation: mirrorFadeIn 0.25s ease-out;
+    }
+    @keyframes mirrorFadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage-wrap">
+    <canvas id="gameCanvas" width="640" height="480"></canvas>
+  </div>
+
+  <!-- Native Animated GIF Overlay for Playground Mirror -->
+  <div class="mirror-overlay" id="mirrorOverlay" hidden>
+    <div class="mirror-frame">
+      <img id="mirrorGifImg" src="assets/pictures/mirror_wisteria.gif" alt="Mirror Reflection" onerror="this.onerror=null;this.src='assets/pictures/mirror_wisteria.png';" />
+    </div>
+  </div>
+
+  <!-- OMORI-Style Boss Battle Command Menu -->
+  <div class="battle-ui" id="battleUi" hidden>
+    <div class="battle-anchor">
+      <div class="battle-menu" id="battleMainMenu">
+        <button type="button" class="b-btn b-btn--img b-btn--fight" data-bact="fight" aria-label="Attack">ATTACK</button>
+        <button type="button" class="b-btn b-btn--img b-btn--skill" data-bact="skill" aria-label="Skill">SKILL</button>
+        <button type="button" class="b-btn b-btn--img b-btn--snack" data-bact="snack" aria-label="Snack">SNACK</button>
+        <button type="button" class="b-btn b-btn--run" data-bact="run">RUN...</button>
+      </div>
+      <div class="battle-menu" id="battleSubMenu" hidden></div>
+    </div>
+  </div>
+
+  <div class="top-controls">
+    <button type="button" class="omori-btn" id="roomJumpBtn" title="Quick travel between rooms">DOOR: NEIGHBOR'S ROOM</button>
+    <button type="button" class="omori-btn" id="audioBtn">MUSIC: ON</button>
+  </div>
+
+  <div class="controls-bar">
+    <b>WASD / ARROWS</b> MOVE &nbsp;&middot;&nbsp; <b>SHIFT</b> RUN &nbsp;&middot;&nbsp; <b>Z / ENTER / CLICK</b> INTERACT
+  </div>
+
+  <script src="assets/maps_bundle.js"></script>
+  <script>
+  (() => {
+    'use strict';
+
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+
+    const W = 640;
+    const H = 480;
+    const TILE = 32;
+    const CAM_ZOOM = 1; // Exact 1:1 native OMORI pixel resolution (640x480) -> ZERO tile seams!
+
+    const controlsBar = document.querySelector('.controls-bar');
+    const audioBtn = document.getElementById('audioBtn');
+    const roomJumpBtn = document.getElementById('roomJumpBtn');
+    const mirrorOverlay = document.getElementById('mirrorOverlay');
+    const mirrorGifImg = document.getElementById('mirrorGifImg');
+
+    /* ============================================================
+       OFFICIAL OGG BGM + RETRO RPG SFX
+       ============================================================ */
+    let musicOn = true;
+    let audioUnlocked = false;
+    const bgmTracks = {
+      white_space: new Audio('assets/bgm/white_space.ogg'),
+      neighbors_room: new Audio('assets/bgm/neighbors_room.ogg'),
+      stump: new Audio('assets/bgm/vf_stump.ogg'),
+      playground: new Audio('assets/bgm/vf_playground.ogg'),
+      battle: new Audio('assets/bgm/battle_vf.ogg'),
+      battle_p2: new Audio('assets/bgm/boss_OMORI.ogg'),
+    };
+    Object.values(bgmTracks).forEach((a) => { a.loop = true; a.volume = 0.42; });
+    bgmTracks.white_space.volume = 0.45;
+    bgmTracks.battle.volume = 0.46;
+    bgmTracks.battle_p2.volume = 0.50;
+
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!musicOn) return null;
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      return audioCtx;
+    }
+
+    function syncBgm() {
+      const targetTrack = battle.active ? (battle.phase2 ? 'battle_p2' : 'battle') : currentMap;
+      for (const [key, track] of Object.entries(bgmTracks)) {
+        if (musicOn && key === targetTrack) {
+          track.play().catch(() => {});
+        } else {
+          track.pause();
+          if (key !== targetTrack) track.currentTime = 0;
+        }
+      }
+    }
+
+    function unlockAudio() {
+      if (audioUnlocked) return;
+      audioUnlocked = true;
+      getAudioCtx();
+      syncBgm();
+    }
+    window.addEventListener('pointerdown', unlockAudio, { once: true });
+    window.addEventListener('keydown', unlockAudio, { once: true });
+
+    audioBtn.addEventListener('click', () => {
+      musicOn = !musicOn;
+      audioBtn.textContent = musicOn ? 'MUSIC: ON' : 'MUSIC: OFF';
+      syncBgm();
+    });
+
+    function playTone(freq, dur, vol = 0.05, type = 'square') {
+      const ac = getAudioCtx();
+      if (!ac) return;
+      try {
+        const now = ac.currentTime;
+        const osc = ac.createOscillator();
+        const g = ac.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        g.gain.setValueAtTime(vol, now);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        osc.connect(g).connect(ac.destination);
+        osc.start(now);
+        osc.stop(now + dur + 0.02);
+      } catch (_) {}
+    }
+
+    // Official OMORI Battle SE (.ogg) — blunt homerun bat & crisp slap!
+    const battleSe = {
+      attack: 'assets/se/BA_basic_attack_aubrey.ogg',
+      homerun: 'assets/se/BA_homerun.ogg',
+      crit: 'assets/se/BA_critical_hit.ogg',
+      slap: 'assets/se/BA_basic_attack_hero.ogg',
+      slapHard: 'assets/se/SE_hit_5.ogg',
+      evilHit: 'assets/se/BA_attack_something_omori.ogg',
+      angry: 'assets/se/BA_angry.ogg',
+      happy: 'assets/se/BA_happy.ogg',
+      sad: 'assets/se/BA_sad.ogg',
+      heal: 'assets/se/BA_heal_juice.ogg',
+      cursor: 'assets/se/SYS_cursor.ogg',
+    };
+    function playBattleSe(name, vol = 0.65) {
+      if (!musicOn || !battleSe[name]) return;
+      try {
+        const a = new Audio(battleSe[name]);
+        a.volume = vol;
+        a.play().catch(() => {});
+      } catch (_) {}
+    }
+
+    const sfx = {
+      blip(p = 520) { playTone(p + (Math.random() - 0.5) * 40, 0.04, 0.04, 'square'); },
+      door() {
+        playTone(220, 0.14, 0.07, 'triangle');
+        setTimeout(() => playTone(330, 0.22, 0.06, 'sine'), 100);
+        setTimeout(() => playTone(523, 0.36, 0.06, 'sine'), 210);
+      },
+      purr() {
+        playTone(155, 0.15, 0.05, 'sine');
+        setTimeout(() => playTone(185, 0.18, 0.05, 'sine'), 120);
+      },
+      step() { playTone(125 + Math.random() * 20, 0.025, 0.015, 'triangle'); }
+    };
+
+    /* ============================================================
+       LOAD OFFICIAL TILED MAPS, TILESETS & CHARACTER SPRITES
+       ============================================================ */
+    const BUNDLE = window.OMORI_MAPS || { map87: null, map88: null, tilesets: {} };
+
+    const images = {};
+    function loadImg(key, src) {
+      const img = new Image();
+      img.onload = () => { images[key] = img; };
+      img.src = src;
+    }
+
+    // Tilesets referenced by map87, map88, map89 (Stump) & map92 (Forest Playground)
+    loadImg('whitespace.png', 'assets/tilesets/whitespace.png');
+    loadImg('DW_NeighborsRoom.png', 'assets/tilesets/DW_NeighborsRoom.png');
+    loadImg('DW_NeighborsRoom_Stairs.png', 'assets/tilesets/DW_NeighborsRoom_Stairs.png');
+    loadImg('BS_Blackspace.png', 'assets/tilesets/BS_Blackspace.png');
+    loadImg('DW_Interior.png', 'assets/tilesets/DW_Interior.png');
+    loadImg('DW_VastForest.png', 'assets/tilesets/DW_VastForest.png');
+    loadImg('Terrain.png', 'assets/tilesets/Terrain.png');
+    loadImg('DW_TreeStump_anim.png', 'assets/tilesets/DW_TreeStump_anim.png');
+    loadImg('FA_HospitalInterior.png', 'assets/tilesets/FA_HospitalInterior.png');
+    loadImg('general_use.png', 'assets/tilesets/general_use.png');
+    loadImg('DW_Otherworld.png', 'assets/tilesets/DW_Otherworld.png');
+
+    // Official RPG Maker MV character/object sprite sheets & parallax BG
+    loadImg('!OBJ_DW_DOORS.png', 'assets/characters/!OBJ_DW_DOORS.png');
+    loadImg('DW_OBJECTS_WSNB.png', 'assets/characters/DW_OBJECTS_WSNB.png');
+    loadImg('$!NB_CATEYES.png', 'assets/characters/$!NB_CATEYES.png');
+    loadImg('Space_parallax.png', 'assets/parallaxes/Space_parallax.png');
+    loadImg('DW_HERO.png', 'assets/characters/DW_HERO.png');
+    loadImg('DW_AUBREY.png', 'assets/characters/DW_AUBREY.png');
+    loadImg('DW_KEL.png', 'assets/characters/DW_KEL.png');
+    loadImg('DW_OMORI.png', 'assets/characters/DW_OMORI.png');
+    loadImg('DW_WISTERIA.png', 'assets/characters/DW_WISTERIA.png');
+    loadImg('DW_MARI.png', 'assets/characters/DW_MARI.png');
+    loadImg('DW_BASIL.png', 'assets/characters/DW_BASIL.png');
+    loadImg('DW_SPRM_1.png', 'assets/characters/DW_SPRM_1.png');
+    loadImg('DW_NPC_PLAYGROUND.png', 'assets/characters/DW_NPC_PLAYGROUND.png');
+    loadImg('DW_Playground_NPCs.png', 'assets/characters/DW_Playground_NPCs.png');
+    loadImg('DW_NPC_3.png', 'assets/characters/DW_NPC_3.png');
+    loadImg('DW_BOSS.png', 'assets/characters/DW_BOSS.png');
+    loadImg('DW_MIRROR.png', 'assets/characters/DW_MIRROR.png');
+    loadImg('DW_BREAKTIME.png', 'assets/characters/DW_BREAKTIME.png');
+    loadImg('DW_BREAKTIME_3.png', 'assets/characters/DW_BREAKTIME_3.png');
+    loadImg('DW_IMPORTANTOBJ_2.png', 'assets/characters/DW_IMPORTANTOBJ_2.png');
+
+    // Official 3-frame animated OMORI reaction portraits + Mari, Basil, Wisteria & Evil Wisteria Boss!
+    loadImg('face_OMORI', 'assets/faces/01_OMORI_BATTLE.png');
+    loadImg('face_AUBREY', 'assets/faces/02_AUBREY_BATTLE.png');
+    loadImg('face_KEL', 'assets/faces/03_KEL_BATTLE.png');
+    loadImg('face_HERO', 'assets/faces/04_HERO_BATTLE.png');
+    loadImg('face_MARI', 'assets/faces/MainCharacter_Mari.png');
+    loadImg('face_BASIL', 'assets/faces/MainCharacter_Basil.png');
+    loadImg('face_WISTERIA', 'assets/faces/05_WISTERIA_BATTLE.jpg');
+    loadImg('face_WISTERIA_alpha', 'assets/faces/05_WISTERIA_BATTLE_ALPHA.png');
+    loadImg('evil_wisteria.png', 'assets/enemies/evil_wisteria.png');
+    loadImg('battleback_vf_default.png', 'assets/battlebacks/battleback_vf_default.png');
+    loadImg('battleback_omori_form_6.png', 'assets/battlebacks/battleback_omori_form_6.png');
+    loadImg('gameover_door.jpg', 'assets/battlebacks/gameover_door.jpg');
+    loadImg('mirror_wisteria', 'assets/pictures/mirror_wisteria.png');
+    loadImg('bsys_heart.png', 'assets/system/bsys_heart.png');
+    // Custom Uploaded OMORI Attack Animations (Homerun Swing -> Crack Impact, Hand Slap, Heal Sparkles)
+    loadImg('atk_homerun', 'assets/animations/atk_homerun.png');
+    loadImg('atk_crack', 'assets/animations/atk_crack.png');
+    loadImg('atk_slap', 'assets/animations/atk_slap.png');
+    loadImg('anim_heal', 'assets/animations/effects_sparkles.png');
+
+    // Build sorted tileset lookup for a Tiled map
+    function resolveMapTilesets(mapData) {
+      if (!mapData) return [];
+      const list = [];
+      for (const ref of mapData.tilesets) {
+        const tsDef = BUNDLE.tilesets[ref.source];
+        if (!tsDef) continue;
+        const imgName = tsDef.image.split('/').pop();
+        list.push({
+          firstgid: ref.firstgid,
+          def: tsDef,
+          imgName,
+          cols: tsDef.columns || Math.floor(tsDef.imagewidth / tsDef.tilewidth),
+          tw: tsDef.tilewidth,
+          th: tsDef.tileheight,
+          anims: tsDef.tiles || {},
+        });
+      }
+      list.sort((a, b) => b.firstgid - a.firstgid);
+      return list;
+    }
+
+    const MAPS = {
+      white_space: {
+        data: BUNDLE.map87,
+        tilesets: resolveMapTilesets(BUNDLE.map87),
+        bg: '#ffffff',
+        label: 'WHITE SPACE',
+        parallax: false,
+      },
+      neighbors_room: {
+        data: BUNDLE.map88,
+        tilesets: resolveMapTilesets(BUNDLE.map88),
+        bg: '#000000',
+        label: "NEIGHBOR'S ROOM",
+        parallax: true,
+      },
+      stump: {
+        data: BUNDLE.map89,
+        tilesets: resolveMapTilesets(BUNDLE.map89),
+        bg: '#1b1138',
+        label: 'VAST FOREST',
+        parallax: true,
+      },
+      playground: {
+        data: BUNDLE.map92,
+        tilesets: resolveMapTilesets(BUNDLE.map92),
+        bg: '#1b1138',
+        label: 'FOREST PLAYGROUND',
+        parallax: true,
+      },
+    };
+
+    function drawTiledGid(mapEntry, rawGid, dx, dy, tMs, customW = null, customH = null) {
+      if (!rawGid) return;
+      const gid = rawGid & 0x1FFFFFFF; // strip Tiled flip bits
+      let ts = null;
+      for (const item of mapEntry.tilesets) {
+        if (gid >= item.firstgid) { ts = item; break; }
+      }
+      if (!ts) return;
+      const img = images[ts.imgName];
+      if (!img) return;
+
+      let localId = gid - ts.firstgid;
+      const tileMeta = ts.anims[String(localId)];
+      // Skip broken blank animation frames on DW_VastForest swing tiles (480..546) so the swing never flickers/disappears!
+      const skipAnim = (ts.imgName === 'DW_VastForest.png' && localId >= 480 && localId <= 550);
+      if (!skipAnim && tileMeta && tileMeta.animation && tileMeta.animation.length > 0) {
+        let total = 0;
+        for (const f of tileMeta.animation) total += f.duration;
+        let rem = total > 0 ? (tMs % total) : 0;
+        for (const f of tileMeta.animation) {
+          if (rem < f.duration) { localId = f.tileid; break; }
+          rem -= f.duration;
+        }
+      }
+
+      const sx = (localId % ts.cols) * ts.tw;
+      const sy = Math.floor(localId / ts.cols) * ts.th;
+      ctx.drawImage(img, sx, sy, ts.tw, ts.th, Math.round(dx), Math.round(dy), customW || ts.tw, customH || ts.th);
+    }
+
+    // Draw RPG Maker MV character sheet frame (standard 4x2 blocks, or single '$' sheet)
+    function drawRpgChar(imgName, charIdx, dir, pattern, worldCenterX, worldFeetY, isSingle = false) {
+      const img = images[imgName];
+      if (!img) return;
+      const fw = isSingle ? Math.floor(img.width / 3) : Math.floor(img.width / 12);
+      const fh = isSingle ? Math.floor(img.height / 4) : Math.floor(img.height / 8);
+      const bx = isSingle ? 0 : (charIdx % 4) * 3;
+      const by = isSingle ? 0 : Math.floor(charIdx / 4) * 4;
+      const dirRow = (dir === 2 ? 0 : dir === 4 ? 1 : dir === 6 ? 2 : 3);
+      const sx = (bx + (pattern % 3)) * fw;
+      const sy = (by + dirRow) * fh;
+      ctx.drawImage(img, sx, sy, fw, fh, Math.round(worldCenterX - fw / 2), Math.round(worldFeetY - fh), fw, fh);
+    }
+
+    /* ============================================================
+       HAND-CRAFTED OMORI-STYLE PIXEL-ART WISTERIA SPRITE (24x34)
+       4 Directions (down, left, right, up) x 3 Walk Frames (0,1,2)
+       ============================================================ */
+    const WIST_PAL = {
+      O: '#140d1c',
+      H: '#9b67d6',
+      L: '#c4a1f5',
+      D: '#6d3ea8',
+      E: '#f7a8d0',
+      S: '#fde6dc',
+      B: '#f6b3c6',
+      I: '#2b1540',
+      P: '#f48fb1',
+      Q: '#d96b93',
+      K: '#3d2c54',
+      W: '#ffffff',
+      F: '#231730',
+    };
+
+    function createWisteriaSprite(dir, frame) {
+      const c = document.createElement('canvas');
+      c.width = 16;
+      c.height = 22;
+      const g = c.getContext('2d');
+      const px = (x, y, col, w = 1, h = 1) => {
+        g.fillStyle = WIST_PAL[col] || col;
+        g.fillRect(x, y, w, h);
+      };
+
+      const stepL = frame === 1 ? -1 : 0;
+      const stepR = frame === 2 ? -1 : 0;
+      const bob = frame === 0 ? 0 : -1;
+
+      // Cat ears & ahoge
+      px(7, 0 + bob, 'O', 2, 1);
+      px(8, 1 + bob, 'H', 1, 1);
+      px(3, 1 + bob, 'O', 2, 1); px(2, 2 + bob, 'O', 1, 2); px(3, 2 + bob, 'H', 2, 2); px(4, 3 + bob, 'E', 1, 1); px(5, 2 + bob, 'O', 1, 1);
+      px(11, 1 + bob, 'O', 2, 1); px(13, 2 + bob, 'O', 1, 2); px(11, 2 + bob, 'H', 2, 2); px(11, 3 + bob, 'E', 1, 1); px(10, 2 + bob, 'O', 1, 1);
+
+      // Head & hair
+      px(4, 3 + bob, 'O', 8, 1);
+      px(3, 4 + bob, 'O', 1, 7);
+      px(12, 4 + bob, 'O', 1, 7);
+      px(4, 4 + bob, 'H', 8, 7);
+      px(5, 4 + bob, 'L', 6, 1);
+      px(4, 5 + bob, 'L', 2, 1);
+      px(10, 5 + bob, 'L', 2, 1);
+
+      if (dir === 'down') {
+        px(5, 7 + bob, 'S', 6, 4);
+        px(4, 9 + bob, 'H', 1, 3);
+        px(11, 9 + bob, 'H', 1, 3);
+        px(5, 6 + bob, 'H', 6, 1);
+        px(7, 7 + bob, 'H', 2, 1);
+        px(5, 8 + bob, 'I', 1, 2); px(10, 8 + bob, 'I', 1, 2);
+        px(5, 8 + bob, 'W', 1, 1); px(10, 8 + bob, 'W', 1, 1);
+        px(5, 10 + bob, 'B', 1, 1); px(10, 10 + bob, 'B', 1, 1);
+      } else if (dir === 'up') {
+        px(4, 6 + bob, 'H', 8, 5);
+        px(4, 10 + bob, 'D', 8, 2);
+        px(6, 5 + bob, 'L', 4, 1);
+      } else if (dir === 'left') {
+        px(4, 7 + bob, 'S', 4, 4);
+        px(8, 6 + bob, 'H', 4, 6);
+        px(9, 10 + bob, 'D', 3, 2);
+        px(5, 8 + bob, 'I', 1, 2); px(5, 8 + bob, 'W', 1, 1); px(5, 10 + bob, 'B', 1, 1);
+      } else if (dir === 'right') {
+        px(8, 7 + bob, 'S', 4, 4);
+        px(4, 6 + bob, 'H', 4, 6);
+        px(4, 10 + bob, 'D', 3, 2);
+        px(10, 8 + bob, 'I', 1, 2); px(10, 8 + bob, 'W', 1, 1); px(10, 10 + bob, 'B', 1, 1);
+      }
+
+      // Cozy pink sweater & sleeves
+      px(4, 12 + bob, 'O', 8, 1);
+      px(3, 13 + bob, 'O', 1, 4);
+      px(12, 13 + bob, 'O', 1, 4);
+      px(4, 13 + bob, 'P', 8, 4);
+      px(4, 16 + bob, 'Q', 8, 1);
+      if (dir === 'down' || dir === 'up') {
+        px(3, 13 + bob + (frame === 1 ? 1 : 0), 'P', 1, 3);
+        px(12, 13 + bob + (frame === 2 ? 1 : 0), 'P', 1, 3);
+        px(3, 16 + bob + (frame === 1 ? 1 : 0), 'S', 1, 1);
+        px(12, 16 + bob + (frame === 2 ? 1 : 0), 'S', 1, 1);
+      } else {
+        const swing = frame === 1 ? -1 : (frame === 2 ? 1 : 0);
+        px(7 + swing, 13 + bob, 'Q', 2, 3);
+        px(7 + swing, 16 + bob, 'S', 2, 1);
+      }
+
+      // Shorts & legs
+      px(4, 17, 'O', 8, 1);
+      px(5, 17, 'K', 6, 2);
+      px(5, 19 + stepL, 'W', 2, 1); px(5, 20 + stepL, 'F', 2, 2);
+      px(9, 19 + stepR, 'W', 2, 1); px(9, 20 + stepR, 'F', 2, 2);
+      return c;
+    }
+
+    const wisteriaSprites = {};
+    ['down', 'left', 'right', 'up'].forEach((d) => {
+      wisteriaSprites[d] = [0, 1, 2].map((f) => createWisteriaSprite(d, f));
+    });
+
+    /* ============================================================
+       GAME STATE, CAMERA & DIALOGUE
+       ============================================================ */
+    let currentMap = 'white_space'; // 'white_space' | 'neighbors_room'
+    const player = {
+      x: 28 * TILE + 16,
+      y: 27 * TILE + 16,
+      dir: 'down',
+      walkT: 0,
+      moving: false,
+      stepSfxT: 0,
+    };
+    const cam = { x: player.x, y: player.y };
+
+    // Classic OMORI Caterpillar Party Train (Omori -> Aubrey -> Kel -> Hero follow Wisteria through Vast Forest!)
+    let partyFollowing = false;
+    const partyTrail = []; // [{ x, y, dir }]
+    const PARTY_FOLLOWERS = [
+      { id: 'omori',  sheet: 'DW_OMORI.png',  offset: 14 },
+      { id: 'aubrey', sheet: 'DW_AUBREY.png', offset: 28 },
+      { id: 'kel',    sheet: 'DW_KEL.png',    offset: 42 },
+      { id: 'hero',   sheet: 'DW_HERO.png',   offset: 56 },
+    ];
+    function resetPartyTrail(x, y, dir) {
+      partyTrail.length = 0;
+      const d = dir === 'up' ? 8 : (dir === 'left' ? 4 : (dir === 'right' ? 6 : 2));
+      for (let i = 0; i < 64; i++) partyTrail.push({ x, y, dir: d });
+    }
+    resetPartyTrail(player.x, player.y, player.dir);
+
+    const keys = {};
+    let fadeAlpha = 1.0;
+    let fadeDir = -1;
+    let pendingTransition = null;
+    let mirrorActive = false;
+    let mirrorAlpha = 0;
+
+    const dlg = {
+      active: false,
+      queue: [],
+      speaker: '',
+      emotion: 'NEUTRAL',
+      fullText: '',
+      shownChars: 0,
+      onDone: null,
+    };
+
+    /* ============================================================
+       OMORI-STYLE TURN-BASED BOSS BATTLE VS. EVIL WISTERIA
+       ============================================================ */
+    const battleUi = document.getElementById('battleUi');
+    const battleMainMenu = document.getElementById('battleMainMenu');
+    const battleSubMenu = document.getElementById('battleSubMenu');
+
+    const battle = {
+      active: false,
+      phase: 'menu', // 'menu' | 'busy' | 'win' | 'lose'
+      phase2: false, // Phase 2: OMORI vs SUNNY scary crimson void + invincible ("did not succumb")!
+      enemyHp: 180,
+      enemyMaxHp: 180,
+      enemyEmo: 'ANGRY', // NEUTRAL | ANGRY | FURIOUS | SAD
+      playerHp: 120,
+      playerMaxHp: 120,
+      playerJuice: 80,
+      playerMaxJuice: 80,
+      playerEmo: 'NEUTRAL', // NEUTRAL | HAPPY | ANGRY | SAD | TOAST | VICTORY
+      cookies: 3,
+      orangeJoes: 2,
+      log: 'WISTERIA??? blocks your path!',
+      enemyShake: 0,
+      playerShake: 0,
+      slashT: 0,
+      anim: null, // { key, x, y, size, frame, maxFrames, fps, accum }
+      flashAlpha: 0,
+      flashCol: '#ffffff',
+      popups: [],
+      guardNpc: null,
+    };
+
+    const evilGuardState = { warned: false, cooldown: 0 };
+
+    function triggerEvilWisteriaGuard(npc) {
+      if (dlg.active || battle.active || pendingTransition) return;
+      evilGuardState.cooldown = 1.2;
+      if (!evilGuardState.warned) {
+        evilGuardState.warned = true;
+        sfx.blip(220);
+        showDialogue([
+          { speaker: 'WISTERIA???', emotion: 'ANGRY', text: 'hey. stop right there. you\'re not supposed to go to the other areas.' },
+          { speaker: 'WISTERIA???', emotion: 'ENRAGED', text: 'turn around and go back to your friends. last warning.' }
+        ], () => {
+          // Gently push player back away from the boundary exit
+          if (currentMap === 'stump') player.y += 42;
+          else if (currentMap === 'playground') player.y -= 42;
+        });
+      } else {
+        sfx.blip(180);
+        showDialogue([
+          { speaker: 'WISTERIA???', emotion: 'ENRAGED', text: '...i told you to go back.' },
+          { speaker: 'WISTERIA???', emotion: 'ENRAGED', text: 'fine. if you won\'t listen, i\'ll delete you myself!' }
+        ], () => startOmoriBattle(npc));
+      }
+    }
+
+    function addBattlePopup(x, y, text, color = '#ffffff') {
+      battle.popups.push({ x, y, text, color, life: 1.0 });
+    }
+
+    function startOmoriBattle(npc = null) {
+      battle.active = true;
+      battle.phase = 'menu';
+      battle.phase2 = false;
+      battle.enemyHp = 180;
+      battle.enemyMaxHp = 180;
+      battle.enemyEmo = 'ANGRY';
+      battle.playerHp = 120;
+      battle.playerMaxHp = 120;
+      battle.playerJuice = 80;
+      battle.playerMaxJuice = 80;
+      battle.playerEmo = 'NEUTRAL';
+      battle.cookies = 3;
+      battle.orangeJoes = 2;
+      battle.log = 'WISTERIA??? blocks your path!';
+      battle.enemyShake = 0;
+      battle.playerShake = 0;
+      battle.slashT = 0;
+      battle.flashAlpha = 1.0;
+      battle.flashCol = '#ffffff';
+      battle.popups = [];
+      battle.guardNpc = npc;
+      battleUi.hidden = false;
+      battleMainMenu.classList.remove('is-phase2');
+      battleMainMenu.hidden = false;
+      battleSubMenu.hidden = true;
+      roomJumpBtn.style.display = 'none';
+      if (controlsBar) controlsBar.style.display = 'none';
+      playTone(180, 0.25, 0.08, 'sawtooth');
+      setTimeout(() => playTone(320, 0.35, 0.07, 'square'), 140);
+      syncBgm();
+    }
+
+    // Play sequence of custom OMORI battle animations (homerun -> crack, hand slap, heal sparkles)
+    function playBattleAnim(type, x, y) {
+      battle.anim = { type, x, y, t: 0 };
+    }
+
+    async function triggerBattlePhase2() {
+      battle.phase2 = true;
+      battle.enemyHp = 1;
+      battle.enemyEmo = 'FURIOUS';
+      battle.enemyShake = 0.9;
+      battle.flashAlpha = 1.0;
+      battle.flashCol = '#dc2626';
+      battleMainMenu.classList.add('is-phase2');
+      playBattleSe('angry', 0.8);
+      playBattleSe('evilHit', 0.7);
+      syncBgm();
+      battle.log = 'WISTERIA??? did not succumb.';
+      await waitMs(1350);
+      battle.log = 'The air turns crimson... WISTERIA??? will not let you leave!';
+      await waitMs(1250);
+      battle.phase = 'menu';
+      battleMainMenu.hidden = false;
+      battleSubMenu.hidden = true;
+    }
+
+    function endOmoriBattle(outcome) {
+      battle.active = false;
+      battleUi.hidden = true;
+      battleMainMenu.hidden = true;
+      battleSubMenu.hidden = true;
+      roomJumpBtn.style.display = '';
+      evilGuardState.cooldown = 1.8;
+      if (currentMap === 'stump') player.y = Math.max(player.y, 4 * TILE + 16);
+      else if (currentMap === 'playground') player.y = Math.min(player.y, 38 * TILE + 16);
+      syncBgm();
+      if (outcome === 'win') {
+        evilGuardState.warned = false;
+        showDialogue([
+          { speaker: 'WISTERIA???', emotion: 'ANNOYED', text: 'tch... okay fine, you\'re stubborn. you beat me.' },
+          { speaker: 'WISTERIA???', emotion: 'SMUG', text: 'the other areas still aren\'t ready yet tho! go hang out with MARI at the picnic~' }
+        ]);
+      } else if (outcome === 'picnic') {
+        evilGuardState.warned = false;
+        transitionTo('playground', 15, 18, 'up');
+      } else if (outcome === 'run') {
+        showDialogue([
+          { speaker: 'WISTERIA???', emotion: 'SMUG', text: 'heh. smart choice. stay in the Playground!' }
+        ]);
+      }
+    }
+
+    const waitMs = (ms) => new Promise((r) => setTimeout(r, ms));
+
+    function emoMult(atkEmo, defEmo) {
+      // OMORI Emotion Triangle: HAPPY > ANGRY > SAD > HAPPY!
+      const isAtkAngry = atkEmo === 'ANGRY' || atkEmo === 'FURIOUS';
+      const isDefAngry = defEmo === 'ANGRY' || defEmo === 'FURIOUS';
+      if (atkEmo === 'HAPPY' && isDefAngry) return 1.5;
+      if (isAtkAngry && defEmo === 'SAD') return 1.5;
+      if (atkEmo === 'SAD' && defEmo === 'HAPPY') return 1.5;
+      if (isAtkAngry && defEmo === 'HAPPY') return 0.75;
+      if (atkEmo === 'SAD' && isDefAngry) return 0.75;
+      if (atkEmo === 'HAPPY' && defEmo === 'SAD') return 0.75;
+      return 1.0;
+    }
+
+    async function runEnemyTurn() {
+      if (!battle.active || battle.enemyHp <= 0) return;
+      await waitMs(750);
+      if (!battle.active) return;
+
+      const roll = Math.random();
+      if (battle.enemyHp <= battle.enemyMaxHp * 0.5 && battle.enemyEmo !== 'FURIOUS' && roll < 0.45) {
+        battle.enemyEmo = 'FURIOUS';
+        battle.enemyShake = 0.45;
+        battle.flashAlpha = 0.45;
+        battle.flashCol = '#ef4444';
+        playBattleSe('angry', 0.7);
+        battle.log = 'WISTERIA??? glitched in rage! She became FURIOUS!';
+        await waitMs(1000);
+      } else if (roll < 0.25 && battle.playerEmo !== 'SAD') {
+        battle.playerEmo = 'SAD';
+        battle.playerShake = 0.35;
+        playBattleSe('sad', 0.7);
+        battle.log = 'WISTERIA??? gave a cold death stare! WISTERIA became SAD!';
+        await waitMs(1000);
+      } else {
+        const heavy = battle.phase2 || (battle.enemyEmo === 'FURIOUS' && Math.random() < 0.55);
+        const baseDmg = battle.phase2 ? 42 + Math.floor(Math.random() * 14) : (heavy ? 30 + Math.floor(Math.random() * 10) : 18 + Math.floor(Math.random() * 9));
+        const mult = emoMult(battle.enemyEmo, battle.playerEmo);
+        const dmg = Math.max(8, Math.round(baseDmg * mult));
+        battle.playerHp = Math.max(0, battle.playerHp - dmg);
+        battle.playerShake = 0.5;
+        battle.flashAlpha = 0.5;
+        battle.flashCol = '#dc2626';
+        playBattleAnim('slap', 78, H - 94);
+        playBattleSe('slap', 0.78);
+        setTimeout(() => playBattleSe(battle.phase2 ? 'evilHit' : 'slapHard', 0.65), 90);
+        addBattlePopup(76, 325, `-${dmg}`, '#f87171');
+        battle.log = heavy
+          ? `WISTERIA??? delivered a brutal HAND CHOP! WISTERIA took ${dmg} damage!`
+          : `WISTERIA??? slapped WISTERIA! WISTERIA took ${dmg} damage!`;
+        await waitMs(950);
+      }
+
+      if (battle.playerHp <= 0) {
+        battle.playerEmo = 'TOAST';
+        battle.phase = 'lose';
+        battle.log = 'WISTERIA became TOAST...!';
+        battleMainMenu.hidden = true;
+        battleSubMenu.hidden = false;
+        battleSubMenu.innerHTML = `
+          <button type="button" class="b-btn b-btn--fight" data-bsub="retry">TRY AGAIN</button>
+          <button type="button" class="b-btn b-btn--snack" data-bsub="picnic">WAKE AT PICNIC</button>
+        `;
+        return;
+      }
+
+      battle.phase = 'menu';
+      battle.log = 'What will WISTERIA do?';
+      battleMainMenu.hidden = false;
+      battleSubMenu.hidden = true;
+    }
+
+    async function doPlayerAttack(power = 1.0, label = 'attacks') {
+      battle.phase = 'busy';
+      battleMainMenu.hidden = true;
+      battleSubMenu.hidden = true;
+      const critChance = battle.playerEmo === 'HAPPY' ? 0.42 : 0.14;
+      const isCrit = Math.random() < critChance;
+      const base = (30 + Math.floor(Math.random() * 11)) * power;
+      const mult = emoMult(battle.playerEmo, battle.enemyEmo);
+      const dmg = Math.round(base * mult * (isCrit ? 1.5 : 1.0));
+
+      battle.slashT = 1.0;
+      battle.enemyShake = 0.55;
+      battle.flashAlpha = isCrit ? 0.55 : 0.25;
+      battle.flashCol = isCrit ? '#facc15' : '#ffffff';
+      playBattleAnim('homerun', W / 2, 235);
+      if (isCrit || power > 1.2) {
+        playBattleSe('homerun', 0.78);
+        setTimeout(() => playBattleSe('crit', 0.65), 140);
+      } else {
+        playBattleSe('attack', 0.78);
+      }
+
+      battle.enemyHp = Math.max(0, battle.enemyHp - dmg);
+      if (battle.phase2) {
+        // Phase 2: Evil Wisteria is INVINCIBLE ("WISTERIA??? did not succumb.")!
+        battle.enemyHp = 1;
+        addBattlePopup(320, 185, 'DID NOT SUCCUMB', '#ef4444');
+        battle.log = `WISTERIA ${label} for ${dmg}... WISTERIA??? did not succumb.`;
+        await waitMs(1050);
+        await runEnemyTurn();
+        return;
+      }
+
+      addBattlePopup(320, 185, isCrit ? `RIGHT IN THE HEART! -${dmg}` : `-${dmg}`, isCrit ? '#facc15' : '#ffffff');
+      battle.log = isCrit
+        ? `WISTERIA ${label}! IT HIT RIGHT IN THE HEART! ${dmg} damage!`
+        : `WISTERIA ${label}! WISTERIA??? took ${dmg} damage!`;
+
+      await waitMs(950);
+      if (battle.enemyHp <= 0) {
+        // Defeating Phase 1 triggers eerie OMORI vs SUNNY Phase 2!
+        await triggerBattlePhase2();
+        return;
+      }
+      await runEnemyTurn();
+    }
+
+    function openBattleSubMenu(kind) {
+      battleMainMenu.hidden = true;
+      battleSubMenu.hidden = false;
+      if (kind === 'skill') {
+        battleSubMenu.innerHTML = `
+          <button type="button" class="b-btn b-btn--sub" data-bsub="peptalk" ${battle.playerJuice < 10 ? 'disabled' : ''}>PEP TALK (10J) · HAPPY</button>
+          <button type="button" class="b-btn b-btn--sub" data-bsub="hackslash" ${battle.playerJuice < 20 ? 'disabled' : ''}>HACK SLASH (20J) · DMG</button>
+          <button type="button" class="b-btn b-btn--sub" data-bsub="mock" ${battle.playerJuice < 15 ? 'disabled' : ''}>MOCK (15J) · MAKE SAD</button>
+          <button type="button" class="b-btn b-btn--sub" data-bsub="back">BACK</button>
+        `;
+      } else if (kind === 'snack') {
+        battleSubMenu.innerHTML = `
+          <button type="button" class="b-btn b-btn--sub" data-bsub="cookie" ${battle.cookies <= 0 ? 'disabled' : ''}>MARI'S COOKIE x${battle.cookies} (+65H)</button>
+          <button type="button" class="b-btn b-btn--sub" data-bsub="orangejoe" ${battle.orangeJoes <= 0 ? 'disabled' : ''}>ORANGE JOE x${battle.orangeJoes} (+45J)</button>
+          <button type="button" class="b-btn b-btn--sub b-btn--full" data-bsub="back">BACK</button>
+        `;
+      }
+    }
+
+    battleMainMenu.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-bact]');
+      if (!btn || battle.phase !== 'menu') return;
+      const act = btn.dataset.bact;
+      playBattleSe('cursor', 0.6);
+      if (act === 'fight') doPlayerAttack(1.0, 'attacks');
+      else if (act === 'skill') openBattleSubMenu('skill');
+      else if (act === 'snack') openBattleSubMenu('snack');
+      else if (act === 'run') endOmoriBattle('run');
+    });
+
+    battleSubMenu.addEventListener('click', async (e) => {
+      const btn = e.target.closest('[data-bsub]');
+      if (!btn || btn.disabled) return;
+      const sub = btn.dataset.bsub;
+      sfx.blip(600);
+      if (sub === 'back') {
+        battleSubMenu.hidden = true;
+        battleMainMenu.hidden = false;
+        return;
+      }
+      if (sub === 'retry') { startOmoriBattle(battle.guardNpc); return; }
+      if (sub === 'picnic') { endOmoriBattle('picnic'); return; }
+
+      battle.phase = 'busy';
+      battleSubMenu.hidden = true;
+      battleMainMenu.hidden = true;
+
+      if (sub === 'peptalk') {
+        battle.playerJuice -= 10;
+        battle.playerEmo = 'HAPPY';
+        playBattleAnim('heal', 76, H - 96);
+        playBattleSe('happy', 0.7);
+        addBattlePopup(76, 325, 'HAPPY!', '#facc15');
+        battle.log = 'WISTERIA hyped herself up! WISTERIA became HAPPY! (Beats ANGRY!)';
+        await waitMs(950);
+        await runEnemyTurn();
+      } else if (sub === 'hackslash') {
+        battle.playerJuice -= 20;
+        await doPlayerAttack(1.75, 'used HACK SLASH');
+      } else if (sub === 'mock') {
+        battle.playerJuice -= 15;
+        battle.enemyEmo = 'SAD';
+        battle.enemyShake = 0.35;
+        playBattleSe('sad', 0.7);
+        addBattlePopup(320, 175, 'SAD!', '#60a5fa');
+        battle.log = 'WISTERIA teased her evil twin! WISTERIA??? became SAD!';
+        await waitMs(950);
+        await runEnemyTurn();
+      } else if (sub === 'cookie') {
+        battle.cookies--;
+        battle.playerHp = Math.min(battle.playerMaxHp, battle.playerHp + 65);
+        playBattleAnim('heal', 76, H - 96);
+        playBattleSe('heal', 0.7);
+        addBattlePopup(76, 325, '+65 HEART', '#4ade80');
+        battle.log = 'WISTERIA ate MARI\'S COOKIE! Restored 65 HEART!';
+        await waitMs(950);
+        await runEnemyTurn();
+      } else if (sub === 'orangejoe') {
+        battle.orangeJoes--;
+        battle.playerJuice = Math.min(battle.playerMaxJuice, battle.playerJuice + 45);
+        playBattleAnim('heal', 76, H - 96);
+        playBattleSe('heal', 0.7);
+        addBattlePopup(76, 325, '+45 JUICE', '#38bdf8');
+        battle.log = 'WISTERIA chugged ORANGE JOE! Restored 45 JUICE!';
+        await waitMs(950);
+        await runEnemyTurn();
+      }
+    });
+
+    function renderOmoriBattle(t, dt, boil) {
+      // 0. If player became TOAST (defeated), show the misty lit White Door Game Over screen!
+      if (battle.phase === 'lose') {
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(0, 0, W, H);
+        const goImg = images['gameover_door.jpg'];
+        if (goImg) {
+          ctx.save();
+          ctx.imageSmoothingEnabled = true;
+          ctx.drawImage(goImg, 0, 0, W, H);
+          ctx.fillStyle = `rgba(0, 0, 0, ${(0.22 + Math.sin(t * 1.8) * 0.06).toFixed(3)})`;
+          ctx.fillRect(0, 0, W, H);
+          ctx.restore();
+        }
+        drawOmoriBox(28, 16, W - 56, 54);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '24px "OMORI_GAME2", "Courier New", monospace';
+        ctx.fillText('WISTERIA became TOAST... Do you want to continue?', 46, 50);
+        return;
+      }
+
+      // 1. Official Vast Forest battleback (Phase 1) -> Scary OMORI vs SUNNY crimson void (Phase 2)!
+      const bb = images[battle.phase2 ? 'battleback_omori_form_6.png' : 'battleback_vf_default.png'];
+      if (bb) {
+        ctx.drawImage(bb, 0, 0, W, H);
+      } else {
+        ctx.fillStyle = battle.phase2 ? '#1a0208' : '#1e1b4b';
+        ctx.fillRect(0, 0, W, H);
+      }
+      if (battle.phase2) {
+        // Pulsing eerie red heartbeat vignette in Phase 2
+        ctx.fillStyle = `rgba(185, 28, 28, ${(0.12 + Math.sin(t * 5.2) * 0.07).toFixed(3)})`;
+        ctx.fillRect(0, 0, W, H);
+      } else {
+        ctx.fillStyle = 'rgba(10, 5, 24, 0.16)';
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      // 2. Center Stage: HUGE EVIL WISTERIA anchored to the bottom of the screen (exact OMORI Aubrey boss framing!)
+      const ewImg = images['evil_wisteria.png'];
+      if (ewImg && battle.enemyHp > 0) {
+        if (battle.enemyShake > 0) battle.enemyShake = Math.max(0, battle.enemyShake - dt);
+        const sxOff = battle.enemyShake > 0 ? Math.sin(t * 75) * 10 * battle.enemyShake : 0;
+        const bobY = Math.sin(t * 2.6) * 3.5;
+        const drawH = 428;
+        const drawW = Math.round(drawH * (ewImg.width / ewImg.height));
+        const dx = Math.round(W / 2 - drawW / 2 + sxOff);
+        const dy = Math.round(H - drawH + 14 + bobY);
+        ctx.save();
+        ctx.imageSmoothingEnabled = true;
+        ctx.drawImage(ewImg, dx, dy, drawW, drawH);
+        ctx.restore();
+      }
+
+      // 3. Top-Center OMORI Battle Log Box (flush to top, centered between corners — exact OMORI template!)
+      const logW = 368;
+      const logX = Math.round((W - logW) / 2);
+      drawOmoriBox(logX, 0, logW, 68);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '21px "OMORI_GAME2", "Courier New", monospace';
+      // Word-wrap inside the centered top box
+      const bWords = battle.log.split(' ');
+      let bLine = '';
+      let bLy = 28;
+      for (const w of bWords) {
+        const test = bLine ? `${bLine} ${w}` : w;
+        if (ctx.measureText(test).width > logW - 34) {
+          ctx.fillText(bLine, logX + 16, bLy);
+          bLine = w;
+          bLy += 24;
+        } else {
+          bLine = test;
+        }
+      }
+      if (bLine) ctx.fillText(bLine, logX + 16, bLy);
+
+      // Compact Enemy HP & Emotion Strip tucked right under the top log box
+      const eBarW = 216;
+      const eBarX = Math.round((W - eBarW) / 2);
+      const eBarY = 72;
+      drawOmoriBox(eBarX, eBarY, eBarW, 34);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '16px "OMORI_GAME2", "Courier New", monospace';
+      ctx.fillText('WISTERIA???', eBarX + 10, eBarY + 16);
+      const emoCol = battle.enemyEmo === 'FURIOUS' ? '#ef4444' : (battle.enemyEmo === 'ANGRY' ? '#f97316' : (battle.enemyEmo === 'SAD' ? '#60a5fa' : '#e4e4e7'));
+      ctx.fillStyle = emoCol;
+      ctx.textAlign = 'right';
+      ctx.fillText(battle.enemyEmo, eBarX + eBarW - 10, eBarY + 16);
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#27272a';
+      ctx.fillRect(eBarX + 10, eBarY + 21, eBarW - 20, 7);
+      ctx.fillStyle = '#ef4444';
+      ctx.fillRect(eBarX + 10, eBarY + 21, Math.round((eBarW - 20) * (battle.enemyHp / battle.enemyMaxHp)), 7);
+
+      // Custom Uploaded OMORI Battle Animations (Homerun Swoosh -> Power Hit Cracks, Hand Slap, Sparkles)
+      if (battle.anim) {
+        const a = battle.anim;
+        a.t += dt;
+        ctx.save();
+        ctx.imageSmoothingEnabled = true;
+        if (a.type === 'homerun') {
+          // 0.00..0.24s: 3-frame Homerun bat swoosh (960x192 -> 320x192 each)
+          // 0.20..0.52s: 3-stage Power Hit Impact Cracks (960x576)
+          const hrImg = images['atk_homerun'];
+          const crImg = images['atk_crack'];
+          if (hrImg && a.t < 0.27) {
+            const f = Math.min(2, Math.floor(a.t / 0.085));
+            ctx.drawImage(hrImg, f * 320, 0, 320, 192, Math.round(a.x - 160), Math.round(a.y - 96), 320, 192);
+          }
+          if (crImg && a.t >= 0.16 && a.t < 0.56) {
+            const cf = Math.min(2, Math.floor((a.t - 0.16) / 0.12));
+            const rects = [
+              [0, 0, 210, 175, 110, 92],
+              [0, 180, 410, 396, 205, 198],
+              [410, 15, 550, 520, 265, 250],
+            ];
+            const [sx, sy, sw, sh, dw, dh] = rects[cf];
+            ctx.globalAlpha = a.t > 0.44 ? Math.max(0, 1 - (a.t - 0.44) / 0.12) : 1;
+            ctx.drawImage(crImg, sx, sy, sw, sh, Math.round(a.x - dw / 2), Math.round(a.y - dh / 2), dw, dh);
+          }
+          if (a.t >= 0.56) battle.anim = null;
+        } else if (a.type === 'slap') {
+          // 2-frame Hand Chop / Slap (384x192 -> 192x192 each)
+          const slImg = images['atk_slap'];
+          if (slImg && a.t < 0.36) {
+            const f = a.t < 0.14 ? 0 : 1;
+            ctx.globalAlpha = a.t > 0.28 ? Math.max(0, 1 - (a.t - 0.28) / 0.08) : 1;
+            ctx.drawImage(slImg, f * 192, 0, 192, 192, Math.round(a.x - 78), Math.round(a.y - 78), 156, 156);
+          } else {
+            battle.anim = null;
+          }
+        } else if (a.type === 'heal') {
+          const hlImg = images['anim_heal'];
+          const f = Math.floor(a.t * 20);
+          if (hlImg && f < 10) {
+            const col = f % 5;
+            const row = Math.floor(f / 5);
+            ctx.drawImage(hlImg, col * 192, row * 192, 192, 192, Math.round(a.x - 75), Math.round(a.y - 75), 150, 150);
+          } else {
+            battle.anim = null;
+          }
+        }
+        ctx.restore();
+      }
+
+      // 4. Exact Authentic OMORI Bottom-Left Party Card (White outer card, black emotion box, Heart & Teardrop pill bars!)
+      if (battle.playerShake > 0) battle.playerShake = Math.max(0, battle.playerShake - dt);
+      const pxOff = battle.playerShake > 0 ? Math.sin(t * 70) * 8 * battle.playerShake : 0;
+      const cardX = Math.round(14 + pxOff);
+      const cardY = H - 172;
+      const cardW = 122;
+      const cardH = 160;
+
+      // Crisp white OMORI card with thick black border
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(cardX, cardY, cardW, cardH);
+      ctx.strokeStyle = '#000000';
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(cardX + 1, cardY + 1, cardW - 2, cardH - 2);
+
+      // Authentic OMORI Black Emotion Header with Colored Emotion Text!
+      const pEmoTextCol = battle.playerEmo === 'HAPPY' || battle.playerEmo === 'VICTORY' ? '#fde047'
+        : battle.playerEmo === 'SAD' ? '#38bdf8'
+        : battle.playerEmo === 'ANGRY' ? '#f87171'
+        : battle.playerEmo === 'TOAST' ? '#f59e0b'
+        : '#ffffff';
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(cardX + 5, cardY + 5, cardW - 10, 22);
+      ctx.fillStyle = pEmoTextCol;
+      ctx.font = '18px "OMORI_GAME2", "Courier New", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(battle.playerEmo, cardX + cardW / 2, cardY + 21);
+      ctx.textAlign = 'left';
+
+      // Iconic OMORI Emotion Backdrop Gradient behind Wisteria's transparent portrait!
+      const px0 = cardX + 5, py0 = cardY + 30, pw0 = cardW - 10, ph0 = 88;
+      const emoGrad = ctx.createLinearGradient(0, py0, 0, py0 + ph0);
+      if (battle.playerEmo === 'HAPPY' || battle.playerEmo === 'VICTORY') {
+        emoGrad.addColorStop(0, '#fef08a');
+        emoGrad.addColorStop(0.55, '#facc15');
+        emoGrad.addColorStop(1, '#f472b6');
+      } else if (battle.playerEmo === 'ANGRY') {
+        emoGrad.addColorStop(0, '#fde047');
+        emoGrad.addColorStop(0.45, '#f97316');
+        emoGrad.addColorStop(1, '#dc2626');
+      } else if (battle.playerEmo === 'SAD') {
+        emoGrad.addColorStop(0, '#1e3a8a');
+        emoGrad.addColorStop(0.5, '#2563eb');
+        emoGrad.addColorStop(1, '#22d3ee');
+      } else if (battle.playerEmo === 'TOAST') {
+        emoGrad.addColorStop(0, '#292524');
+        emoGrad.addColorStop(1, '#78350f');
+      } else {
+        // NEUTRAL: classic OMORI dark-to-white halftone gradient!
+        emoGrad.addColorStop(0, '#09090b');
+        emoGrad.addColorStop(0.45, '#52525b');
+        emoGrad.addColorStop(1, '#ffffff');
+      }
+      ctx.fillStyle = emoGrad;
+      ctx.fillRect(px0, py0, pw0, ph0);
+      // Subtle OMORI halftone dot strip near top of portrait box
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
+      for (let dy = 2; dy < 22; dy += 4) {
+        for (let dx = (dy % 8 === 2 ? 2 : 4); dx < pw0 - 2; dx += 4) {
+          ctx.fillRect(px0 + dx, py0 + dy, 2, 2);
+        }
+      }
+
+      const wFace = images['face_WISTERIA_alpha'] || images['face_WISTERIA'];
+      if (wFace) {
+        const cw = wFace.width / 3;
+        const ch = wFace.height / 11;
+        const rowMap = { NEUTRAL: 0, HAPPY: 1, ECSTATIC: 2, SAD: 3, ANGRY: 6, TOAST: 8, VICTORY: 10 };
+        const row = rowMap[battle.playerEmo] ?? 0;
+        ctx.save();
+        ctx.imageSmoothingEnabled = true;
+        ctx.drawImage(wFace, (boil % 3) * cw, row * ch, cw, ch, cardX + 14, cardY + 32, 94, 84);
+        ctx.restore();
+      }
+      ctx.strokeStyle = '#000000';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(px0, py0, pw0, ph0);
+
+      // Helper for OMORI rounded pill stat bar with pixel Heart / Teardrop icon!
+      const drawStatBar = (yPos, cur, max, fillCol, isHeart) => {
+        // Icon on left
+        if (isHeart) {
+          ctx.fillStyle = '#dc2626';
+          ctx.fillRect(cardX + 7, yPos + 3, 4, 4);
+          ctx.fillRect(cardX + 13, yPos + 3, 4, 4);
+          ctx.fillRect(cardX + 7, yPos + 6, 10, 4);
+          ctx.fillRect(cardX + 9, yPos + 10, 6, 2);
+          ctx.fillRect(cardX + 11, yPos + 12, 2, 2);
+        } else {
+          ctx.fillStyle = '#0ea5e9';
+          ctx.fillRect(cardX + 11, yPos + 2, 2, 3);
+          ctx.fillRect(cardX + 9, yPos + 5, 6, 4);
+          ctx.fillRect(cardX + 8, yPos + 8, 8, 4);
+          ctx.fillRect(cardX + 9, yPos + 12, 6, 2);
+        }
+        // Pill track
+        const bx = cardX + 22;
+        const bw = cardW - 28;
+        const bh = 14;
+        ctx.fillStyle = '#18181b';
+        ctx.fillRect(bx, yPos + 1, bw, bh);
+        ctx.fillStyle = fillCol;
+        ctx.fillRect(bx + 1, yPos + 2, Math.max(0, Math.round((bw - 2) * (cur / max))), bh - 2);
+        ctx.strokeStyle = '#000000';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(bx, yPos + 1, bw, bh);
+        // Right-aligned crisp white numbers
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '14px "OMORI_GAME2", "Courier New", monospace';
+        ctx.textAlign = 'right';
+        ctx.fillText(`${cur}/${max}`, bx + bw - 4, yPos + 12);
+        ctx.textAlign = 'left';
+      };
+      drawStatBar(cardY + 122, battle.playerHp, battle.playerMaxHp, '#ef4444', true);
+      drawStatBar(cardY + 140, battle.playerJuice, battle.playerMaxJuice, '#06b6d4', false);
+
+      // 6. Floating Damage / Heal Popups
+      for (let i = battle.popups.length - 1; i >= 0; i--) {
+        const p = battle.popups[i];
+        p.y -= dt * 36;
+        p.life -= dt * 1.1;
+        if (p.life <= 0) { battle.popups.splice(i, 1); continue; }
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, p.life * 1.4);
+        ctx.font = 'bold 28px "OMORI_GAME2", "Courier New", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#000000';
+        ctx.fillText(p.text, p.x + 2, p.y + 2);
+        ctx.fillStyle = p.color;
+        ctx.fillText(p.text, p.x, p.y);
+        ctx.restore();
+      }
+
+      // 7. Hit / Encounter Flash
+      if (battle.flashAlpha > 0.01) {
+        battle.flashAlpha = Math.max(0, battle.flashAlpha - dt * 2.6);
+        ctx.save();
+        ctx.globalAlpha = battle.flashAlpha;
+        ctx.fillStyle = battle.flashCol;
+        ctx.fillRect(0, 0, W, H);
+        ctx.restore();
+      }
+    }
+
+    function showDialogue(lines, onDone = null) {
+      dlg.queue = lines.map((l) => (typeof l === 'string' ? { speaker: '', emotion: 'NEUTRAL', text: l } : l));
+      dlg.onDone = onDone;
+      dlg.active = true;
+      advanceDialogueLine();
+    }
+
+    function advanceDialogueLine() {
+      if (dlg.queue.length === 0) {
+        dlg.active = false;
+        const cb = dlg.onDone;
+        dlg.onDone = null;
+        if (cb) cb();
+        return;
+      }
+      const next = dlg.queue.shift();
+      dlg.speaker = next.speaker || '';
+      dlg.emotion = next.emotion || 'NEUTRAL';
+      dlg.fullText = next.text || '';
+      dlg.shownChars = 0;
+    }
+
+    function transitionTo(mapName, tileX, tileY, spawnDir) {
+      if (pendingTransition) return;
+      sfx.door();
+      fadeDir = 1;
+      pendingTransition = () => {
+        currentMap = mapName;
+        player.x = tileX * TILE + 16;
+        player.y = tileY * TILE + 16;
+        player.dir = spawnDir;
+        cam.x = player.x;
+        cam.y = player.y;
+        // Party stops following once you arrive at the Playground (or go back inside)
+        if (mapName !== 'stump') partyFollowing = false;
+        resetPartyTrail(player.x, player.y, spawnDir);
+        const nextBtnLbl = mapName === 'white_space' ? "GO: NEIGHBOR'S ROOM"
+          : (mapName === 'neighbors_room' ? 'GO: PLAYGROUND'
+          : (mapName === 'stump' ? 'GO: PLAYGROUND' : 'GO: WHITE SPACE'));
+        roomJumpBtn.textContent = nextBtnLbl;
+        syncBgm();
+        fadeDir = -1;
+        pendingTransition = null;
+      };
+    }
+
+    roomJumpBtn.addEventListener('click', () => {
+      if (dlg.active || pendingTransition) return;
+      if (currentMap === 'white_space') transitionTo('neighbors_room', 15, 21, 'up');
+      else if (currentMap === 'neighbors_room') transitionTo('stump', 10, 15, 'down');
+      else if (currentMap === 'stump') transitionTo('playground', 21, 9, 'down');
+      else transitionTo('white_space', 26, 25, 'down');
+    });
+
+    /* ============================================================
+       INTERACTABLE EVENTS (EXACT MAP087 & MAP088 COORDINATES!)
+       ============================================================ */
+    // Live roaming & stationary NPCs per map!
+    const MAP_NPCS = {
+      white_space: [],
+      neighbors_room: [
+        { id: 'aubrey', sheet: 'DW_AUBREY.png', charIdx: 0, x: 15 * TILE + 16, y: 17 * TILE + 16, homeX: 15, homeY: 16, dir: 2, walkT: 0, moving: false, tx: 15 * TILE + 16, ty: 17 * TILE + 16, waitT: 1.4, talks: 0, roam: true },
+        { id: 'hero',   sheet: 'DW_HERO.png',   charIdx: 0, x: 13 * TILE + 16, y: 18 * TILE + 16, homeX: 13, homeY: 17, dir: 6, walkT: 0, moving: false, tx: 13 * TILE + 16, ty: 18 * TILE + 16, waitT: 2.2, talks: 0, roam: true },
+        { id: 'kel',    sheet: 'DW_KEL.png',    charIdx: 0, x: 17 * TILE + 16, y: 18 * TILE + 16, homeX: 17, homeY: 17, dir: 4, walkT: 0, moving: false, tx: 17 * TILE + 16, ty: 18 * TILE + 16, waitT: 0.9, talks: 0, roam: true },
+        { id: 'omori',  sheet: 'DW_OMORI.png',  charIdx: 0, x: 15 * TILE + 16, y: 19 * TILE + 16, homeX: 15, homeY: 19, dir: 8, walkT: 0, moving: false, tx: 15 * TILE + 16, ty: 19 * TILE + 16, waitT: 2.8, talks: 0, roam: true },
+      ],
+      stump: [
+        { id: 'evil_wist_n', sheet: 'DW_WISTERIA.png', isEvilWist: true, charIdx: 0, x: 10 * TILE + 16, y: 2 * TILE + 16, homeX: 10, homeY: 2, dir: 2, walkT: 0, moving: false, tx: 10 * TILE + 16, ty: 2 * TILE + 16, waitT: 99, talks: 0, roam: false, lockDir: true },
+        { id: 'mole1', sheet: 'DW_SPRM_1.png', charIdx: 0, x: 7 * TILE + 16, y: 16 * TILE + 16, homeX: 7, homeY: 16, dir: 2, walkT: 0, moving: false, tx: 7 * TILE + 16, ty: 16 * TILE + 16, waitT: 1.2, talks: 0, roam: true },
+        { id: 'mole2', sheet: 'DW_SPRM_1.png', charIdx: 0, x: 13 * TILE + 16, y: 18 * TILE + 16, homeX: 13, homeY: 18, dir: 4, walkT: 0, moving: false, tx: 13 * TILE + 16, ty: 18 * TILE + 16, waitT: 2.0, talks: 0, roam: true },
+      ],
+      playground: [
+        // EVIL WISTERIA blocking the restricted south exit out of the Playground!
+        { id: 'evil_wist_s', sheet: 'DW_WISTERIA.png', isEvilWist: true, charIdx: 0, x: 23 * TILE + 16, y: 41 * TILE + 16, homeX: 23, homeY: 41, dir: 8, walkT: 0, moving: false, tx: 23 * TILE + 16, ty: 41 * TILE + 16, waitT: 99, talks: 0, roam: false, lockDir: true },
+        // MARI sitting peacefully by her picnic basket!
+        { id: 'mari',   sheet: 'DW_MARI.png',   charIdx: 0, x: 14 * TILE + 16, y: 16 * TILE + 16, homeX: 14, homeY: 16, dir: 2, walkT: 0, moving: false, tx: 14 * TILE + 16, ty: 16 * TILE + 16, waitT: 99, talks: 0, roam: false },
+        // BASIL right beside Mari on the picnic blanket!
+        { id: 'basil',  sheet: 'DW_BASIL.png',  charIdx: 0, x: 12 * TILE + 16, y: 16 * TILE + 16, homeX: 12, homeY: 16, dir: 6, walkT: 0, moving: false, tx: 12 * TILE + 16, ty: 16 * TILE + 16, waitT: 99, talks: 0, roam: false },
+        // Main squad playing & running around the Playground!
+        { id: 'aubrey', sheet: 'DW_AUBREY.png', charIdx: 0, x: 19 * TILE + 16, y: 20 * TILE + 16, homeX: 19, homeY: 20, dir: 2, walkT: 0, moving: false, tx: 19 * TILE + 16, ty: 20 * TILE + 16, waitT: 1.0, talks: 0, roam: true },
+        { id: 'kel',    sheet: 'DW_KEL.png',    charIdx: 0, x: 22 * TILE + 16, y: 21 * TILE + 16, homeX: 22, homeY: 21, dir: 4, walkT: 0, moving: false, tx: 22 * TILE + 16, ty: 21 * TILE + 16, waitT: 0.7, talks: 0, roam: true },
+        { id: 'hero',   sheet: 'DW_HERO.png',   charIdx: 0, x: 17 * TILE + 16, y: 18 * TILE + 16, homeX: 17, homeY: 18, dir: 6, walkT: 0, moving: false, tx: 17 * TILE + 16, ty: 18 * TILE + 16, waitT: 1.8, talks: 0, roam: true },
+        { id: 'omori',  sheet: 'DW_OMORI.png',  charIdx: 0, x: 20 * TILE + 16, y: 24 * TILE + 16, homeX: 20, homeY: 24, dir: 8, walkT: 0, moving: false, tx: 20 * TILE + 16, ty: 24 * TILE + 16, waitT: 2.1, talks: 0, roam: true },
+        // Playground Friends playing!
+        { id: 'berly',  sheet: 'DW_NPC_3.png',          charIdx: 0, x: 23 * TILE + 16, y: 23 * TILE + 16, homeX: 23, homeY: 23, dir: 6, walkT: 0, moving: false, tx: 23 * TILE + 16, ty: 23 * TILE + 16, waitT: 1.5, talks: 0, roam: true },
+        { id: 'neb',    sheet: 'DW_NPC_PLAYGROUND.png', charIdx: 5, x: 17 * TILE + 16, y: 23 * TILE + 16, homeX: 17, homeY: 23, dir: 6, walkT: 0, moving: false, tx: 17 * TILE + 16, ty: 23 * TILE + 16, waitT: 1.9, talks: 0, roam: true },
+        { id: 'bun',    sheet: 'DW_NPC_PLAYGROUND.png', charIdx: 3, x: 27 * TILE + 16, y: 23 * TILE + 16, homeX: 27, homeY: 23, dir: 4, walkT: 0, moving: false, tx: 27 * TILE + 16, ty: 23 * TILE + 16, waitT: 1.3, talks: 0, roam: true },
+        { id: 'happy',  sheet: 'DW_NPC_PLAYGROUND.png', charIdx: 0, x: 28 * TILE + 16, y: 30 * TILE + 16, homeX: 28, homeY: 30, dir: 2, walkT: 0, moving: false, tx: 28 * TILE + 16, ty: 30 * TILE + 16, waitT: 1.1, talks: 0, roam: true },
+        { id: 'ladao',  sheet: 'DW_Playground_NPCs.png',charIdx: 4, x: 24 * TILE + 16, y: 15 * TILE + 16, homeX: 24, homeY: 15, dir: 2, fixedPtn: 0, walkT: 0, moving: false, tx: 24 * TILE + 16, ty: 15 * TILE + 16, waitT: 99, talks: 0, roam: false, lockDir: true },
+        { id: 'boss',   sheet: 'DW_BOSS.png',           charIdx: 1, x: 25 * TILE + 16, y: 12 * TILE + 16, homeX: 25, homeY: 12, dir: 2, walkT: 0, moving: false, tx: 25 * TILE + 16, ty: 12 * TILE + 16, waitT: 99, talks: 0, roam: false, lockDir: true },
+      ],
+    };
+    function getActiveNpcs() { return MAP_NPCS[currentMap] || []; }
+    function faceNpcTowardPlayer(npc) {
+      npc.moving = false;
+      npc.tx = npc.x;
+      npc.ty = npc.y;
+      npc.waitT = 2.4;
+      if (npc.lockDir) return;
+      const dx = player.x - npc.x;
+      const dy = player.y - npc.y;
+      if (Math.abs(dx) > Math.abs(dy)) npc.dir = dx < 0 ? 4 : 6;
+      else npc.dir = dy < 0 ? 8 : 2;
+    }
+
+    function triggerLeaveNeighborsCutscene() {
+      if (dlg.active || pendingTransition) return;
+      sfx.blip(600);
+      showDialogue([
+        { speaker: 'KEL', emotion: 'HAPPY', text: 'Wait!! You\'re going outside?!' },
+        { speaker: 'AUBREY', emotion: 'HAPPY', text: 'Me too!! Don\'t leave us behind, Wisteria!' },
+        { speaker: 'HERO', emotion: 'HAPPY', text: 'Haha, alright everyone! Come on, OMORI—let\'s tag along too!' },
+        { speaker: 'OMORI', emotion: 'NEUTRAL', text: '... (HERO grabs OMORI by the sleeve and brings him into the line!)' },
+        { speaker: 'WISTERIA', emotion: 'ECSTATIC', text: 'yay!! full squad adventure to the PLAYGROUND~' }
+      ], () => {
+        partyFollowing = true;
+        transitionTo('stump', 10, 15, 'down');
+      });
+    }
+
+    function talkToNpc(npc) {
+      faceNpcTowardPlayer(npc);
+      const n = npc.talks++;
+      if (npc.isEvilWist) {
+        triggerEvilWisteriaGuard(npc);
+        return;
+      }
+      const pick = (arr) => arr[n % arr.length];
+      if (npc.id === 'mari') {
+        showDialogue(pick([
+          [
+            { speaker: 'MARI', emotion: 'HAPPY', text: 'Welcome to the PLAYGROUND, Wisteria! All it costs is your love—have some fresh fruit and cookies from my picnic basket!' },
+            { speaker: 'WISTERIA', emotion: 'ECSTATIC', text: 'OMG MARI!! thank you!! these cookies are literally 10/10~' }
+          ],
+          [
+            { speaker: 'MARI', emotion: 'HAPPY', text: 'Everyone looks so happy playing together today! Feel free to rest by my picnic blanket anytime.' },
+            { speaker: 'WISTERIA', emotion: 'HAPPY', text: 'hehe best picnic spot in all of Headspace!' }
+          ],
+          [
+            { speaker: 'MARI', emotion: 'HAPPY', text: 'By the way, don\'t wander too far past the south forest path—someone moody has been guarding the border!' },
+            { speaker: 'WISTERIA', emotion: 'CURIOUS', text: 'wait... someone who looks like ME?! ...okay now i definitely have to check.' }
+          ],
+          [
+            { speaker: 'MARI', emotion: 'HAPPY', text: 'HERO helped me bake extra chocolate-chip cookies this morning. Take as many as you like!' },
+            { speaker: 'WISTERIA', emotion: 'ECSTATIC', text: 'best. picnic. ever.' }
+          ],
+        ]));
+      } else if (npc.id === 'basil') {
+        showDialogue(pick([
+          [
+            { speaker: 'BASIL', emotion: 'HAPPY', text: 'Oh, hi Wisteria! Mind if I take a photo of you with everyone at the playground?' },
+            { speaker: 'WISTERIA', emotion: 'ECSTATIC', text: 'yes!! wait let me fix my cat ears first~' }
+          ],
+          [
+            { speaker: 'BASIL', emotion: 'HAPPY', text: 'I love how peaceful it is here by MARI\'s picnic blanket. Want to see my flower crown?' },
+            { speaker: 'WISTERIA', emotion: 'HAPPY', text: 'ooh it matches my purple hair so well!!' }
+          ],
+          [
+            { speaker: 'BASIL', emotion: 'HAPPY', text: 'Did you know wisteria flowers symbolize good luck and new friendships? That totally fits you!' },
+            { speaker: 'WISTERIA', emotion: 'ECSTATIC', text: 'aww basil!! stop, you\'re gonna make me actually be nice today~' }
+          ],
+          [
+            { speaker: 'BASIL', emotion: 'HAPPY', text: 'Let\'s make lots of good memories here so I can put them in my photo album!' },
+            { speaker: 'WISTERIA', emotion: 'HAPPY', text: 'deal!! just make sure you get my good side.' }
+          ],
+        ]));
+      } else if (npc.id === 'aubrey') {
+        showDialogue(pick([
+          [
+            { speaker: 'AUBREY', emotion: 'HAPPY', text: currentMap === 'playground' ? 'Wisteria!! Come play tag with us at the playground!' : 'Whoa, a new friend with purple cat ears?! Welcome to NEIGHBOR\'S ROOM, Wisteria!' },
+            { speaker: 'WISTERIA', emotion: 'HAPPY', text: 'hehe thanks aubrey!! love the vibe in here~' }
+          ],
+          [
+            { speaker: 'AUBREY', emotion: 'SMUG', text: 'Don\'t listen to Kel, I\'m obviously the fastest runner AND best at cards here!' },
+            { speaker: 'WISTERIA', emotion: 'ECSTATIC', text: 'oooh deal me in next round~' }
+          ],
+          [
+            { speaker: 'AUBREY', emotion: 'HAPPY', text: 'Hey, I love your pink bow! Matching ribbons means we\'re officially besties now.' },
+            { speaker: 'WISTERIA', emotion: 'HAPPY', text: 'ribbon squad!! unstoppable.' }
+          ],
+          [
+            { speaker: 'AUBREY', emotion: 'HAPPY', text: 'If you\'re heading up the rainbow stairs to the Playground, let us know—we\'ll come with you!' },
+            { speaker: 'WISTERIA', emotion: 'SMUG', text: 'bet, try to keep up~' }
+          ],
+        ]));
+      } else if (npc.id === 'kel') {
+        showDialogue(pick([
+          [
+            { speaker: 'KEL', emotion: 'HAPPY', text: currentMap === 'playground' ? 'WOOO!! Last one to the tetherball pole is a rotten egg!' : 'Yo!! Want to play cards with us?! I\'m totally winning right now! (Don\'t ask Aubrey.)' },
+            { speaker: 'WISTERIA', emotion: 'SMUG', text: 'bet!! hold my soda, i am about to speedrun this playground.' }
+          ],
+          [
+            { speaker: 'KEL', emotion: 'HAPPY', text: 'Hey, have you tried Orange Joe?! Coffee plus orange soda—best drink in all of Headspace!' },
+            { speaker: 'WISTERIA', emotion: 'CURIOUS', text: 'coffee and orange soda?! ...actually wait, i kinda respect the chaos.' }
+          ],
+          [
+            { speaker: 'KEL', emotion: 'HAPPY', text: 'Wait, you live inside a COMPUTER?! That\'s so cool!! Do you know any cheat codes?!' },
+            { speaker: 'WISTERIA', emotion: 'SMUG', text: 'hehe, only if you don\'t tell HERO~' }
+          ],
+          [
+            { speaker: 'KEL', emotion: 'HAPPY', text: 'Hector says hi!! ...wait, where did Hector go?!' },
+            { speaker: 'WISTERIA', emotion: 'HAPPY', text: 'is hector your pet rock? iconic.' }
+          ],
+        ]));
+      } else if (npc.id === 'hero') {
+        showDialogue(pick([
+          [
+            { speaker: 'HERO', emotion: 'HAPPY', text: currentMap === 'playground' ? 'Hey Wisteria! Don\'t forget to grab some snacks from MARI\'s picnic basket if you get tired!' : 'Hey there, Wisteria! Make yourself at home—feel free to explore NEIGHBOR\'S ROOM.' },
+            { speaker: 'WISTERIA', emotion: 'HAPPY', text: 'will do!! this place is way cozier than my dark desktop.' }
+          ],
+          [
+            { speaker: 'HERO', emotion: 'HAPPY', text: 'Let me know if you want snacks—I helped MARI pack extra cookies today!' },
+            { speaker: 'WISTERIA', emotion: 'ECSTATIC', text: 'yes please!! ten cookies minimum.' }
+          ],
+          [
+            { speaker: 'HERO', emotion: 'HAPPY', text: 'Sorry if KEL gets a little loud... he\'s just super excited to have a new friend visit!' },
+            { speaker: 'WISTERIA', emotion: 'HAPPY', text: 'haha no worries, i\'m way more chaotic than he is.' }
+          ],
+          [
+            { speaker: 'HERO', emotion: 'HAPPY', text: 'Just watch out for spiders in the forest—if you see one, I\'m officially hiding behind OMORI.' },
+            { speaker: 'WISTERIA', emotion: 'SMUG', text: 'noted! i will protect the squad.' }
+          ],
+        ]));
+      } else if (npc.id === 'omori') {
+        showDialogue(pick([
+          [
+            { speaker: 'OMORI', emotion: 'NEUTRAL', text: '... (OMORI looks at you calmly and gives a quiet nod.)' },
+            { speaker: 'WISTERIA', emotion: 'CURIOUS', text: 'oh hey! thanks for letting me hang out with everyone~' }
+          ],
+          [
+            { speaker: 'OMORI', emotion: 'NEUTRAL', text: '... (OMORI seems oddly comfortable having another cat around.)' },
+            { speaker: 'WISTERIA', emotion: 'SMUG', text: 'hehe, MEWO and i are basically besties now.' }
+          ],
+          [
+            { speaker: 'OMORI', emotion: 'NEUTRAL', text: '... (OMORI glances at your cat ears, then looks peacefully back at his friends.)' },
+            { speaker: 'WISTERIA', emotion: 'HAPPY', text: 'not much of a talker, huh? honestly same when i\'m sleepy.' }
+          ],
+          [
+            { speaker: 'OMORI', emotion: 'NEUTRAL', text: '... (OMORI offers you a tiny quiet thumbs up.)' },
+            { speaker: 'WISTERIA', emotion: 'ECSTATIC', text: 'YES!! official OMORI approval!!' }
+          ],
+        ]));
+      } else if (npc.id === 'mole1' || npc.id === 'mole2') {
+        showDialogue(pick([
+          [
+            { speaker: 'SPROUT MOLE', emotion: 'HAPPY', text: 'Squeak!! Walk SOUTH down the forest path to reach the PLAYGROUND, or climb back into the pink stump for NEIGHBOR\'S ROOM!' },
+            { speaker: 'WISTERIA', emotion: 'HAPPY', text: 'awww tiny walking onion!! thanks little guy~' }
+          ],
+          [
+            { speaker: 'SPROUT MOLE', emotion: 'HAPPY', text: 'Squeak squeak! Have you seen SWEETHEART?! ...Wait, you have purple hair too! Close enough!' },
+            { speaker: 'WISTERIA', emotion: 'SMUG', text: 'hehe, i\'ll take that as a compliment~' }
+          ],
+        ]));
+      } else if (npc.id === 'berly') {
+        showDialogue(pick([
+          [
+            { speaker: 'BERLY', emotion: 'SMUG', text: 'Hey! Wanna play tetherball?! Nobody beats me on this playground!' },
+            { speaker: 'WISTERIA', emotion: 'SMUG', text: 'bold words for someone talking to a literal desktop AI~' }
+          ],
+          [
+            { speaker: 'BERLY', emotion: 'HAPPY', text: 'If you see VAN, tell him we\'re starting another match soon!' }
+          ],
+        ]));
+      } else if (npc.id === 'boss') {
+        showDialogue(pick([
+          [
+            { speaker: 'BOSS', emotion: 'SMUG', text: 'Heh... I\'m hiding up here! Don\'t tell everyone I\'m planning a hide-and-seek rematch!' }
+          ],
+          [
+            { speaker: 'BOSS', emotion: 'SMUG', text: 'Don\'t mess with me, cat-ears! ...Unless you brought snacks from MARI\'s picnic.' }
+          ],
+        ]));
+      } else {
+        showDialogue(pick([
+          [
+            { speaker: npc.id.toUpperCase(), emotion: 'HAPPY', text: 'Yay!! We\'re all playing together at the FOREST PLAYGROUND today!' },
+            { speaker: 'WISTERIA', emotion: 'HAPPY', text: 'this place is so cute!!' }
+          ],
+          [
+            { speaker: npc.id.toUpperCase(), emotion: 'HAPPY', text: 'The swings and monkey bars are extra fun when everyone visits!' }
+          ],
+        ]));
+      }
+    }
+
+    const INTERACTABLES = {
+      white_space: [
+        {
+          id: 'door', tx: 26, ty: 23, solid: true,
+          interact() {
+            showDialogue([
+              { speaker: 'WHITE DOOR', emotion: 'CURIOUS', text: 'A white door casts a faint shadow.' },
+              { speaker: 'WISTERIA', emotion: 'HAPPY', text: 'oooh~ i hear cozy music on the other side! stepping through...' }
+            ], () => transitionTo('neighbors_room', 15, 21, 'up'));
+          }
+        },
+        {
+          id: 'laptop', tx: 27, ty: 26, solid: true,
+          interact() {
+            showDialogue([
+              { speaker: 'LAPTOP', emotion: 'SMUG', text: 'The laptop is warm. A terminal tab is open to kurizu://desktop.' },
+              { speaker: 'WISTERIA', emotion: 'SMUG', text: 'hehe, even in WHITE SPACE i still have root access to your PC~' }
+            ]);
+          }
+        },
+        {
+          id: 'mewo', tx: 26, ty: 29, solid: true,
+          interact() {
+            sfx.purr();
+            showDialogue([
+              { speaker: 'MEWO', emotion: 'HAPPY', text: 'Meow? (Waiting for something to happen?)' },
+              { speaker: 'WISTERIA', emotion: 'HAPPY', text: 'pspspsps~ hello fellow cat!! i love your vibe.' }
+            ]);
+          }
+        },
+        {
+          id: 'sketchbook', tx: 29, ty: 26, solid: true,
+          interact() {
+            showDialogue([
+              { speaker: 'SKETCHBOOK', emotion: 'HAPPY', text: 'A sketchbook filled with shaky black-ink drawings... and a sticky note!' },
+              { speaker: 'WISTERIA', emotion: 'HAPPY', text: '"OMOCAT x KURIZU collab! Welcome to WHITE SPACE & NEIGHBOR\'S ROOM~"' }
+            ]);
+          }
+        },
+        {
+          id: 'tissue', tx: 29, ty: 28, solid: true,
+          interact() {
+            showDialogue([
+              { speaker: 'TISSUE BOX', emotion: 'NEUTRAL', text: 'A tissue box for wiping away your sorrows.' },
+              { speaker: 'WISTERIA', emotion: 'SMUG', text: '...and for wiping away tears after losing to me in Buckshot Roulette.' }
+            ]);
+          }
+        },
+        {
+          id: 'lightbulb', tx: 28, ty: 25, solid: false,
+          interact() {
+            showDialogue([
+              { speaker: '', emotion: 'NEUTRAL', text: 'A black lightbulb hangs from the ceiling... wherever it is.' },
+              { speaker: 'WISTERIA', emotion: 'CURIOUS', text: 'you stare into it. it is pitch black inside.' }
+            ]);
+          }
+        },
+      ],
+      neighbors_room: [
+        {
+          id: 'return_door', tx: 15, ty: 23, solid: false,
+          interact() {
+            showDialogue([
+              { speaker: 'WHITE DOOR', emotion: 'NEUTRAL', text: 'A white door leading back to WHITE SPACE.' }
+            ], () => transitionTo('white_space', 26, 25, 'down'));
+          }
+        },
+        {
+          id: 'stairs', tx: 19, ty: 10, solid: false,
+          interact() { triggerLeaveNeighborsCutscene(); }
+        },
+        {
+          id: 'tv', tx: 20, ty: 21, solid: false,
+          interact() {
+            showDialogue([
+              { speaker: 'TV', emotion: 'CURIOUS', text: 'A pastel pink TV humming gently with static.' },
+              { speaker: 'WISTERIA', emotion: 'SMUG', text: 'way cuter than the creepy green defibrillator monitor in Buckshot Roulette!' }
+            ]);
+          }
+        },
+        {
+          id: 'snake', tx: 20, ty: 14, solid: false,
+          interact() {
+            showDialogue([
+              { speaker: 'SNAKE', emotion: 'HAPPY', text: 'A tiny pastel snake wriggles politely on the floor.' },
+              { speaker: 'WISTERIA', emotion: 'HAPPY', text: 'hiii little guy!!' }
+            ]);
+          }
+        },
+        {
+          id: 'present', tx: 16, ty: 13, solid: false,
+          interact() {
+            showDialogue([
+              { speaker: 'PRESENT', emotion: 'HAPPY', text: 'A neatly wrapped pastel gift box.' },
+              { speaker: 'WISTERIA', emotion: 'SMUG', text: 'ooh, is it for me?! ...okay fine, i will not peek.' }
+            ]);
+          }
+        },
+        {
+          id: 'toaster', tx: 14, ty: 13, solid: false,
+          interact() {
+            showDialogue([
+              { speaker: 'TOASTER', emotion: 'HAPPY', text: 'A shiny lavender toaster sitting on the counter.' }
+            ]);
+          }
+        },
+      ],
+      stump: [
+        {
+          id: 'stump_back', tx: 10, ty: 14, solid: false,
+          interact() {
+            showDialogue([
+              { speaker: 'TREE STUMP', emotion: 'CURIOUS', text: 'Climb back down into NEIGHBOR\'S ROOM?' }
+            ], () => transitionTo('neighbors_room', 19, 13, 'down'));
+          }
+        },
+      ],
+      playground: [
+        {
+          id: 'picnic_basket', tx: 13, ty: 17, solid: true,
+          interact() {
+            sfx.purr();
+            showDialogue([
+              { speaker: 'PICNIC BASKET', emotion: 'HAPPY', text: 'A cozy picnic basket filled with fresh fruit, sandwiches, and warm cookies!' },
+              { speaker: 'WISTERIA', emotion: 'VICTORY', text: 'Wisteria\'s HEART and JUICE are fully restored!!' }
+            ]);
+          }
+        },
+        {
+          id: 'mirror', tx: 20, ty: 28, solid: true,
+          interact() {
+            mirrorActive = true;
+            if (mirrorOverlay) mirrorOverlay.hidden = false;
+            if (mirrorGifImg) {
+              // Restart animated GIF from frame 0 each time you look in the mirror!
+              const cur = mirrorGifImg.getAttribute('src') || 'assets/pictures/mirror_wisteria.gif';
+              mirrorGifImg.src = cur.split('?')[0] + '?t=' + Date.now();
+            }
+            playBattleSe('happy', 0.55);
+            showDialogue([
+              { speaker: 'MIRROR', emotion: 'HAPPY', text: 'Your friends smile warmly behind you.' },
+              { speaker: 'WISTERIA', emotion: 'SMUG', text: 'hehe~ best group photo in all of Headspace!' }
+            ], () => {
+              mirrorActive = false;
+              if (mirrorOverlay) mirrorOverlay.hidden = true;
+            });
+          }
+        },
+      ],
+    };
+
+    /* ============================================================
+       COLLISION & MOVEMENT (USES REAL TILED COLLISION LAYER!)
+       ============================================================ */
+    function isTileBlocked(tx, ty) {
+      const entry = MAPS[currentMap];
+      if (!entry || !entry.data) return false;
+      const md = entry.data;
+      if (tx < 0 || ty < 0 || tx >= md.width || ty >= md.height) return true;
+
+      if (currentMap === 'white_space') {
+        // Keep Wisteria within a comfortable expanse around the White Space mat
+        if (tx < 16 || tx > 39 || ty < 15 || ty > 37) return true;
+      } else {
+        // Allow stepping onto exit portal tiles cleanly!
+        if (currentMap === 'neighbors_room' && tx === 15 && ty === 23) return false;
+        if (currentMap === 'neighbors_room' && tx >= 18 && tx <= 20 && ty >= 10 && ty <= 13) return false;
+        if (currentMap === 'stump' && tx === 10 && ty === 14) return false;
+        if (currentMap === 'playground' && tx >= 20 && tx <= 22 && ty >= 6 && ty <= 8) return false;
+        const colLayer = md.layers.find((l) => l.name === 'COLLISION' && l.type === 'tilelayer');
+        if (colLayer && colLayer.data[ty * md.width + tx] > 0) return true;
+      }
+
+      for (const ev of (INTERACTABLES[currentMap] || [])) {
+        if (ev.solid && ev.tx === tx && ev.ty === ty) return true;
+      }
+      return false;
+    }
+
+    function canStandAt(wx, wy, ignoreNpcId = null) {
+      // Accurate feet hitbox (keeps Wisteria cleanly in front of counters, tables & walls!)
+      const r = 10;
+      const pts = [
+        [wx - r, wy - 12], [wx + r, wy - 12],
+        [wx - r, wy + 6],  [wx + r, wy + 6],
+      ];
+      for (const [px, py] of pts) {
+        if (isTileBlocked(Math.floor(px / TILE), Math.floor(py / TILE))) return false;
+      }
+      // Solid body separation against active map NPCs
+      const npcs = getActiveNpcs();
+      for (const npc of npcs) {
+        if (npc.id === ignoreNpcId) continue;
+        if (Math.hypot(wx - npc.x, wy - npc.y) < 22) return false;
+      }
+      if (ignoreNpcId !== null && Math.hypot(wx - player.x, wy - player.y) < 24) return false;
+      return true;
+    }
+
+    function updateRoamingNpcs(dt) {
+      const npcs = getActiveNpcs();
+      if (npcs.length === 0 || dlg.active || pendingTransition) {
+        for (const npc of npcs) npc.moving = false;
+        return;
+      }
+      for (const npc of npcs) {
+        if (!npc.roam) continue;
+        if (npc.moving) {
+          const dx = npc.tx - npc.x;
+          const dy = npc.ty - npc.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 2) {
+            npc.x = npc.tx;
+            npc.y = npc.ty;
+            npc.moving = false;
+            npc.waitT = 1.4 + Math.random() * 2.2;
+          } else {
+            const spd = currentMap === 'playground' ? 54 : 46;
+            const nx = npc.x + (dx / dist) * spd * dt;
+            const ny = npc.y + (dy / dist) * spd * dt;
+            if (Math.abs(dx) >= Math.abs(dy)) npc.dir = dx < 0 ? 4 : 6;
+            else npc.dir = dy < 0 ? 8 : 2;
+            if (canStandAt(nx, ny, npc.id)) {
+              npc.x = nx;
+              npc.y = ny;
+              npc.walkT += dt;
+            } else {
+              npc.moving = false;
+              npc.waitT = 0.8 + Math.random() * 1.4;
+            }
+          }
+        } else {
+          npc.waitT -= dt;
+          if (npc.waitT <= 0) {
+            const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+            const [ox, oy] = dirs[Math.floor(Math.random() * dirs.length)];
+            const stepTiles = 1 + Math.floor(Math.random() * 2);
+            const curTx = Math.floor(npc.x / TILE);
+            const curTy = Math.floor(npc.y / TILE);
+            const candTx = curTx + ox * stepTiles;
+            const candTy = curTy + oy * stepTiles;
+            const cx = candTx * TILE + 16;
+            const cy = candTy * TILE + 16;
+            const withinHome = Math.abs(candTx - npc.homeX) <= 3 && Math.abs(candTy - npc.homeY) <= 3;
+            if (withinHome && canStandAt(cx, cy, npc.id)) {
+              npc.tx = cx;
+              npc.ty = cy;
+              npc.moving = true;
+            } else {
+              npc.waitT = 0.9 + Math.random() * 1.4;
+            }
+          }
+        }
+      }
+    }
+
+    function findNearestInteractable() {
+      let fx = player.x;
+      let fy = player.y;
+      if (player.dir === 'up') fy -= 26;
+      else if (player.dir === 'down') fy += 26;
+      else if (player.dir === 'left') fx -= 26;
+      else if (player.dir === 'right') fx += 26;
+
+      let best = null;
+      let bestScore = 54;
+      for (const npc of getActiveNpcs()) {
+        const dFront = Math.hypot(npc.x - fx, npc.y - fy);
+        const dSelf = Math.hypot(npc.x - player.x, npc.y - player.y);
+        const score = Math.min(dFront, dSelf + 4);
+        if (score < bestScore) { bestScore = score; best = { interact: () => talkToNpc(npc) }; }
+      }
+      for (const ev of (INTERACTABLES[currentMap] || [])) {
+        const ex = ev.tx * TILE + 16;
+        const ey = ev.ty * TILE + 16;
+        const dFront = Math.hypot(ex - fx, ey - fy);
+        const dSelf = Math.hypot(ex - player.x, ey - player.y);
+        const score = Math.min(dFront, dSelf + 6);
+        if (score < bestScore) { bestScore = score; best = ev; }
+      }
+      return best;
+    }
+
+    function tryInteract() {
+      if (pendingTransition) return;
+      if (dlg.active) {
+        if (dlg.shownChars < dlg.fullText.length) {
+          dlg.shownChars = dlg.fullText.length;
+        } else {
+          sfx.blip(620);
+          advanceDialogueLine();
+        }
+        return;
+      }
+
+      const best = findNearestInteractable();
+      if (best) {
+        sfx.blip(580);
+        best.interact();
+      }
+    }
+
+    window.addEventListener('keydown', (e) => {
+      const k = e.key.toLowerCase();
+      if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' ', 'z', 'e', 'enter'].includes(k)) e.preventDefault();
+      if ((k === 'z' || k === 'e' || k === 'enter' || k === ' ') && !keys[k]) tryInteract();
+      keys[k] = true;
+    });
+    window.addEventListener('keyup', (e) => { keys[e.key.toLowerCase()] = false; });
+
+    canvas.addEventListener('pointerdown', (e) => {
+      window.focus();
+      if (dlg.active) { tryInteract(); return; }
+      const rect = canvas.getBoundingClientRect();
+      const sx = ((e.clientX - rect.left) / rect.width) * W;
+      const sy = ((e.clientY - rect.top) / rect.height) * H;
+      const wx = (sx - W / 2) / CAM_ZOOM + Math.round(cam.x);
+      const wy = (sy - H / 2) / CAM_ZOOM + Math.round(cam.y);
+      for (const npc of getActiveNpcs()) {
+        if (Math.hypot(npc.x - wx, npc.y - wy) < 34) {
+          sfx.blip(580);
+          talkToNpc(npc);
+          return;
+        }
+      }
+      for (const ev of (INTERACTABLES[currentMap] || [])) {
+        const ex = ev.tx * TILE + 16;
+        const ey = ev.ty * TILE + 16;
+        if (Math.hypot(ex - wx, ey - wy) < 38) {
+          sfx.blip(580);
+          ev.interact();
+          return;
+        }
+      }
+    });
+
+    /* ============================================================
+       SKETCHY OMORI HUD & PORTRAIT
+       ============================================================ */
+    function sketchyRect(x, y, w, h, stroke, lineW = 2, boil = 0) {
+      const j = (seed) => ((Math.sin(seed * 12.7 + boil * 4.3) * 1.0) | 0);
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = lineW;
+      ctx.beginPath();
+      ctx.moveTo(x + j(1), y + j(2));
+      ctx.lineTo(x + w + j(3), y + j(4));
+      ctx.lineTo(x + w + j(5), y + h + j(6));
+      ctx.lineTo(x + j(7), y + h + j(8));
+      ctx.closePath();
+      ctx.stroke();
+    }
+
+    function drawOmoriBox(x, y, w, h) {
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(x, y, w, h);
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(x + 2.5, y + 2.5, w - 5, h - 5);
+    }
+
+    function drawOmoriHandCursor(x, y) {
+      // Classic OMORI red-outlined white pointing finger in bottom-right of dialogue box!
+      ctx.save();
+      ctx.translate(Math.round(x), Math.round(y));
+      ctx.fillStyle = '#dc2626';
+      ctx.fillRect(-1, 3, 24, 9);
+      ctx.fillRect(3, 0, 14, 15);
+      ctx.fillRect(15, 2, 12, 6);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(1, 5, 19, 5);
+      ctx.fillRect(5, 2, 10, 11);
+      ctx.fillRect(16, 4, 9, 2);
+      ctx.fillStyle = '#dc2626';
+      ctx.fillRect(6, 7, 8, 1);
+      ctx.fillRect(6, 10, 7, 1);
+      ctx.restore();
+    }
+
+    function drawSketchyPortrait(x, y, size, emotion, boil) {
+      // Exact authentic OMORI full-bleed portrait box (black bg + crisp thick white frame, just like reference!)
+      drawOmoriBox(x, y, size, size);
+
+      const faceKey = dlg.speaker === 'AUBREY' ? 'face_AUBREY'
+        : dlg.speaker === 'KEL' ? 'face_KEL'
+        : dlg.speaker === 'HERO' ? 'face_HERO'
+        : dlg.speaker === 'OMORI' ? 'face_OMORI'
+        : dlg.speaker === 'MARI' ? 'face_MARI'
+        : dlg.speaker === 'BASIL' ? 'face_BASIL'
+        : 'face_WISTERIA';
+
+      const pad = 6;
+      const inner = size - pad * 2;
+      if (faceKey === 'face_WISTERIA' && images['face_WISTERIA']) {
+        const img = images['face_WISTERIA'];
+        const cw = img.width / 3;
+        const ch = img.height / 11;
+        const WIST_EMO_ROW = {
+          NEUTRAL: 0, SMUG: 0, HAPPY: 1, ECSTATIC: 2,
+          SAD: 3, CURIOUS: 4, CRYING: 5, ANGRY: 6,
+          ENRAGED: 7, TOAST: 8, ANNOYED: 9, VICTORY: 10,
+        };
+        const row = WIST_EMO_ROW[emotion] ?? 0;
+        ctx.save();
+        ctx.imageSmoothingEnabled = true;
+        ctx.drawImage(img, (boil % 3) * cw, row * ch, cw, ch, x + pad, y + pad, inner, inner);
+        ctx.restore();
+      } else if ((faceKey === 'face_MARI' || faceKey === 'face_BASIL') && images[faceKey]) {
+        // MainCharacter_Mari.png & MainCharacter_Basil.png are 4 cols x N rows of 106x106!
+        const img = images[faceKey];
+        const cell = Math.floor(img.width / 4); // 106x106
+        const col = faceKey === 'face_MARI' ? 3 : 1; // Happy warm smiling portrait!
+        ctx.save();
+        ctx.imageSmoothingEnabled = true;
+        ctx.drawImage(img, col * cell, 0, cell, cell, x + pad, y + pad, inner, inner);
+        ctx.restore();
+      } else if (faceKey && images[faceKey]) {
+        const img = images[faceKey];
+        const cell = Math.floor(img.width / 3); // 106x106 per animated boiling frame
+        const row = (emotion === 'HAPPY' || emotion === 'SMUG') ? 1 : 0;
+        ctx.save();
+        ctx.imageSmoothingEnabled = true;
+        ctx.drawImage(img, (boil % 3) * cell, row * cell, cell, cell, x + pad, y + pad, inner, inner);
+        ctx.restore();
+      } else if (images['DW_WISTERIA.png']) {
+        const wImg = images['DW_WISTERIA.png'];
+        const cw = Math.floor(wImg.width / 8);
+        const ch = Math.floor(wImg.height / 4);
+        ctx.drawImage(wImg, 2 * cw + 12, 0, cw - 24, Math.floor(ch * 0.78), x + pad + 4, y + pad + 2, inner - 8, inner - 4);
+      } else {
+        const spr = wisteriaSprites.down[0];
+        ctx.drawImage(spr, 0, 0, 16, 15, x + pad + 8, y + pad + 4, inner - 16, inner - 8);
+      }
+    }
+
+    function drawHUD(t, boil) {
+      if (controlsBar) controlsBar.style.display = dlg.active ? 'none' : '';
+
+      const locText = MAPS[currentMap]?.label || 'WHITE SPACE';
+      ctx.font = '22px "OMORI_GAME2", "Courier New", monospace';
+      const locW = Math.max(178, Math.ceil(ctx.measureText(locText).width) + 28);
+      drawOmoriBox(12, 10, locW, 34);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(locText, 24, 33);
+
+      if (dlg.active) {
+        const boxX = 12;
+        const boxY = H - 128;
+        const boxW = W - 24;
+        const boxH = 116;
+
+        // Large authentic OMORI Portrait Box (hidden during full-screen Mirror reflection so the whole group shines!)
+        if (!mirrorActive) {
+          const portSize = 124;
+          drawSketchyPortrait(boxX + boxW - portSize, boxY - portSize - 6, portSize, dlg.emotion, boil);
+        }
+
+        // Large authentic Speaker Name Box perched right above top-left of dialogue box!
+        if (dlg.speaker) {
+          ctx.font = '28px "OMORI_GAME2", "Courier New", monospace';
+          const sw = Math.max(108, Math.ceil(ctx.measureText(dlg.speaker).width) + 34);
+          drawOmoriBox(boxX, boxY - 46, sw, 40);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillText(dlg.speaker, boxX + 16, boxY - 17);
+        }
+
+        // Large authentic OMORI Dialogue Box
+        drawOmoriBox(boxX, boxY, boxW, boxH);
+
+        const shown = dlg.fullText.slice(0, Math.floor(dlg.shownChars));
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '27px "OMORI_GAME2", "Courier New", monospace';
+        const words = shown.split(' ');
+        let line = '';
+        let ly = boxY + 38;
+        for (const w of words) {
+          const test = line ? `${line} ${w}` : w;
+          if (ctx.measureText(test).width > boxW - 56) {
+            ctx.fillText(line, boxX + 24, ly);
+            line = w;
+            ly += 31;
+          } else {
+            line = test;
+          }
+        }
+        if (line) ctx.fillText(line, boxX + 24, ly);
+
+        if (dlg.shownChars >= dlg.fullText.length) {
+          const bounceX = Math.sin(t * 9) * 3;
+          drawOmoriHandCursor(boxX + boxW - 44 + bounceX, boxY + boxH - 26);
+        }
+      }
+    }
+
+    /* ============================================================
+       TILED WORLD RENDERER
+       ============================================================ */
+    function renderLayer(entry, layer, tMs, minX, maxX, minY, maxY) {
+      if (!layer.visible) return;
+      if (layer.name === 'COLLISION' || layer.name.startsWith('REGION')) return;
+      if (layer.type === 'tilelayer') {
+        const mw = entry.data.width;
+        const data = layer.data;
+        for (let ty = minY; ty <= maxY; ty++) {
+          const rowOff = ty * mw;
+          for (let tx = minX; tx <= maxX; tx++) {
+            const gid = data[rowOff + tx];
+            if (gid) drawTiledGid(entry, gid, tx * TILE, ty * TILE, tMs);
+          }
+        }
+      } else if (layer.type === 'objectgroup') {
+        for (const obj of layer.objects) {
+          if (!obj.visible || !obj.gid) continue;
+          // In Tiled JSON, tile object y is the bottom edge!
+          drawTiledGid(entry, obj.gid, obj.x, obj.y - obj.height, tMs, obj.width, obj.height);
+        }
+      }
+    }
+
+    function drawWisteriaPlayer() {
+      ctx.fillStyle = currentMap === 'white_space' ? 'rgba(0, 0, 0, 0.14)' : 'rgba(30, 10, 60, 0.26)';
+      ctx.beginPath();
+      ctx.ellipse(player.x, player.y + 4, 10, 4, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      const wImg = images['DW_WISTERIA.png'];
+      if (wImg) {
+        const cw = Math.floor(wImg.width / 8);  // 128
+        const ch = Math.floor(wImg.height / 4); // 132
+        const dirRow = player.dir === 'down' ? 0 : (player.dir === 'left' ? 1 : (player.dir === 'right' ? 2 : 3));
+        const col = player.moving ? (Math.floor(player.walkT * 10) % 8) : 2;
+        const dw = 34;
+        const dh = 35;
+        ctx.drawImage(wImg, col * cw, dirRow * ch, cw, ch, Math.round(player.x - dw / 2), Math.round(player.y + 6 - dh), dw, dh);
+        return;
+      }
+
+      const stepIdx = player.moving
+        ? (Math.floor(player.walkT * 8) % 4 === 1 ? 1 : (Math.floor(player.walkT * 8) % 4 === 3 ? 2 : 0))
+        : 0;
+      const spr = wisteriaSprites[player.dir][stepIdx];
+      ctx.drawImage(spr, Math.round(player.x - 13), Math.round(player.y - 31), 26, 36);
+    }
+
+    /* ============================================================
+       MAIN LOOP
+       ============================================================ */
+    let lastT = performance.now();
+    function loop(now) {
+      requestAnimationFrame(loop);
+      const dt = Math.min(0.05, (now - lastT) / 1000);
+      lastT = now;
+      const t = now * 0.001;
+      const boil = Math.floor(t * 5) % 3;
+
+      if (fadeDir !== 0) {
+        fadeAlpha += fadeDir * dt * 2.8;
+        if (fadeDir > 0 && fadeAlpha >= 1) {
+          fadeAlpha = 1;
+          if (pendingTransition) pendingTransition();
+        } else if (fadeDir < 0 && fadeAlpha <= 0) {
+          fadeAlpha = 0;
+          fadeDir = 0;
+        }
+      }
+
+      if (dlg.active && dlg.shownChars < dlg.fullText.length) {
+        const prev = Math.floor(dlg.shownChars);
+        dlg.shownChars = Math.min(dlg.fullText.length, dlg.shownChars + dt * 44);
+        if (Math.floor(dlg.shownChars) > prev && Math.floor(dlg.shownChars) % 2 === 0) {
+          sfx.blip(dlg.speaker === 'MEWO' ? 760 : 500);
+        }
+      }
+
+      // If OMORI Boss Battle is active, render the battle scene & skip overworld movement!
+      if (battle.active) {
+        renderOmoriBattle(t, dt, boil);
+        return;
+      }
+
+      if (evilGuardState.cooldown > 0) evilGuardState.cooldown = Math.max(0, evilGuardState.cooldown - dt);
+
+      // Movement
+      if (!dlg.active && !pendingTransition) {
+        let vx = 0, vy = 0;
+        if (keys['arrowup'] || keys['w']) vy -= 1;
+        if (keys['arrowdown'] || keys['s']) vy += 1;
+        if (keys['arrowleft'] || keys['a']) vx -= 1;
+        if (keys['arrowright'] || keys['d']) vx += 1;
+
+        player.moving = (vx !== 0 || vy !== 0);
+        if (player.moving) {
+          if (Math.abs(vx) >= Math.abs(vy)) player.dir = vx < 0 ? 'left' : 'right';
+          else player.dir = vy < 0 ? 'up' : 'down';
+          const len = Math.hypot(vx, vy) || 1;
+          const spd = keys['shift'] ? 148 : 96;
+          const nx = player.x + (vx / len) * spd * dt;
+          const ny = player.y + (vy / len) * spd * dt;
+          if (canStandAt(nx, player.y)) player.x = nx;
+          if (canStandAt(player.x, ny)) player.y = ny;
+          // Record smooth breadcrumb trail for OMORI caterpillar party train!
+          const head = partyTrail[0];
+          if (!head || Math.hypot(player.x - head.x, player.y - head.y) >= 2.2) {
+            const pd = player.dir === 'up' ? 8 : (player.dir === 'left' ? 4 : (player.dir === 'right' ? 6 : 2));
+            partyTrail.unshift({ x: player.x, y: player.y, dir: pd });
+            if (partyTrail.length > 72) partyTrail.pop();
+          }
+          player.walkT += dt * (keys['shift'] ? 1.4 : 1.0);
+          player.stepSfxT -= dt;
+          if (player.stepSfxT <= 0) {
+            player.stepSfxT = keys['shift'] ? 0.24 : 0.34;
+            sfx.step();
+          }
+
+          // Exact OMORI portals: Neighbor's Room <-> Pink Stump in Vast Forest -> SOUTH -> Playground North Stairs!
+          const ptx = Math.floor(player.x / TILE);
+          const pty = Math.floor(player.y / TILE);
+          if (currentMap === 'neighbors_room') {
+            if (ptx === 15 && pty === 23) transitionTo('white_space', 26, 25, 'down');
+            else if (ptx >= 18 && ptx <= 20 && pty <= 10) triggerLeaveNeighborsCutscene();
+          } else if (currentMap === 'stump') {
+            // Walk UP into the pink tree stump (10, 14) -> back down into Neighbor's Room!
+            if (ptx === 10 && pty === 14 && (keys['w'] || keys['arrowup'])) transitionTo('neighbors_room', 19, 13, 'down');
+            // Walk SOUTH down the forest path (y >= 26) -> arrive at Forest Playground's NORTH stairs (21, 9)!
+            else if (pty >= 26) transitionTo('playground', 21, 9, 'down');
+          } else if (currentMap === 'playground') {
+            // Walk NORTH up out of the Playground's top entrance (y <= 7, x = 20..22) -> back to Vast Forest south path!
+            if (pty <= 7 && ptx >= 20 && ptx <= 22) transitionTo('stump', 10, 24, 'up');
+          }
+
+          // Proximity trigger: approaching Evil Wisteria guarding the restricted outer exits!
+          if (evilGuardState.cooldown <= 0) {
+            for (const npc of getActiveNpcs()) {
+              if (npc.isEvilWist && Math.hypot(player.x - npc.x, player.y - npc.y) < 42) {
+                triggerEvilWisteriaGuard(npc);
+                break;
+              }
+            }
+          }
+        } else {
+          player.walkT = 0;
+        }
+      } else {
+        player.moving = false;
+      }
+
+      updateRoamingNpcs(dt);
+
+      // Smooth camera follow clamped cleanly to map bounds
+      const entry = MAPS[currentMap];
+      const md = entry.data;
+      const halfVW = (W / 2) / CAM_ZOOM;
+      const halfVH = (H / 2) / CAM_ZOOM;
+      const targetCamX = Math.max(halfVW, Math.min(md.width * TILE - halfVW, player.x));
+      const targetCamY = Math.max(halfVH, Math.min(md.height * TILE - halfVH, player.y));
+      cam.x += (targetCamX - cam.x) * Math.min(1, dt * 10);
+      cam.y += (targetCamY - cam.y) * Math.min(1, dt * 10);
+
+      // Clear background + scrolling official Headspace Space_parallax.png!
+      ctx.fillStyle = entry.bg;
+      ctx.fillRect(0, 0, W, H);
+      if (entry.parallax && images['Space_parallax.png']) {
+        const bgImg = images['Space_parallax.png'];
+        const pw = bgImg.width * 2;
+        const ph = bgImg.height * 2;
+        const scrollX = -((t * 14 + cam.x * 0.25) % pw);
+        const scrollY = -((cam.y * 0.15) % ph);
+        for (let py = scrollY - ph; py < H + ph; py += ph) {
+          for (let px = scrollX - pw; px < W + pw; px += pw) {
+            ctx.drawImage(bgImg, Math.round(px), Math.round(py), pw, ph);
+          }
+        }
+      }
+
+      // Draw world with exact integer camera coordinates -> ZERO tile seam lines!
+      ctx.save();
+      ctx.imageSmoothingEnabled = false;
+      const camSnapX = Math.round(cam.x);
+      const camSnapY = Math.round(cam.y);
+      ctx.translate(Math.round(halfVW - camSnapX), Math.round(halfVH - camSnapY));
+
+      const minX = Math.max(0, Math.floor((cam.x - halfVW) / TILE) - 1);
+      const maxX = Math.min(md.width - 1, Math.ceil((cam.x + halfVW) / TILE) + 1);
+      const minY = Math.max(0, Math.floor((cam.y - halfVH) / TILE) - 1);
+      const maxY = Math.min(md.height - 1, Math.ceil((cam.y + halfVH) / TILE) + 1);
+
+      // 1. Ground layers (zIndex < 3)
+      for (const layer of md.layers) {
+        const z = Number(layer.properties?.zIndex || 1);
+        if (z < 3) renderLayer(entry, layer, now, minX, maxX, minY, maxY);
+      }
+
+      // 2. Official Map Events + Player (zIndex 3)
+      if (currentMap === 'white_space') {
+        // Real White Door at (26, 23) with faint sketchy shadow beneath!
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.08)';
+        ctx.fillRect(26 * TILE + 2, 24 * TILE, 28, 12);
+        drawRpgChar('!OBJ_DW_DOORS.png', 0, 2, 0, 26 * TILE + 16, 24 * TILE);
+        // Animated Laptop at (27, 26)
+        drawRpgChar('DW_OBJECTS_WSNB.png', 0, 2, boil, 27 * TILE + 16, 27 * TILE);
+        // Animated blinking sleeping MEWO at (26, 29)
+        const mewoP = (Math.floor(t * 1.2) % 6 === 0) ? 2 : 1;
+        drawRpgChar('DW_OBJECTS_WSNB.png', 2, 4, mewoP, 26 * TILE + 16, 30 * TILE);
+        for (const layer of md.layers) {
+          const z = Number(layer.properties?.zIndex || 1);
+          if (z === 3) renderLayer(entry, layer, now, minX, maxX, minY, maxY);
+        }
+        drawWisteriaPlayer();
+      } else if (currentMap === 'neighbors_room') {
+        // Big Yellow Cat Head + Dangling Paws draping over the purple polka-dot wall + Blinking Eyes!
+        const nrImg = images['DW_NeighborsRoom.png'];
+        if (nrImg) {
+          const catCenterX = 15 * TILE + 16; // 496
+          const wallTopY = 10 * TILE + 12;   // 332
+          // Big Yellow Cat Head rising behind the wall
+          ctx.drawImage(nrImg, 220, 380, 160, 116, catCenterX - 80, wallTopY - 115, 160, 116);
+          // Two Yellow Paws draping down over the purple polka-dot wall
+          ctx.drawImage(nrImg, 12, 135, 16, 60, catCenterX - 66, wallTopY - 6, 16, 60);
+          ctx.drawImage(nrImg, 122, 135, 16, 60, catCenterX + 48, wallTopY - 6, 16, 60);
+        }
+        const eyeP = (Math.floor(t * 0.8) % 7 === 0) ? 1 : 0;
+        drawRpgChar('$!NB_CATEYES.png', 0, 2, eyeP, 15 * TILE + 16, 10 * TILE + 12, true);
+
+        // Scattered playing cards on floor around the friends!
+        drawRpgChar('DW_BREAKTIME_3.png', 6, 6, 0, 14 * TILE + 16, 18 * TILE);
+        drawRpgChar('DW_BREAKTIME_3.png', 7, 4, 0, 16 * TILE + 16, 18 * TILE);
+        drawRpgChar('DW_BREAKTIME_3.png', 7, 4, 2, 14 * TILE + 16, 20 * TILE);
+        drawRpgChar('DW_BREAKTIME_3.png', 7, 6, 0, 16 * TILE + 16, 20 * TILE);
+
+        for (const layer of md.layers) {
+          const z = Number(layer.properties?.zIndex || 1);
+          if (z === 3) renderLayer(entry, layer, now, minX, maxX, minY, maxY);
+        }
+
+        // Depth-sort roaming NPCs & Wisteria by Y!
+        const actors = getActiveNpcs().map((npc) => ({
+          y: npc.y + 4,
+          draw: () => {
+            if (npc.isEvilWist && images['DW_WISTERIA.png']) {
+              // Eerie dark-crimson aura + subtle glitch shimmer for Evil Wisteria boundary guard!
+              const wImg = images['DW_WISTERIA.png'];
+              const cw = Math.floor(wImg.width / 8);
+              const ch = Math.floor(wImg.height / 4);
+              const dRow = npc.dir === 8 ? 3 : 0;
+              const jx = Math.sin(t * 24) > 0.9 ? (Math.random() - 0.5) * 4 : 0;
+              ctx.fillStyle = 'rgba(185, 28, 28, 0.32)';
+              ctx.beginPath();
+              ctx.ellipse(npc.x, npc.y + 4, 14, 6, 0, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.drawImage(wImg, 2 * cw, dRow * ch, cw, ch, Math.round(npc.x - 17 + jx), Math.round(npc.y + 6 - 35), 34, 35);
+              return;
+            }
+            const ptn = npc.moving ? ([0, 1, 2, 1][Math.floor(npc.walkT * 6) % 4]) : 1;
+            drawRpgChar(npc.sheet, npc.charIdx || 0, npc.dir, ptn, npc.x, npc.y + 10);
+          }
+        }));
+        actors.push({ y: player.y + 4, draw: () => drawWisteriaPlayer() });
+        actors.sort((a, b) => a.y - b.y);
+        for (const a of actors) a.draw();
+      } else if (currentMap === 'stump') {
+        for (const layer of md.layers) {
+          const z = Number(layer.properties?.zIndex || 1);
+          if (z === 3) renderLayer(entry, layer, now, minX, maxX, minY, maxY);
+        }
+        const actors = getActiveNpcs().map((npc) => ({
+          y: npc.y + 4,
+          draw: () => {
+            if (npc.isEvilWist && images['DW_WISTERIA.png']) {
+              // Eerie dark-crimson aura + subtle glitch shimmer for Evil Wisteria boundary guard!
+              const wImg = images['DW_WISTERIA.png'];
+              const cw = Math.floor(wImg.width / 8);
+              const ch = Math.floor(wImg.height / 4);
+              const dRow = npc.dir === 8 ? 3 : 0;
+              const jx = Math.sin(t * 24) > 0.9 ? (Math.random() - 0.5) * 4 : 0;
+              ctx.fillStyle = 'rgba(185, 28, 28, 0.32)';
+              ctx.beginPath();
+              ctx.ellipse(npc.x, npc.y + 4, 14, 6, 0, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.drawImage(wImg, 2 * cw, dRow * ch, cw, ch, Math.round(npc.x - 17 + jx), Math.round(npc.y + 6 - 35), 34, 35);
+              return;
+            }
+            const ptn = npc.moving ? ([0, 1, 2, 1][Math.floor(npc.walkT * 6) % 4]) : 1;
+            drawRpgChar(npc.sheet, npc.charIdx || 0, npc.dir, ptn, npc.x, npc.y + 10);
+          }
+        }));
+        actors.push({ y: player.y + 4, draw: () => drawWisteriaPlayer() });
+        // Render OMORI, AUBREY, KEL & HERO following right behind Wisteria in a caterpillar train until Playground!
+        if (partyFollowing && partyTrail.length > 0) {
+          const ptn = player.moving ? ([0, 1, 2, 1][Math.floor(player.walkT * 8) % 4]) : 1;
+          for (const f of PARTY_FOLLOWERS) {
+            const pt = partyTrail[Math.min(f.offset, partyTrail.length - 1)];
+            actors.push({
+              y: pt.y + 3,
+              draw: () => drawRpgChar(f.sheet, 0, pt.dir, ptn, pt.x, pt.y + 10)
+            });
+          }
+        }
+        actors.sort((a, b) => a.y - b.y);
+        for (const a of actors) a.draw();
+      } else if (currentMap === 'playground') {
+        // Mari's Picnic Basket (13, 17), Cooler (14, 15), Flower Crown (15, 16), Mirror (20, 28) & Cards!
+        drawRpgChar('DW_IMPORTANTOBJ_2.png', 1, 2, 1, 14 * TILE + 16, 16 * TILE);
+        drawRpgChar('DW_BREAKTIME.png', 7, 6, 2, 13 * TILE + 16, 18 * TILE);
+        drawRpgChar('DW_BREAKTIME.png', 7, 8, 2, 15 * TILE + 16, 17 * TILE);
+        drawRpgChar('DW_MIRROR.png', 0, 2, 0, 20 * TILE + 16, 29 * TILE);
+
+        for (const layer of md.layers) {
+          const z = Number(layer.properties?.zIndex || 1);
+          if (z === 3) renderLayer(entry, layer, now, minX, maxX, minY, maxY);
+        }
+
+        // Depth-sort Mari, Basil, Aubrey, Kel, Hero, Omori, Evil Wisteria, Playground kids & Wisteria by Y!
+        const actors = getActiveNpcs().map((npc) => ({
+          y: npc.y + 4,
+          draw: () => {
+            if (npc.isEvilWist && images['DW_WISTERIA.png']) {
+              const wImg = images['DW_WISTERIA.png'];
+              const cw = Math.floor(wImg.width / 8);
+              const ch = Math.floor(wImg.height / 4);
+              const dRow = npc.dir === 8 ? 3 : 0;
+              const jx = Math.sin(t * 24) > 0.9 ? (Math.random() - 0.5) * 4 : 0;
+              ctx.fillStyle = 'rgba(185, 28, 28, 0.32)';
+              ctx.beginPath();
+              ctx.ellipse(npc.x, npc.y + 4, 14, 6, 0, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.drawImage(wImg, 2 * cw, dRow * ch, cw, ch, Math.round(npc.x - 17 + jx), Math.round(npc.y + 6 - 35), 34, 35);
+              return;
+            }
+            const ptn = npc.fixedPtn !== undefined ? npc.fixedPtn : (npc.moving ? ([0, 1, 2, 1][Math.floor(npc.walkT * 6) % 4]) : 1);
+            drawRpgChar(npc.sheet, npc.charIdx || 0, npc.dir, ptn, npc.x, npc.y + 10);
+          }
+        }));
+        actors.push({ y: player.y + 4, draw: () => drawWisteriaPlayer() });
+        actors.sort((a, b) => a.y - b.y);
+        for (const a of actors) a.draw();
+      }
+
+      // 3. Above layers (zIndex > 3) + Hanging Black Lightbulb in White Space
+      for (const layer of md.layers) {
+        const z = Number(layer.properties?.zIndex || 1);
+        if (z > 3) renderLayer(entry, layer, now, minX, maxX, minY, maxY);
+      }
+
+      if (currentMap === 'white_space') {
+        const lbX = 28 * TILE + 16;
+        const lbY = 25 * TILE;
+        ctx.strokeStyle = '#050505';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(lbX, cam.y - halfVH - 20);
+        ctx.lineTo(lbX, lbY - 22);
+        ctx.stroke();
+        drawRpgChar('DW_OBJECTS_WSNB.png', 7, 2, boil, lbX, lbY);
+      }
+
+      ctx.restore();
+
+      drawHUD(t, boil);
+
+      if (fadeAlpha > 0.005) {
+        ctx.fillStyle = `rgba(255, 255, 255, ${fadeAlpha.toFixed(3)})`;
+        ctx.fillRect(0, 0, W, H);
+      }
+    }
+
+    setTimeout(() => {
+      showDialogue([
+        { speaker: '', emotion: 'NEUTRAL', text: 'Welcome to WHITE SPACE.' },
+        { speaker: 'WISTERIA', emotion: 'CURIOUS', text: 'you have been living here for as long as you can remember... hey, there is a white door right there!' }
+      ]);
+    }, 450);
+
+    window.WisteriaOmori = {
+      getMap: () => currentMap,
+      goNeighbor: () => { dlg.active = false; transitionTo('neighbors_room', 15, 21, 'up'); },
+      goStump: () => { dlg.active = false; partyFollowing = true; transitionTo('stump', 10, 15, 'down'); },
+      triggerLeaveCutscene: () => { dlg.active = false; triggerLeaveNeighborsCutscene(); },
+      goPlayground: () => { dlg.active = false; transitionTo('playground', 21, 9, 'down'); },
+      testEvilBattle: () => { dlg.active = false; startOmoriBattle(null); },
+      testEvilBattlePhase2: () => { dlg.active = false; startOmoriBattle(null); triggerBattlePhase2(); },
+      setBattleEmoForTest: (e) => { battle.playerEmo = e; },
+      testDefeatScreen: () => {
+        dlg.active = false;
+        startOmoriBattle(null);
+        battle.playerHp = 0;
+        battle.playerEmo = 'TOAST';
+        battle.phase = 'lose';
+        battleMainMenu.hidden = true;
+        battleSubMenu.hidden = false;
+        battleSubMenu.innerHTML = `<button type="button" class="b-btn b-btn--fight" data-bsub="retry">TRY AGAIN</button><button type="button" class="b-btn b-btn--snack" data-bsub="picnic">WAKE AT PICNIC</button>`;
+      },
+      testMirror: () => {
+        dlg.active = false;
+        currentMap = 'playground';
+        const m = INTERACTABLES.playground.find((e) => e.id === 'mirror');
+        if (m) m.interact();
+      },
+      interactNow: () => tryInteract(),
+      goWhiteSpace: () => { dlg.active = false; transitionTo('white_space', 28, 27, 'down'); },
+      dismissDialogue: () => { dlg.active = false; dlg.queue = []; },
+    };
+
+    requestAnimationFrame(loop);
+  })();
+  </script>
+</body>
+</html>

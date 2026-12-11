@@ -1,0 +1,1314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WIGGLYPAINT.EXE // Animated Wobble Paint</title>
+  <style>
+    :root {
+      --bg: #161124;
+      --chrome: #211936;
+      --chrome-hi: #2d224a;
+      --border: #4a3a72;
+      --border-hi: #c084fc;
+      --ink: #f5f3ff;
+      --muted: #a79bc4;
+      --accent: #c084fc;
+      --pink: #f472b6;
+      --ok: #4ade80;
+    }
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    }
+
+    .app {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Top Retro MS-Paint / WigglyPaint Toolbar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 12px;
+      background: var(--chrome);
+      border-bottom: 2px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: var(--accent);
+    }
+    .brand-dot {
+      width: 9px;
+      height: 9px;
+      background: var(--pink);
+      box-shadow: 0 0 10px var(--pink);
+      animation: wiggleDot 0.45s steps(3) infinite;
+    }
+    @keyframes wiggleDot {
+      0% { transform: translate(0, 0); }
+      33% { transform: translate(1px, -1px); }
+      66% { transform: translate(-1px, 1px); }
+    }
+
+    .top-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      background: #140f22;
+      color: var(--ink);
+      border: 1.5px solid var(--border);
+      font: 700 11px ui-monospace, Consolas, monospace;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      transition: background 0.12s, border-color 0.12s, transform 0.1s;
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--chrome-hi);
+      border-color: var(--border-hi);
+    }
+    .btn:active:not(:disabled) { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .btn--primary {
+      background: #4c1d95;
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn--primary:hover:not(:disabled) {
+      background: #6d28d9;
+      box-shadow: 0 0 14px rgba(192, 132, 252, 0.45);
+    }
+    .btn--danger:hover:not(:disabled) {
+      border-color: #f43f5e;
+      color: #fda4af;
+    }
+    .ico { width: 14px; height: 14px; flex: 0 0 auto; }
+
+    /* Main Workspace: Left Tool Dock + Center Animated Canvas + Right Mini Options */
+    .workspace {
+      display: grid;
+      grid-template-columns: 112px 1fr;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .tooldock {
+      background: var(--chrome);
+      border-right: 2px solid var(--border);
+      padding: 8px 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow-y: auto;
+    }
+    .dock-lbl {
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      padding: 2px 3px 0;
+    }
+    .tool-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+    }
+    .tool-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 7px 3px;
+      background: #140f22;
+      border: 1.5px solid var(--border);
+      color: #d8d0ee;
+      font: 700 9px ui-monospace, Consolas, monospace;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+    }
+    .tool-btn:hover { border-color: var(--border-hi); background: var(--chrome-hi); }
+    .tool-btn.is-active {
+      background: #4c1d95;
+      border-color: #f472b6;
+      color: #fff;
+      box-shadow: inset 0 0 0 1px rgba(244, 114, 182, 0.4);
+    }
+    .tool-btn svg { width: 16px; height: 16px; }
+
+    .seg-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 3px;
+    }
+    .seg-row--3 { grid-template-columns: repeat(3, 1fr); }
+    .seg-btn {
+      padding: 5px 2px;
+      background: #140f22;
+      border: 1.5px solid var(--border);
+      color: #d8d0ee;
+      font: 800 9.5px ui-monospace, Consolas, monospace;
+      cursor: pointer;
+      text-align: center;
+    }
+    .seg-btn:hover { border-color: var(--border-hi); }
+    .seg-btn.is-active {
+      background: var(--accent);
+      border-color: #fff;
+      color: #120b24;
+    }
+
+    /* Center Stage */
+    .stage-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      background:
+        radial-gradient(circle at 50% 45%, rgba(192, 132, 252, 0.08), transparent 65%),
+        repeating-conic-gradient(#120e1e 0% 25%, #171226 0% 50%) 0 0 / 24px 24px;
+      overflow: hidden;
+    }
+    .canvas-frame {
+      position: relative;
+      border: 3px solid var(--border-hi);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.65), 0 0 0 2px #120b24;
+      background: #fffdf5;
+      line-height: 0;
+    }
+    #displayCanvas {
+      display: block;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      cursor: crosshair;
+      touch-action: none;
+    }
+    .frame-badge {
+      position: absolute;
+      top: 8px;
+      right: 10px;
+      background: rgba(18, 11, 36, 0.86);
+      border: 1px solid var(--border-hi);
+      color: var(--accent);
+      padding: 4px 8px;
+      font-size: 10px;
+      line-height: 1.2;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      pointer-events: none;
+    }
+    .toast {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #140d26;
+      border: 1.5px solid var(--ok);
+      color: var(--ok);
+      padding: 6px 14px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7);
+      pointer-events: none;
+    }
+    .toast[hidden] { display: none !important; }
+
+    /* Bottom Palette & Status Bar */
+    .bottombar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 12px;
+      background: var(--chrome);
+      border-top: 2px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .palette {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .swatch {
+      width: 22px;
+      height: 22px;
+      border: 2px solid #0d0818;
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+    .swatch:hover { transform: scale(1.14); }
+    .swatch.is-active {
+      outline: 2px solid #fff;
+      outline-offset: 1px;
+      transform: scale(1.16);
+    }
+    .custom-col {
+      width: 26px;
+      height: 22px;
+      border: 1.5px solid var(--border-hi);
+      background: transparent;
+      padding: 0;
+      cursor: pointer;
+    }
+    .active-col-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 8px 3px 5px;
+      background: #140f22;
+      border: 1.5px solid var(--border-hi);
+      color: var(--ink);
+      font: 800 10px ui-monospace, Consolas, monospace;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+    }
+    .active-col-btn:hover { background: var(--chrome-hi); }
+    .active-col-chip {
+      width: 15px;
+      height: 15px;
+      border: 1.5px solid #fff;
+      display: inline-block;
+    }
+
+    /* Interactive HSL Color Studio Popover */
+    .color-studio {
+      position: fixed;
+      left: 122px;
+      bottom: 48px;
+      z-index: 40;
+      width: min(310px, calc(100vw - 24px));
+      background: #140e24;
+      border: 2px solid var(--border-hi);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.85);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .color-studio[hidden] { display: none !important; }
+    .cs-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+    }
+    .cs-close {
+      background: #2d224a;
+      border: 1px solid var(--border-hi);
+      color: #fff;
+      font: 800 10px monospace;
+      padding: 2px 7px;
+      cursor: pointer;
+    }
+    .cs-preview-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .cs-swatch-big {
+      width: 44px;
+      height: 30px;
+      border: 2px solid #fff;
+      flex: 0 0 auto;
+    }
+    .cs-hex {
+      flex: 1;
+      background: #0d0818;
+      border: 1.5px solid var(--border);
+      color: #fff;
+      padding: 5px 8px;
+      font: 700 12px ui-monospace, Consolas, monospace;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .cs-slider-row {
+      display: grid;
+      grid-template-columns: 22px 1fr 34px;
+      align-items: center;
+      gap: 7px;
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+    .cs-slider {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .cs-hue {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 10px;
+      border-radius: 3px;
+      background: linear-gradient(90deg, #ff0000, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff, #ff0000);
+      outline: none;
+    }
+    .cs-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .cs-preset-btn {
+      padding: 4px 7px;
+      background: #1d1533;
+      border: 1px solid var(--border);
+      color: #e4ddf5;
+      font: 700 9.5px ui-monospace, Consolas, monospace;
+      cursor: pointer;
+    }
+    .cs-preset-btn:hover, .cs-preset-btn.is-active {
+      border-color: var(--pink);
+      background: #4c1d95;
+      color: #fff;
+    }
+    .cs-saved-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      align-items: center;
+    }
+    .status-info {
+      font-size: 10.5px;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    @media (max-width: 680px) {
+      .workspace { grid-template-columns: 88px 1fr; }
+      .brand span { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="ic-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
+      </symbol>
+      <symbol id="ic-marker" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m14 4 6 6-9 9-6-6 9-9Z"/><path d="M5 13 2 22l9-3"/>
+      </symbol>
+      <symbol id="ic-rainbow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <path d="M3 17a9 9 0 0 1 18 0"/><path d="M7 17a5 5 0 0 1 10 0"/><path d="M11 17a1 1 0 0 1 2 0"/>
+      </symbol>
+      <symbol id="ic-dither" viewBox="0 0 24 24" fill="currentColor">
+        <rect x="3" y="3" width="4" height="4"/><rect x="11" y="3" width="4" height="4"/><rect x="7" y="7" width="4" height="4"/><rect x="15" y="7" width="4" height="4"/><rect x="3" y="11" width="4" height="4"/><rect x="11" y="11" width="4" height="4"/><rect x="7" y="15" width="4" height="4"/><rect x="15" y="15" width="4" height="4"/>
+      </symbol>
+      <symbol id="ic-spray" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <rect x="6" y="10" width="9" height="11" rx="1"/><path d="M9 10V7h3v3M16 5h1M19 3h1M19 7h1M16 9h1M21 5h1"/>
+      </symbol>
+      <symbol id="ic-sparkle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+        <path d="M12 2 14.5 9.5 22 12 14.5 14.5 12 22 9.5 14.5 2 12 9.5 9.5Z"/>
+      </symbol>
+      <symbol id="ic-fill" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m19 11-8-8-8.5 8.5a2.1 2.1 0 0 0 0 3l5 5a2.1 2.1 0 0 0 3 0L19 11Z"/><path d="m5 2 5 5M2 13h15"/><path d="M21 16s-2 2.2-2 3.5a2 2 0 1 0 4 0c0-1.3-2-3.5-2-3.5Z"/>
+      </symbol>
+      <symbol id="ic-eraser" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m7 21-4.3-4.3a2 2 0 0 1 0-2.8l9.6-9.6a2 2 0 0 1 2.8 0l5.6 5.6a2 2 0 0 1 0 2.8L13 21Z"/><path d="M22 21H7"/>
+      </symbol>
+      <symbol id="ic-picker" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m2 22 1-1h3l9-9"/><path d="M3 21v-3l9-9"/><path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3l.4.4Z"/>
+      </symbol>
+      <symbol id="ic-undo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/>
+      </symbol>
+      <symbol id="ic-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>
+      </symbol>
+      <symbol id="ic-gif" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+      </symbol>
+      <symbol id="ic-sound" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>WIGGLYPAINT.EXE</span>
+      </div>
+      <div class="top-controls">
+        <button type="button" class="btn" id="undoBtn" disabled title="Undo (Ctrl+Z)">
+          <svg class="ico"><use href="#ic-undo"/></svg>UNDO
+        </button>
+        <button type="button" class="btn btn--danger" id="clearBtn" title="Clear Canvas">
+          <svg class="ico"><use href="#ic-trash"/></svg>CLEAR
+        </button>
+        <button type="button" class="btn" id="sfxBtn">
+          <svg class="ico"><use href="#ic-sound"/></svg><span id="sfxLbl">SFX: ON</span>
+        </button>
+        <button type="button" class="btn" id="pauseBtn">WIGGLE: ON</button>
+        <button type="button" class="btn" id="exportPngBtn">SAVE PNG</button>
+        <button type="button" class="btn btn--primary" id="exportGifBtn">
+          <svg class="ico"><use href="#ic-gif"/></svg>EXPORT GIF
+        </button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <aside class="tooldock">
+        <div class="dock-lbl">BRUSHES</div>
+        <div class="tool-grid" id="toolGrid">
+          <button type="button" class="tool-btn is-active" data-tool="pen"><svg><use href="#ic-pen"/></svg>PEN</button>
+          <button type="button" class="tool-btn" data-tool="marker"><svg><use href="#ic-marker"/></svg>MARKER</button>
+          <button type="button" class="tool-btn" data-tool="rainbow"><svg><use href="#ic-rainbow"/></svg>RAINBOW</button>
+          <button type="button" class="tool-btn" data-tool="dither"><svg><use href="#ic-dither"/></svg>DITHER</button>
+          <button type="button" class="tool-btn" data-tool="spray"><svg><use href="#ic-spray"/></svg>SPRAY</button>
+          <button type="button" class="tool-btn" data-tool="sparkle"><svg><use href="#ic-sparkle"/></svg>SPARKLE</button>
+          <button type="button" class="tool-btn" data-tool="fill"><svg><use href="#ic-fill"/></svg>FILL</button>
+          <button type="button" class="tool-btn" data-tool="eraser"><svg><use href="#ic-eraser"/></svg>ERASE</button>
+          <button type="button" class="tool-btn" data-tool="picker" style="grid-column: span 2;"><svg><use href="#ic-picker"/></svg>EYEDROPPER</button>
+        </div>
+
+        <div class="dock-lbl">SIZE</div>
+        <div class="seg-row" id="sizeRow">
+          <button type="button" class="seg-btn" data-size="3">S</button>
+          <button type="button" class="seg-btn is-active" data-size="6">M</button>
+          <button type="button" class="seg-btn" data-size="12">L</button>
+          <button type="button" class="seg-btn" data-size="22">XL</button>
+        </div>
+
+        <div class="dock-lbl">WOBBLE</div>
+        <div class="seg-row seg-row--3" id="wobbleRow">
+          <button type="button" class="seg-btn" data-wobble="1.4">LOW</button>
+          <button type="button" class="seg-btn is-active" data-wobble="3.2">MED</button>
+          <button type="button" class="seg-btn" data-wobble="6.5">WILD</button>
+        </div>
+
+        <div class="dock-lbl">SPEED</div>
+        <div class="seg-row seg-row--3" id="speedRow">
+          <button type="button" class="seg-btn" data-fps="5">SLOW</button>
+          <button type="button" class="seg-btn is-active" data-fps="9">MED</button>
+          <button type="button" class="seg-btn" data-fps="15">FAST</button>
+        </div>
+
+        <div class="dock-lbl">PAPER</div>
+        <div class="seg-row" id="paperRow">
+          <button type="button" class="seg-btn is-active" data-paper="#fffdf5" title="Cream Paper" style="background:#fffdf5;color:#111;">C</button>
+          <button type="button" class="seg-btn" data-paper="#ffffff" title="White Paper" style="background:#ffffff;color:#111;">W</button>
+          <button type="button" class="seg-btn" data-paper="#171126" title="Dark Mode" style="background:#171126;color:#e9d5ff;">D</button>
+          <button type="button" class="seg-btn" data-paper="#f3e8ff" title="Wisteria Paper" style="background:#f3e8ff;color:#4c1d95;">L</button>
+        </div>
+        <input type="color" id="customPaperCol" value="#fffdf5" title="Pick Any Custom Paper Color" style="width:100%;height:22px;border:1.5px solid var(--border);background:transparent;cursor:pointer;" />
+      </aside>
+
+      <section class="stage-wrap" id="stageWrap">
+        <div class="canvas-frame">
+          <canvas id="displayCanvas" width="520" height="360"></canvas>
+          <div class="frame-badge" id="frameBadge">FRAME 1/3</div>
+        </div>
+        <div class="toast" id="toast" hidden>EXPORTED WIGGLY.GIF!</div>
+      </section>
+    </main>
+
+    <footer class="bottombar">
+      <div class="palette" id="palette"></div>
+      <div class="status-info">
+        <span id="toolInfo">TOOL: PEN · SIZE: 6PX</span>
+        <span id="coordInfo">0, 0</span>
+      </div>
+    </footer>
+
+    <!-- Interactive HSL Color Studio Popover -->
+    <div class="color-studio" id="colorStudio" hidden>
+      <div class="cs-head">
+        <span>COLOR STUDIO // HSL &amp; PALETTES</span>
+        <button type="button" class="cs-close" id="csCloseBtn">X</button>
+      </div>
+      <div class="cs-preview-row">
+        <div class="cs-swatch-big" id="csPreview"></div>
+        <input type="text" class="cs-hex" id="csHexInput" value="#18181B" maxlength="7" aria-label="Hex color code" />
+        <button type="button" class="btn" id="csSaveBtn" title="Save custom swatch">+ SAVE</button>
+      </div>
+      <div class="cs-slider-row"><span>H</span><input type="range" class="cs-slider cs-hue" id="csHue" min="0" max="360" value="270" /><span id="csHueVal">270</span></div>
+      <div class="cs-slider-row"><span>S</span><input type="range" class="cs-slider" id="csSat" min="0" max="100" value="80" /><span id="csSatVal">80%</span></div>
+      <div class="cs-slider-row"><span>L</span><input type="range" class="cs-slider" id="csLit" min="0" max="100" value="55" /><span id="csLitVal">55%</span></div>
+      <div class="dock-lbl" style="padding:0;">PALETTE PRESETS</div>
+      <div class="cs-presets" id="csPresets"></div>
+      <div class="dock-lbl" style="padding:0;">SAVED CUSTOM SWATCHES</div>
+      <div class="cs-saved-row" id="csSavedRow"></div>
+    </div>
+  </div>
+
+  <script src="default_art_data.js?v=2"></script>
+  <script>
+  (() => {
+    const W = 520;
+    const H = 360;
+    const NUM_FRAMES = 3;
+
+    const displayCanvas = document.getElementById('displayCanvas');
+    const dCtx = displayCanvas.getContext('2d', { willReadFrequently: true });
+    dCtx.imageSmoothingEnabled = false;
+
+    const frameBadge = document.getElementById('frameBadge');
+    const toolInfo = document.getElementById('toolInfo');
+    const coordInfo = document.getElementById('coordInfo');
+    const undoBtn = document.getElementById('undoBtn');
+    const toastEl = document.getElementById('toast');
+
+    // 3 synchronized offscreen canvases — the authentic WigglyPaint boiling-line engine!
+    const frames = [];
+    const fCtxs = [];
+    for (let i = 0; i < NUM_FRAMES; i++) {
+      const c = document.createElement('canvas');
+      c.width = W;
+      c.height = H;
+      const ctx = c.getContext('2d', { willReadFrequently: true });
+      ctx.imageSmoothingEnabled = false;
+      frames.push(c);
+      fCtxs.push(ctx);
+    }
+
+    const state = {
+      tool: 'pen',
+      color: '#18181b',
+      paper: '#fffdf5',
+      size: 6,
+      wobble: 3.2,
+      fps: 9,
+      wiggling: true,
+      sfxOn: true,
+      curFrame: 0,
+      rainbowHue: 0,
+      drawing: false,
+      lastX: 0,
+      lastY: 0,
+      strokeCount: 0,
+    };
+
+    const undoStack = [];
+    const MAX_UNDO = 18;
+
+    /* ---- Retro KidPix / WigglyPaint WebAudio Synth SFX ---- */
+    let audioCtx = null;
+    let lastSfxTime = 0;
+    function getAudio() {
+      if (!state.sfxOn) return null;
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      return audioCtx;
+    }
+
+    function playBrushSfx(tool, yNorm = 0.5) {
+      const now = performance.now();
+      const minGap = tool === 'sparkle' ? 75 : (tool === 'spray' ? 45 : 55);
+      if (now - lastSfxTime < minGap) return;
+      lastSfxTime = now;
+      const ctx = getAudio();
+      if (!ctx) return;
+      try {
+        const t = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        const pitch = 240 + (1 - yNorm) * 420 + (Math.random() - 0.5) * 60;
+        if (tool === 'pen' || tool === 'marker') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(pitch, t);
+          osc.frequency.exponentialRampToValueAtTime(pitch * 1.18, t + 0.035);
+          g.gain.setValueAtTime(0.055, t);
+        } else if (tool === 'rainbow') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(360 + (state.rainbowHue / 360) * 520, t);
+          g.gain.setValueAtTime(0.06, t);
+        } else if (tool === 'sparkle') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(980 + Math.random() * 720, t);
+          osc.frequency.exponentialRampToValueAtTime(1900, t + 0.06);
+          g.gain.setValueAtTime(0.07, t);
+        } else if (tool === 'dither' || tool === 'spray') {
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(160 + Math.random() * 280, t);
+          g.gain.setValueAtTime(0.032, t);
+        } else if (tool === 'eraser') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(140, t);
+          osc.frequency.exponentialRampToValueAtTime(90, t + 0.04);
+          g.gain.setValueAtTime(0.04, t);
+        } else {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(320, t);
+          osc.frequency.exponentialRampToValueAtTime(640, t + 0.09);
+          g.gain.setValueAtTime(0.09, t);
+        }
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
+        osc.connect(g).connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.07);
+      } catch (_) {}
+    }
+
+    let toastTimer = 0;
+    function showToast(msg) {
+      clearTimeout(toastTimer);
+      toastEl.textContent = msg;
+      toastEl.hidden = false;
+      toastTimer = setTimeout(() => { toastEl.hidden = true; }, 1900);
+    }
+
+    function pushUndo() {
+      const snap = fCtxs.map((ctx) => ctx.getImageData(0, 0, W, H));
+      undoStack.push(snap);
+      if (undoStack.length > MAX_UNDO) undoStack.shift();
+      undoBtn.disabled = undoStack.length === 0;
+    }
+
+    function undo() {
+      if (!undoStack.length) return;
+      const snap = undoStack.pop();
+      snap.forEach((img, i) => fCtxs[i].putImageData(img, 0, 0));
+      undoBtn.disabled = undoStack.length === 0;
+      renderDisplay();
+    }
+
+    function clearCanvas(saveUndo = true) {
+      if (saveUndo) pushUndo();
+      fCtxs.forEach((ctx) => {
+        ctx.fillStyle = state.paper;
+        ctx.fillRect(0, 0, W, H);
+      });
+      renderDisplay();
+    }
+
+    /* ---- Palette Presets & Interactive HSL Color Studio ---- */
+    const PALETTE_PRESETS = {
+      CLASSIC: [
+        '#18181b', '#52525b', '#ef4444', '#f97316',
+        '#facc15', '#22c55e', '#14b8a6', '#38bdf8',
+        '#3b82f6', '#a855f7', '#ec4899', '#f472b6',
+        '#92400e', '#fdba74', '#d8b4fe', '#ffffff',
+      ],
+      PASTEL: [
+        '#2e1065', '#6b7280', '#fda4af', '#fdba74',
+        '#fde047', '#86efac', '#5eead4', '#93c5fd',
+        '#a5b4fc', '#d8b4fe', '#f0abfc', '#fbcfe8',
+        '#fed7aa', '#fef08a', '#e9d5ff', '#ffffff',
+      ],
+      NEON: [
+        '#09090b', '#27272a', '#ff0055', '#ff5e00',
+        '#ffee00', '#00ff66', '#00f5d4', '#00bbff',
+        '#3a0ca3', '#b5179e', '#ff2ec4', '#c77dff',
+        '#7209b7', '#4cc9f0', '#f72585', '#ffffff',
+      ],
+      RETRO: [
+        '#0f380f', '#306230', '#8bac0f', '#9bbc0f',
+        '#1a1c2c', '#5d275d', '#b13e53', '#ef7d57',
+        '#ffcd75', '#a7f070', '#38b764', '#257179',
+        '#29366f', '#3b5dc9', '#41a6f6', '#f4f4f4',
+      ],
+      EARTH: [
+        '#1c1917', '#44403c', '#7f1d1d', '#9a3412',
+        '#b45309', '#ca8a04', '#4d7c0f', '#15803d',
+        '#115e59', '#1e3a8a', '#581c87', '#831843',
+        '#78350f', '#d97706', '#e7e5e4', '#fafaf9',
+      ],
+    };
+    let activePreset = 'CLASSIC';
+    let savedSwatches = [];
+    try { savedSwatches = JSON.parse(localStorage.getItem('wiggly_saved_colors') || '[]'); } catch (_) {}
+
+    const paletteEl = document.getElementById('palette');
+    const colorStudio = document.getElementById('colorStudio');
+    const csPreview = document.getElementById('csPreview');
+    const csHexInput = document.getElementById('csHexInput');
+    const csHue = document.getElementById('csHue');
+    const csSat = document.getElementById('csSat');
+    const csLit = document.getElementById('csLit');
+    const csHueVal = document.getElementById('csHueVal');
+    const csSatVal = document.getElementById('csSatVal');
+    const csLitVal = document.getElementById('csLitVal');
+    const csPresetsEl = document.getElementById('csPresets');
+    const csSavedRow = document.getElementById('csSavedRow');
+    let activeColChip = null;
+
+    function rgbToHsl(r, g, b) {
+      r /= 255; g /= 255; b /= 255;
+      const max = Math.max(r, g, b), min = Math.min(r, g, b);
+      let h = 0, s = 0, l = (max + min) / 2;
+      if (max !== min) {
+        const d = max - min;
+        s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+        if (max === r) h = (g - b) / d + (g < b ? 6 : 0);
+        else if (max === g) h = (b - r) / d + 2;
+        else h = (r - g) / d + 4;
+        h *= 60;
+      }
+      return [Math.round(h), Math.round(s * 100), Math.round(l * 100)];
+    }
+
+    function setActiveColor(hex, fromSliders = false) {
+      if (!/^#[0-9a-f]{6}$/i.test(hex)) return;
+      state.color = hex.toLowerCase();
+      if (activeColChip) activeColChip.style.background = state.color;
+      csPreview.style.background = state.color;
+      csHexInput.value = state.color.toUpperCase();
+      if (!fromSliders) {
+        const [r, g, b] = hexToRgb(state.color);
+        const [h, s, l] = rgbToHsl(r, g, b);
+        csHue.value = h; csSat.value = s; csLit.value = l;
+        csHueVal.textContent = `${h}`; csSatVal.textContent = `${s}%`; csLitVal.textContent = `${l}%`;
+      }
+      paletteEl.querySelectorAll('.swatch').forEach((s) => {
+        s.classList.toggle('is-active', s.dataset.hex === state.color);
+      });
+      if (state.tool === 'eraser' || state.tool === 'picker') setTool('pen');
+    }
+
+    function renderPaletteBar() {
+      paletteEl.innerHTML = '';
+      // Active color studio toggle button
+      const colBtn = document.createElement('button');
+      colBtn.type = 'button';
+      colBtn.className = 'active-col-btn';
+      colBtn.id = 'openStudioBtn';
+      colBtn.innerHTML = `<span class="active-col-chip" style="background:${state.color}"></span>COLORS+`;
+      activeColChip = colBtn.querySelector('.active-col-chip');
+      colBtn.addEventListener('click', () => { colorStudio.hidden = !colorStudio.hidden; });
+      paletteEl.appendChild(colBtn);
+
+      const list = PALETTE_PRESETS[activePreset] || PALETTE_PRESETS.CLASSIC;
+      list.forEach((hex) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'swatch' + (hex.toLowerCase() === state.color ? ' is-active' : '');
+        b.style.background = hex;
+        b.dataset.hex = hex.toLowerCase();
+        b.title = hex;
+        b.addEventListener('click', () => setActiveColor(hex));
+        paletteEl.appendChild(b);
+      });
+
+      const customCol = document.createElement('input');
+      customCol.type = 'color';
+      customCol.className = 'custom-col';
+      customCol.value = state.color;
+      customCol.title = 'Native Color Picker';
+      customCol.addEventListener('input', () => setActiveColor(customCol.value));
+      paletteEl.appendChild(customCol);
+    }
+
+    function renderSavedSwatches() {
+      csSavedRow.innerHTML = '';
+      if (!savedSwatches.length) {
+        csSavedRow.innerHTML = `<span style="font-size:10px;color:var(--muted);">Click + SAVE to pin your custom colors here</span>`;
+        return;
+      }
+      savedSwatches.forEach((hex) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'swatch';
+        b.style.background = hex;
+        b.title = `Use ${hex}`;
+        b.addEventListener('click', () => setActiveColor(hex));
+        csSavedRow.appendChild(b);
+      });
+    }
+
+    Object.keys(PALETTE_PRESETS).forEach((name) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'cs-preset-btn' + (name === activePreset ? ' is-active' : '');
+      btn.textContent = name;
+      btn.addEventListener('click', () => {
+        activePreset = name;
+        csPresetsEl.querySelectorAll('.cs-preset-btn').forEach((x) => x.classList.toggle('is-active', x === btn));
+        renderPaletteBar();
+      });
+      csPresetsEl.appendChild(btn);
+    });
+
+    const onHslSlide = () => {
+      const h = Number(csHue.value), s = Number(csSat.value), l = Number(csLit.value);
+      csHueVal.textContent = `${h}`; csSatVal.textContent = `${s}%`; csLitVal.textContent = `${l}%`;
+      setActiveColor(hslToHex(h, s, l), true);
+    };
+    csHue.addEventListener('input', onHslSlide);
+    csSat.addEventListener('input', onHslSlide);
+    csLit.addEventListener('input', onHslSlide);
+    csHexInput.addEventListener('change', () => {
+      const v = csHexInput.value.trim();
+      setActiveColor(v.startsWith('#') ? v : `#${v}`);
+    });
+    document.getElementById('csCloseBtn').addEventListener('click', () => { colorStudio.hidden = true; });
+    document.getElementById('csSaveBtn').addEventListener('click', () => {
+      if (!savedSwatches.includes(state.color)) {
+        savedSwatches.unshift(state.color);
+        if (savedSwatches.length > 10) savedSwatches.pop();
+        try { localStorage.setItem('wiggly_saved_colors', JSON.stringify(savedSwatches)); } catch (_) {}
+        renderSavedSwatches();
+        showToast(`SAVED ${state.color.toUpperCase()}!`);
+      }
+    });
+
+    document.getElementById('customPaperCol').addEventListener('input', (e) => {
+      state.paper = e.target.value;
+      document.querySelectorAll('#paperRow .seg-btn').forEach((x) => x.classList.remove('is-active'));
+      clearCanvas(true);
+    });
+
+    renderPaletteBar();
+    renderSavedSwatches();
+    setActiveColor(state.color);
+
+    function setTool(t) {
+      state.tool = t;
+      document.querySelectorAll('#toolGrid .tool-btn').forEach((b) => {
+        b.classList.toggle('is-active', b.dataset.tool === t);
+      });
+      toolInfo.textContent = `TOOL: ${t.toUpperCase()} · SIZE: ${state.size}PX`;
+    }
+
+    document.querySelectorAll('#toolGrid .tool-btn').forEach((b) => {
+      b.addEventListener('click', () => setTool(b.dataset.tool));
+    });
+    document.querySelectorAll('#sizeRow .seg-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        state.size = Number(b.dataset.size);
+        document.querySelectorAll('#sizeRow .seg-btn').forEach((x) => x.classList.toggle('is-active', x === b));
+        toolInfo.textContent = `TOOL: ${state.tool.toUpperCase()} · SIZE: ${state.size}PX`;
+      });
+    });
+    document.querySelectorAll('#wobbleRow .seg-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        state.wobble = Number(b.dataset.wobble);
+        document.querySelectorAll('#wobbleRow .seg-btn').forEach((x) => x.classList.toggle('is-active', x === b));
+      });
+    });
+    document.querySelectorAll('#speedRow .seg-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        state.fps = Number(b.dataset.fps);
+        document.querySelectorAll('#speedRow .seg-btn').forEach((x) => x.classList.toggle('is-active', x === b));
+      });
+    });
+    document.querySelectorAll('#paperRow .seg-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        state.paper = b.dataset.paper;
+        document.querySelectorAll('#paperRow .seg-btn').forEach((x) => x.classList.toggle('is-active', x === b));
+        clearCanvas(true);
+      });
+    });
+
+    /* ---- Wiggly 3-Frame Drawing Primitives ---- */
+    function hslToHex(h, s, l) {
+      s /= 100; l /= 100;
+      const k = (n) => (n + h / 30) % 12;
+      const a = s * Math.min(l, 1 - l);
+      const f = (n) => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+      const toHex = (x) => Math.round(x * 255).toString(16).padStart(2, '0');
+      return `#${toHex(f(0))}${toHex(f(8))}${toHex(f(4))}`;
+    }
+
+    function drawWigglySegment(x0, y0, x1, y1) {
+      const tool = state.tool;
+      const sz = state.size;
+      const wob = state.wobble;
+      let col = state.color;
+      if (tool === 'rainbow') {
+        state.rainbowHue = (state.rainbowHue + 9) % 360;
+        col = hslToHex(state.rainbowHue, 92, 58);
+      } else if (tool === 'eraser') {
+        col = state.paper;
+      }
+
+      const dist = Math.hypot(x1 - x0, y1 - y0);
+      const steps = Math.max(1, Math.ceil(dist / Math.max(1.5, sz * 0.35)));
+
+      for (let f = 0; f < NUM_FRAMES; f++) {
+        const ctx = fCtxs[f];
+        // Each frame gets its own organic WigglyPaint wobble offset!
+        const jx = (Math.random() - 0.5) * wob * 2;
+        const jy = (Math.random() - 0.5) * wob * 2;
+
+        if (tool === 'pen' || tool === 'marker' || tool === 'rainbow' || tool === 'eraser') {
+          ctx.strokeStyle = col;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.lineWidth = tool === 'marker' ? sz * 1.85 : (tool === 'eraser' ? sz * 2.1 : sz);
+          ctx.beginPath();
+          ctx.moveTo(x0 + jx * 0.7, y0 + jy * 0.7);
+          const mx = (x0 + x1) * 0.5 + (Math.random() - 0.5) * wob * 1.4;
+          const my = (y0 + y1) * 0.5 + (Math.random() - 0.5) * wob * 1.4;
+          ctx.quadraticCurveTo(mx, my, x1 + jx, y1 + jy);
+          ctx.stroke();
+        } else if (tool === 'dither') {
+          ctx.fillStyle = col;
+          const rad = sz * 1.15;
+          for (let s = 0; s <= steps; s++) {
+            const cx = Math.round(x0 + (x1 - x0) * (s / steps) + jx * 0.5);
+            const cy = Math.round(y0 + (y1 - y0) * (s / steps) + jy * 0.5);
+            for (let dy = -rad; dy <= rad; dy += 2) {
+              for (let dx = -rad; dx <= rad; dx += 2) {
+                if (dx * dx + dy * dy <= rad * rad) {
+                  const px = Math.round(cx + dx);
+                  const py = Math.round(cy + dy);
+                  if (((px + py + f) & 2) === 0) ctx.fillRect(px, py, 2, 2);
+                }
+              }
+            }
+          }
+        } else if (tool === 'spray') {
+          ctx.fillStyle = col;
+          const rad = sz * 2.1 + wob;
+          const dots = Math.max(6, Math.floor(sz * 1.8));
+          for (let d = 0; d < dots; d++) {
+            const a = Math.random() * Math.PI * 2;
+            const r = Math.sqrt(Math.random()) * rad;
+            const px = Math.round(x1 + Math.cos(a) * r);
+            const py = Math.round(y1 + Math.sin(a) * r);
+            ctx.fillRect(px, py, 2, 2);
+          }
+        } else if (tool === 'sparkle') {
+          if (Math.random() < 0.42 || dist < 1) {
+            const sx = Math.round(x1 + (Math.random() - 0.5) * (sz * 3.2 + wob * 2));
+            const sy = Math.round(y1 + (Math.random() - 0.5) * (sz * 3.2 + wob * 2));
+            const arm = Math.max(3, Math.round(sz * (0.7 + ((f + Math.floor(Math.random() * 2)) % 3) * 0.35)));
+            ctx.fillStyle = col;
+            ctx.fillRect(sx - arm, sy - 1, arm * 2 + 1, 2);
+            ctx.fillRect(sx - 1, sy - arm, 2, arm * 2 + 1);
+          }
+        }
+      }
+
+      playBrushSfx(tool, Math.max(0, Math.min(1, y1 / H)));
+      renderDisplay();
+    }
+
+    function hexToRgb(hex) {
+      const v = parseInt(hex.replace('#', ''), 16);
+      return [(v >> 16) & 255, (v >> 8) & 255, v & 255];
+    }
+
+    function floodFillAllFrames(sx, sy) {
+      const ix = Math.max(0, Math.min(W - 1, Math.round(sx)));
+      const iy = Math.max(0, Math.min(H - 1, Math.round(sy)));
+      const [fr, fg, fb] = hexToRgb(state.color);
+      for (let f = 0; f < NUM_FRAMES; f++) {
+        const ctx = fCtxs[f];
+        const img = ctx.getImageData(0, 0, W, H);
+        const d = img.data;
+        const startIdx = (iy * W + ix) * 4;
+        const sr = d[startIdx], sg = d[startIdx + 1], sb = d[startIdx + 2];
+        if (Math.abs(sr - fr) < 4 && Math.abs(sg - fg) < 4 && Math.abs(sb - fb) < 4) continue;
+        const stack = [ix, iy];
+        const visited = new Uint8Array(W * H);
+        while (stack.length) {
+          const y = stack.pop();
+          const x = stack.pop();
+          const p = y * W + x;
+          if (visited[p]) continue;
+          const o = p * 4;
+          if (Math.abs(d[o] - sr) > 26 || Math.abs(d[o + 1] - sg) > 26 || Math.abs(d[o + 2] - sb) > 26) continue;
+          visited[p] = 1;
+          d[o] = fr; d[o + 1] = fg; d[o + 2] = fb; d[o + 3] = 255;
+          if (x > 0) stack.push(x - 1, y);
+          if (x < W - 1) stack.push(x + 1, y);
+          if (y > 0) stack.push(x, y - 1);
+          if (y < H - 1) stack.push(x, y + 1);
+        }
+        ctx.putImageData(img, 0, 0);
+      }
+      playBrushSfx('fill', 0.5);
+      renderDisplay();
+    }
+
+    /* ---- Pointer Events ---- */
+    function getCanvasPos(e) {
+      const r = displayCanvas.getBoundingClientRect();
+      return [
+        ((e.clientX - r.left) / r.width) * W,
+        ((e.clientY - r.top) / r.height) * H,
+      ];
+    }
+
+    displayCanvas.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      displayCanvas.setPointerCapture(e.pointerId);
+      const [x, y] = getCanvasPos(e);
+      if (state.tool === 'picker') {
+        const px = Math.max(0, Math.min(W - 1, Math.round(x)));
+        const py = Math.max(0, Math.min(H - 1, Math.round(y)));
+        const d = fCtxs[state.curFrame].getImageData(px, py, 1, 1).data;
+        const hex = `#${[d[0], d[1], d[2]].map((v) => v.toString(16).padStart(2, '0')).join('')}`;
+        setActiveColor(hex);
+        showToast(`PICKED ${hex.toUpperCase()}`);
+        return;
+      }
+      pushUndo();
+      state.strokeCount++;
+      if (state.tool === 'fill') {
+        floodFillAllFrames(x, y);
+        return;
+      }
+      state.drawing = true;
+      state.lastX = x;
+      state.lastY = y;
+      drawWigglySegment(x, y, x + 0.1, y + 0.1);
+    });
+
+    displayCanvas.addEventListener('pointermove', (e) => {
+      const [x, y] = getCanvasPos(e);
+      coordInfo.textContent = `${Math.round(x)}, ${Math.round(y)}`;
+      if (!state.drawing) return;
+      drawWigglySegment(state.lastX, state.lastY, x, y);
+      state.lastX = x;
+      state.lastY = y;
+    });
+
+    const stopDraw = () => { state.drawing = false; };
+    displayCanvas.addEventListener('pointerup', stopDraw);
+    displayCanvas.addEventListener('pointercancel', stopDraw);
+
+    /* ---- Responsive Crisp Pixel-Art Canvas Fit ---- */
+    function fitCanvas() {
+      const wrap = document.getElementById('stageWrap');
+      const availW = Math.max(240, wrap.clientWidth - 36);
+      const availH = Math.max(180, wrap.clientHeight - 36);
+      const scale = Math.min(availW / W, availH / H);
+      displayCanvas.style.width = `${Math.floor(W * scale)}px`;
+      displayCanvas.style.height = `${Math.floor(H * scale)}px`;
+    }
+    window.addEventListener('resize', fitCanvas);
+
+    /* ---- Toolbar Actions ---- */
+    undoBtn.addEventListener('click', undo);
+    document.getElementById('clearBtn').addEventListener('click', () => clearCanvas(true));
+    document.getElementById('sfxBtn').addEventListener('click', () => {
+      state.sfxOn = !state.sfxOn;
+      document.getElementById('sfxLbl').textContent = state.sfxOn ? 'SFX: ON' : 'SFX: OFF';
+    });
+    document.getElementById('pauseBtn').addEventListener('click', (e) => {
+      state.wiggling = !state.wiggling;
+      e.currentTarget.textContent = state.wiggling ? 'WIGGLE: ON' : 'WIGGLE: OFF';
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+        e.preventDefault();
+        undo();
+      }
+    });
+
+    /* ---- Pure-JS Animated GIF89a Encoder (3-Frame Looping Wiggly GIF!) ---- */
+    function buildAnimatedGifBytes(delayCs = 11) {
+      // Quantize RGB to 216-color web-safe 6x6x6 palette (fast, zero artifacts, crisp pixel art!)
+      const palette = new Uint8Array(256 * 3);
+      let pi = 0;
+      for (let r = 0; r < 6; r++) {
+        for (let g = 0; g < 6; g++) {
+          for (let b = 0; b < 6; b++) {
+            palette[pi++] = r * 51;
+            palette[pi++] = g * 51;
+            palette[pi++] = b * 51;
+          }
+        }
+      }
+      const out = [];
+      const pushStr = (s) => { for (let i = 0; i < s.length; i++) out.push(s.charCodeAt(i)); };
+      const pushU16 = (v) => { out.push(v & 255, (v >> 8) & 255); };
+
+      pushStr('GIF89a');
+      pushU16(W); pushU16(H);
+      out.push(0xF7, 0x00, 0x00); // Global color table (256 colors)
+      for (let i = 0; i < palette.length; i++) out.push(palette[i]);
+
+      // NETSCAPE2.0 Infinite Loop Application Extension
+      out.push(0x21, 0xFF, 0x0B);
+      pushStr('NETSCAPE2.0');
+      out.push(0x03, 0x01, 0x00, 0x00, 0x00);
+
+      for (let f = 0; f < NUM_FRAMES; f++) {
+        const rgba = fCtxs[f].getImageData(0, 0, W, H).data;
+        const pixels = new Uint8Array(W * H);
+        for (let i = 0, p = 0; i < rgba.length; i += 4, p++) {
+          const r = Math.round(rgba[i] / 51);
+          const g = Math.round(rgba[i + 1] / 51);
+          const b = Math.round(rgba[i + 2] / 51);
+          pixels[p] = r * 36 + g * 6 + b;
+        }
+        // Graphic Control Extension
+        out.push(0x21, 0xF9, 0x04, 0x00);
+        pushU16(delayCs);
+        out.push(0x00, 0x00);
+        // Image Descriptor
+        out.push(0x2C);
+        pushU16(0); pushU16(0); pushU16(W); pushU16(H);
+        out.push(0x00);
+
+        // LZW Compression (minCodeSize = 8)
+        const minCode = 8;
+        out.push(minCode);
+        const clearCode = 1 << minCode;
+        const eoiCode = clearCode + 1;
+        let codeSize = minCode + 1;
+        let nextCode = eoiCode + 1;
+        let dict = new Map();
+        const sub = [];
+        let bitBuf = 0, bitCnt = 0;
+
+        const emitCode = (c) => {
+          bitBuf |= (c << bitCnt);
+          bitCnt += codeSize;
+          while (bitCnt >= 8) {
+            sub.push(bitBuf & 255);
+            bitBuf >>= 8;
+            bitCnt -= 8;
+            if (sub.length === 255) {
+              out.push(255, ...sub);
+              sub.length = 0;
+            }
+          }
+        };
+
+        emitCode(clearCode);
+        let prefix = pixels[0];
+        for (let i = 1; i < pixels.length; i++) {
+          const k = pixels[i];
+          const key = (prefix << 8) | k;
+          const hit = dict.get(key);
+          if (hit !== undefined) {
+            prefix = hit;
+          } else {
+            emitCode(prefix);
+            if (nextCode < 4096) {
+              dict.set(key, nextCode++);
+              if (nextCode > (1 << codeSize) && codeSize < 12) codeSize++;
+            } else {
+              emitCode(clearCode);
+              dict = new Map();
+              codeSize = minCode + 1;
+              nextCode = eoiCode + 1;
+            }
+            prefix = k;
+          }
+        }
+        emitCode(prefix);
+        emitCode(eoiCode);
+        if (bitCnt > 0) sub.push(bitBuf & 255);
+        if (sub.length > 0) out.push(sub.length, ...sub);
+        out.push(0x00);
+      }
+      out.push(0x3B);
+      return new Uint8Array(out);
+    }
+
+    document.getElementById('exportGifBtn').addEventListener('click', () => {
+      const delayCs = Math.max(4, Math.round(100 / state.fps));
+      const bytes = buildAnimatedGifBytes(delayCs);
+      const blob = new Blob([bytes], { type: 'image/gif' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `wigglypaint-${Date.now()}.gif`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      showToast(`EXPORTED ANIMATED GIF (${Math.round(bytes.length / 1024)} KB)!`);
+    });
+
+    document.getElementById('exportPngBtn').addEventListener('click', () => {
+      const a = document.createElement('a');
+      a.href = frames[state.curFrame].toDataURL('image/png');
+      a.download = `wigglypaint-${Date.now()}.png`;
+      a.click();
+      showToast('SAVED PNG SNAPSHOT!');
+    });
+
+    /* ---- 3-Frame Wobble Playback Loop ---- */
+    function renderDisplay() {
+      dCtx.drawImage(frames[state.curFrame], 0, 0);
+      frameBadge.textContent = `FRAME ${state.curFrame + 1}/${NUM_FRAMES}`;
+    }
+
+    let lastStep = performance.now();
+    function loop(now) {
+      requestAnimationFrame(loop);
+      if (state.wiggling && now - lastStep >= 1000 / state.fps) {
+        lastStep = now;
+        state.curFrame = (state.curFrame + 1) % NUM_FRAMES;
+        renderDisplay();
+      }
+    }
+
+    // Boot with the user's actual 3-frame animated Wisteria WigglyPaint art!
+    clearCanvas(false);
+    fitCanvas();
+    (function loadDefaultArtFrames() {
+      if (Array.isArray(window.WIGGLY_DEFAULT_FRAMES) && window.WIGGLY_DEFAULT_FRAMES.length >= 1) {
+        window.WIGGLY_DEFAULT_FRAMES.slice(0, NUM_FRAMES).forEach((src, i) => {
+          const im = new Image();
+          im.onload = () => {
+            fCtxs[i].clearRect(0, 0, W, H);
+            fCtxs[i].drawImage(im, 0, 0, W, H);
+            renderDisplay();
+          };
+          im.src = src;
+        });
+      }
+    })();
+    renderDisplay();
+    requestAnimationFrame(loop);
+
+    window.WigglyPaint = {
+      getState: () => ({
+        tool: state.tool,
+        color: state.color,
+        curFrame: state.curFrame,
+        strokeCount: state.strokeCount,
+        wiggling: state.wiggling,
+      }),
+      drawTestStroke: () => {
+        pushUndo();
+        state.tool = 'rainbow';
+        state.size = 8;
+        for (let i = 0; i < 12; i++) {
+          drawWigglySegment(90 + i * 28, 280 + Math.sin(i * 0.7) * 22, 118 + i * 28, 280 + Math.sin((i + 1) * 0.7) * 22);
+        }
+        state.strokeCount++;
+      },
+      testGifExportBytes: () => buildAnimatedGifBytes(11).length,
+    };
+  })();
+  </script>
+</body>
+</html>

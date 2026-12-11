@@ -6865,12 +6865,40 @@ body.is-desktop-os .os-floating-win.is-maximized {
    FLOATING DESKTOP APP WINDOWS (KURIZU.DROPSHIP & CASE STUDIES)
    ============================================================ */
 .os-floating-win[data-win-id="dropship"],
-.os-floating-win[data-win-id="chess"] {
+.os-floating-win[data-win-id="chess"],
+.os-floating-win[data-win-id="laststand"],
+.os-floating-win[data-win-id="buckshot"],
+.os-floating-win[data-win-id="wiggly"],
+.os-floating-win[data-win-id="omori"] {
   top: 18px;
   left: clamp(190px, 21vw, 320px);
   width: min(980px, calc(100vw - 215px));
   height: calc(100vh - 150px);
-  max-height: calc(100vh - 146px);
+  max-height: calc(100vh - 90px);
+}
+
+/* Smooth Drag-to-Resize Handle on Floating Desktop OS Windows */
+.os-floating-win .win-resize-handle {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 18px;
+  height: 18px;
+  z-index: 40;
+  cursor: nwse-resize;
+  background: linear-gradient(135deg, transparent 48%, rgba(192, 132, 252, 0.55) 50%, transparent 56%, transparent 68%, rgba(192, 132, 252, 0.85) 70%, transparent 76%);
+  border-bottom-right-radius: 10px;
+}
+.os-floating-win.is-maximized .win-resize-handle {
+  display: none;
+}
+body.is-resizing-win,
+body.is-resizing-win * {
+  cursor: nwse-resize !important;
+  user-select: none !important;
+}
+body.is-resizing-win iframe {
+  pointer-events: none !important;
 }
 
 .os-floating-win[data-win-id="app"] {
@@ -7027,7 +7055,11 @@ body.is-desktop-os .os-floating-win.is-maximized {
   }
 
   body.is-desktop-os .os-floating-win[data-win-id="dropship"],
-  body.is-desktop-os .os-floating-win[data-win-id="chess"] {
+  body.is-desktop-os .os-floating-win[data-win-id="chess"],
+  body.is-desktop-os .os-floating-win[data-win-id="laststand"],
+  body.is-desktop-os .os-floating-win[data-win-id="buckshot"],
+  body.is-desktop-os .os-floating-win[data-win-id="wiggly"],
+  body.is-desktop-os .os-floating-win[data-win-id="omori"] {
     height: calc(100% - 12px) !important;
   }
 
@@ -8700,6 +8732,49 @@ body.is-kurizu-operator .profile-card__avatar img {
 .aura-notif-dock.is-active aura-toast {
   pointer-events: auto;
 }
+
+/* Hidden OMORI Secret Black Lightbulb Easter Egg on Desktop */
+.omori-secret-bulb {
+  position: fixed;
+  top: 0;
+  right: clamp(44px, 7vw, 118px);
+  z-index: 6;
+  background: none;
+  border: none;
+  padding: 0 8px 8px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  opacity: 0.42;
+  transform-origin: top center;
+  transition: opacity 0.25s ease, transform 0.35s ease;
+}
+.omori-secret-bulb:hover {
+  opacity: 1;
+  transform: rotate(4deg);
+}
+.omori-secret-bulb__cord {
+  display: block;
+  width: 2px;
+  height: 44px;
+  background: #0a0a0c;
+  box-shadow: 0 0 4px rgba(255, 255, 255, 0.22);
+}
+.omori-secret-bulb__glass {
+  display: block;
+  width: 15px;
+  height: 18px;
+  border-radius: 50% 50% 45% 45%;
+  background: radial-gradient(circle at 38% 36%, #27272a 0%, #050507 58%, #000000 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.48);
+  box-shadow: 0 0 12px rgba(0, 0, 0, 0.85);
+}
+.omori-secret-bulb:hover .omori-secret-bulb__glass {
+  border-color: #ffffff;
+  box-shadow: 0 0 16px rgba(255, 255, 255, 0.35), 0 0 10px rgba(0, 0, 0, 0.95);
+}
+
 
 
 

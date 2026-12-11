@@ -1490,8 +1490,8 @@
     .ut-menu-bone[hidden] { display: none; }
     @keyframes utSidestep {
       0% { transform: translateX(0); }
-      28% { transform: translateX(-46px) skewX(-6deg); }
-      68% { transform: translateX(-46px) skewX(-6deg); }
+      22% { transform: translateX(-92px); }
+      72% { transform: translateX(-92px); }
       100% { transform: translateX(0); }
     }
     @keyframes utMissPop {
@@ -1877,7 +1877,7 @@
       <div class="ut-ed-panel">
         <p class="ut-ed-sec">1. ARENA PREVIEW (CLICK INSIDE BOX TO PLACE)</p>
         <div class="ut-ed-row">
-          <label>CLICK TOOL:
+          <label>TOOL:
             <select class="ut-ed-select" id="utEdClickTool">
               <option value="blaster">Cat-Skull Blaster (Aimed)</option>
               <option value="blasterTrack">Cat-Skull Blaster (Tracking)</option>
@@ -1887,11 +1887,30 @@
               <option value="platform">Green Platform</option>
             </select>
           </label>
-          <label>TIME (s): <input class="ut-ed-input" id="utEdTime" type="number" min="0.1" max="14.5" step="0.2" value="0.5" style="width:68px;"></label>
+          <label>DIR:
+            <select class="ut-ed-select" id="utEdDir">
+              <option value="left">Right → Left</option>
+              <option value="right">Left → Right</option>
+              <option value="up">Bottom → Top</option>
+              <option value="down">Top → Bottom</option>
+            </select>
+          </label>
+          <label>SIZE:
+            <select class="ut-ed-select" id="utEdSize">
+              <option value="44">Short</option>
+              <option value="72" selected>Medium</option>
+              <option value="112">Tall</option>
+              <option value="186">Full</option>
+            </select>
+          </label>
+        </div>
+        <div class="ut-ed-row">
+          <label>TIME (s): <input class="ut-ed-input" id="utEdTime" type="number" min="0.1" max="20" step="0.2" value="0.5" style="width:68px;"></label>
+          <label style="cursor:pointer;"><input type="checkbox" id="utEdAutoTime" checked> AUTO +0.4s</label>
         </div>
         <div class="ut-ed-preview-wrap">
           <canvas class="ut-ed-preview" id="utEdPreview" width="380" height="186"></canvas>
-          <div style="font-size:9px; color:#a1a1aa;" id="utEdPreviewHint">Click anywhere in the box to place at t=0.5s (auto-advances +0.4s)</div>
+          <div style="font-size:9px; color:#a1a1aa;" id="utEdPreviewHint">Click to place · Drag any marker to move · Right-click marker to delete</div>
         </div>
         <p class="ut-ed-sec">2. QUICK-ADD PATTERNS AT CURRENT TIME</p>
         <div class="ut-ed-row">
@@ -5497,15 +5516,15 @@
       setTimeout(() => { if (utMissTag) utMissTag.hidden = true; }, 740);
     }
 
-    function utDealSansDamage(dt, rate = 26, krGain = 14) {
+    function utDealSansDamage(dt, rate = 32, krGain = 16) {
       // Classic Sans zero-i-frame rapid damage + purple KR poison!
       utState.hp = Math.max(0, utState.hp - rate * dt);
       utState.kr = Math.min(Math.min(26, Math.max(0, utState.hp - 1)), utState.kr + krGain * dt);
       utState.waveHits++;
       utState.heart.hitFlash = 0.08;
       if (utState.hitSfxCd <= 0) {
-        utState.hitSfxCd = 0.085;
-        utPlayEncounterSfx('hurtTick');
+        utState.hitSfxCd = 0.11;
+        utPlayDamageTakenSfx();
       }
       utSyncHp();
     }
@@ -6017,9 +6036,361 @@
       } catch (_) {}
     }
 
+    // Custom Undertale Slam SFX (when soul hits arena floor/edge) + Encounter Heart-Blink SFX!
+    let utSlamBuffer = null;
+    let utSlamTrimSec = 0;
+    let utSlamLoading = false;
+    const utSlamPool = Array.from({ length: 4 }, () => {
+      const a = new Audio('wisteria-ut-slam.mp3');
+      a.preload = 'auto';
+      a.volume = 0.95;
+      return a;
+    });
+    let utSlamPoolIdx = 0;
+
+    let utEncBlinkBuffer = null;
+    let utEncBlinkTrimSec = 0;
+    let utEncBlinkLoading = false;
+    const utEncBlinkPool = Array.from({ length: 4 }, () => {
+      const a = new Audio('wisteria-ut-encounter.mp3');
+      a.preload = 'auto';
+      a.volume = 0.95;
+      return a;
+    });
+    let utEncBlinkPoolIdx = 0;
+
+    let utEncStartBuffer = null;
+    let utEncStartTrimSec = 0;
+    let utEncStartLoading = false;
+    const utEncStartAudio = new Audio('wisteria-ut-enc-start.mp3');
+    utEncStartAudio.preload = 'auto';
+    utEncStartAudio.volume = 0.95;
+
+    let utHitEnemyBuffer = null;
+    let utHitEnemyTrimSec = 0;
+    let utHitEnemyLoading = false;
+    const utHitEnemyPool = Array.from({ length: 3 }, () => {
+      const a = new Audio('wisteria-ut-hit.mp3');
+      a.preload = 'auto';
+      a.volume = 0.95;
+      return a;
+    });
+    let utHitEnemyPoolIdx = 0;
+
+    let utDmgTakenBuffer = null;
+    let utDmgTakenTrimSec = 0;
+    let utDmgTakenLoading = false;
+    const utDmgTakenPool = Array.from({ length: 5 }, () => {
+      const a = new Audio('wisteria-ut-damage.mp3');
+      a.preload = 'auto';
+      a.volume = 0.92;
+      return a;
+    });
+    let utDmgTakenPoolIdx = 0;
+
+    let utSelectBuffer = null;
+    let utSelectTrimSec = 0;
+    let utSelectLoading = false;
+    const utSelectPool = Array.from({ length: 4 }, () => {
+      const a = new Audio('wisteria-ut-select.mp3');
+      a.preload = 'auto';
+      a.volume = 0.92;
+      return a;
+    });
+    let utSelectPoolIdx = 0;
+
+    let utSlashBuffer = null;
+    let utSlashTrimSec = 0;
+    let utSlashLoading = false;
+    const utSlashPool = Array.from({ length: 3 }, () => {
+      const a = new Audio('wisteria-ut-slash.mp3');
+      a.preload = 'auto';
+      a.volume = 0.95;
+      return a;
+    });
+    let utSlashPoolIdx = 0;
+
+    let utHealBuffer = null;
+    let utHealTrimSec = 0;
+    let utHealLoading = false;
+    const utHealPool = Array.from({ length: 3 }, () => {
+      const a = new Audio('wisteria-ut-heal.mp3');
+      a.preload = 'auto';
+      a.volume = 0.95;
+      return a;
+    });
+    let utHealPoolIdx = 0;
+
+    function utTrimLeadingSilence(buf) {
+      const ch = buf.getChannelData(0);
+      let peak = 0;
+      for (let i = 0; i < ch.length; i++) {
+        const v = Math.abs(ch[i]);
+        if (v > peak) peak = v;
+      }
+      const thresh = Math.max(0.04, peak * 0.12);
+      for (let i = 0; i < ch.length; i++) {
+        if (Math.abs(ch[i]) >= thresh) return i / buf.sampleRate;
+      }
+      return 0;
+    }
+
+    function utLoadExtraSfxBuffers() {
+      if (location.protocol === 'file:') return;
+      const ctx = getAudio();
+      if (!ctx) return;
+      if (!utSlamBuffer && !utSlamLoading) {
+        utSlamLoading = true;
+        fetch('wisteria-ut-slam.mp3')
+          .then((r) => r.arrayBuffer())
+          .then((ab) => ctx.decodeAudioData(ab))
+          .then((buf) => { utSlamBuffer = buf; utSlamTrimSec = utTrimLeadingSilence(buf); })
+          .catch(() => { utSlamLoading = false; });
+      }
+      if (!utEncBlinkBuffer && !utEncBlinkLoading) {
+        utEncBlinkLoading = true;
+        fetch('wisteria-ut-encounter.mp3')
+          .then((r) => r.arrayBuffer())
+          .then((ab) => ctx.decodeAudioData(ab))
+          .then((buf) => { utEncBlinkBuffer = buf; utEncBlinkTrimSec = utTrimLeadingSilence(buf); })
+          .catch(() => { utEncBlinkLoading = false; });
+      }
+      if (!utEncStartBuffer && !utEncStartLoading) {
+        utEncStartLoading = true;
+        fetch('wisteria-ut-enc-start.mp3')
+          .then((r) => r.arrayBuffer())
+          .then((ab) => ctx.decodeAudioData(ab))
+          .then((buf) => { utEncStartBuffer = buf; utEncStartTrimSec = utTrimLeadingSilence(buf); })
+          .catch(() => { utEncStartLoading = false; });
+      }
+      if (!utHitEnemyBuffer && !utHitEnemyLoading) {
+        utHitEnemyLoading = true;
+        fetch('wisteria-ut-hit.mp3')
+          .then((r) => r.arrayBuffer())
+          .then((ab) => ctx.decodeAudioData(ab))
+          .then((buf) => { utHitEnemyBuffer = buf; utHitEnemyTrimSec = utTrimLeadingSilence(buf); })
+          .catch(() => { utHitEnemyLoading = false; });
+      }
+      if (!utDmgTakenBuffer && !utDmgTakenLoading) {
+        utDmgTakenLoading = true;
+        fetch('wisteria-ut-damage.mp3')
+          .then((r) => r.arrayBuffer())
+          .then((ab) => ctx.decodeAudioData(ab))
+          .then((buf) => { utDmgTakenBuffer = buf; utDmgTakenTrimSec = utTrimLeadingSilence(buf); })
+          .catch(() => { utDmgTakenLoading = false; });
+      }
+      if (!utSelectBuffer && !utSelectLoading) {
+        utSelectLoading = true;
+        fetch('wisteria-ut-select.mp3')
+          .then((r) => r.arrayBuffer())
+          .then((ab) => ctx.decodeAudioData(ab))
+          .then((buf) => { utSelectBuffer = buf; utSelectTrimSec = utTrimLeadingSilence(buf); })
+          .catch(() => { utSelectLoading = false; });
+      }
+      if (!utSlashBuffer && !utSlashLoading) {
+        utSlashLoading = true;
+        fetch('wisteria-ut-slash.mp3')
+          .then((r) => r.arrayBuffer())
+          .then((ab) => ctx.decodeAudioData(ab))
+          .then((buf) => { utSlashBuffer = buf; utSlashTrimSec = utTrimLeadingSilence(buf); })
+          .catch(() => { utSlashLoading = false; });
+      }
+      if (!utHealBuffer && !utHealLoading) {
+        utHealLoading = true;
+        fetch('wisteria-ut-heal.mp3')
+          .then((r) => r.arrayBuffer())
+          .then((ab) => ctx.decodeAudioData(ab))
+          .then((buf) => { utHealBuffer = buf; utHealTrimSec = utTrimLeadingSilence(buf); })
+          .catch(() => { utHealLoading = false; });
+      }
+    }
+
+    function utPlaySlamSfx() {
+      if (!soundOn) return;
+      const ctx = getAudio();
+      if (ctx && utSlamBuffer) {
+        try {
+          const src = ctx.createBufferSource();
+          const gain = ctx.createGain();
+          src.buffer = utSlamBuffer;
+          gain.gain.setValueAtTime(0.95, ctx.currentTime);
+          src.connect(gain).connect(ctx.destination);
+          src.start(0, utSlamTrimSec);
+          return;
+        } catch (_) {}
+      }
+      utLoadExtraSfxBuffers();
+      const clip = utSlamPool[utSlamPoolIdx % utSlamPool.length];
+      utSlamPoolIdx++;
+      try {
+        clip.currentTime = utSlamTrimSec;
+        clip.play().catch(() => {});
+      } catch (_) {}
+    }
+
+    function utPlayEncounterBlinkSfx() {
+      if (!soundOn) return;
+      const ctx = getAudio();
+      if (ctx && utEncBlinkBuffer) {
+        try {
+          const src = ctx.createBufferSource();
+          const gain = ctx.createGain();
+          src.buffer = utEncBlinkBuffer;
+          gain.gain.setValueAtTime(0.95, ctx.currentTime);
+          src.connect(gain).connect(ctx.destination);
+          src.start(0, utEncBlinkTrimSec);
+          return;
+        } catch (_) {}
+      }
+      utLoadExtraSfxBuffers();
+      const clip = utEncBlinkPool[utEncBlinkPoolIdx % utEncBlinkPool.length];
+      utEncBlinkPoolIdx++;
+      try {
+        clip.currentTime = utEncBlinkTrimSec;
+        clip.play().catch(() => {});
+      } catch (_) {}
+    }
+
+    function utPlayEncStartSfx() {
+      if (!soundOn) return;
+      const ctx = getAudio();
+      if (ctx && utEncStartBuffer) {
+        try {
+          const src = ctx.createBufferSource();
+          const gain = ctx.createGain();
+          src.buffer = utEncStartBuffer;
+          gain.gain.setValueAtTime(0.95, ctx.currentTime);
+          src.connect(gain).connect(ctx.destination);
+          src.start(0, utEncStartTrimSec);
+          return;
+        } catch (_) {}
+      }
+      utLoadExtraSfxBuffers();
+      try {
+        utEncStartAudio.currentTime = utEncStartTrimSec;
+        utEncStartAudio.play().catch(() => {});
+      } catch (_) {}
+    }
+
+    function utPlayHitEnemySfx() {
+      if (!soundOn) return;
+      const ctx = getAudio();
+      if (ctx && utHitEnemyBuffer) {
+        try {
+          const src = ctx.createBufferSource();
+          const gain = ctx.createGain();
+          src.buffer = utHitEnemyBuffer;
+          gain.gain.setValueAtTime(0.95, ctx.currentTime);
+          src.connect(gain).connect(ctx.destination);
+          src.start(0, utHitEnemyTrimSec);
+          return;
+        } catch (_) {}
+      }
+      utLoadExtraSfxBuffers();
+      const clip = utHitEnemyPool[utHitEnemyPoolIdx % utHitEnemyPool.length];
+      utHitEnemyPoolIdx++;
+      try {
+        clip.currentTime = utHitEnemyTrimSec;
+        clip.play().catch(() => {});
+      } catch (_) {}
+    }
+
+    function utPlayDamageTakenSfx() {
+      if (!soundOn) return;
+      const ctx = getAudio();
+      if (ctx && utDmgTakenBuffer) {
+        try {
+          const src = ctx.createBufferSource();
+          const gain = ctx.createGain();
+          src.buffer = utDmgTakenBuffer;
+          gain.gain.setValueAtTime(0.92, ctx.currentTime);
+          src.connect(gain).connect(ctx.destination);
+          src.start(0, utDmgTakenTrimSec);
+          return;
+        } catch (_) {}
+      }
+      utLoadExtraSfxBuffers();
+      const clip = utDmgTakenPool[utDmgTakenPoolIdx % utDmgTakenPool.length];
+      utDmgTakenPoolIdx++;
+      try {
+        clip.currentTime = utDmgTakenTrimSec;
+        clip.play().catch(() => {});
+      } catch (_) {}
+    }
+
+    function utPlaySelectSfx() {
+      if (!soundOn) return;
+      const ctx = getAudio();
+      if (ctx && utSelectBuffer) {
+        try {
+          const src = ctx.createBufferSource();
+          const gain = ctx.createGain();
+          src.buffer = utSelectBuffer;
+          gain.gain.setValueAtTime(0.92, ctx.currentTime);
+          src.connect(gain).connect(ctx.destination);
+          src.start(0, utSelectTrimSec);
+          return;
+        } catch (_) {}
+      }
+      utLoadExtraSfxBuffers();
+      const clip = utSelectPool[utSelectPoolIdx % utSelectPool.length];
+      utSelectPoolIdx++;
+      try {
+        clip.currentTime = utSelectTrimSec;
+        clip.play().catch(() => {});
+      } catch (_) {}
+    }
+
+    function utPlaySlashSfx() {
+      if (!soundOn) return;
+      const ctx = getAudio();
+      if (ctx && utSlashBuffer) {
+        try {
+          const src = ctx.createBufferSource();
+          const gain = ctx.createGain();
+          src.buffer = utSlashBuffer;
+          gain.gain.setValueAtTime(0.95, ctx.currentTime);
+          src.connect(gain).connect(ctx.destination);
+          src.start(0, utSlashTrimSec);
+          return;
+        } catch (_) {}
+      }
+      utLoadExtraSfxBuffers();
+      const clip = utSlashPool[utSlashPoolIdx % utSlashPool.length];
+      utSlashPoolIdx++;
+      try {
+        clip.currentTime = utSlashTrimSec;
+        clip.play().catch(() => {});
+      } catch (_) {}
+    }
+
+    function utPlayHealSfx() {
+      if (!soundOn) return;
+      const ctx = getAudio();
+      if (ctx && utHealBuffer) {
+        try {
+          const src = ctx.createBufferSource();
+          const gain = ctx.createGain();
+          src.buffer = utHealBuffer;
+          gain.gain.setValueAtTime(0.95, ctx.currentTime);
+          src.connect(gain).connect(ctx.destination);
+          src.start(0, utHealTrimSec);
+          return;
+        } catch (_) {}
+      }
+      utLoadExtraSfxBuffers();
+      const clip = utHealPool[utHealPoolIdx % utHealPool.length];
+      utHealPoolIdx++;
+      try {
+        clip.currentTime = utHealTrimSec;
+        clip.play().catch(() => {});
+      } catch (_) {}
+    }
+
     function utStartBossMusic() {
       if (!soundOn) return;
       utLoadLaserBuffer();
+      utLoadExtraSfxBuffers();
       if (isStandaloneUt && window.parent && window.parent !== window) {
         notifyParentEgg('undertale-music-start', {});
         return;
@@ -6290,17 +6661,10 @@
         const spd = speed || (isFrenzy ? (isHoriz ? 2750 : 2050) : (isHoriz ? 1150 : 880));
         heart.vx = dir === 'left' ? -spd : (dir === 'right' ? spd : 0);
         heart.vy = dir === 'up' ? -spd : (dir === 'down' ? spd : 0);
-        heart.slamImpactPending = isFrenzy;
+        heart.slamImpactPending = true;
+        heart.slamFrenzyDmg = Boolean(isFrenzy);
         if (!isFrenzy) {
-          utState.camShake = Math.max(utState.camShake, 6.5);
-          utState.flashes.push({ t: 0, dur: 0.22, color: 'rgba(192,132,252,0.34)' });
-          utShakeBox();
-          if (utOverlay) {
-            utOverlay.classList.remove('is-slam-shake');
-            void utOverlay.offsetWidth;
-            utOverlay.classList.add('is-slam-shake');
-          }
-          playHorrorSfx('voidDrop');
+          utState.flashes.push({ t: 0, dur: 0.18, color: 'rgba(192,132,252,0.28)' });
         }
       };
       const spawnWallSpikes = (edge, depth = 24, warn = 0.44, dur = 0.46) => {
@@ -6322,20 +6686,20 @@
       const spawnPillar = (x, y, w, h, vx, vy = 0, kind = 'white') => {
         utState.pillars.push({ x, y, w, h, vx, vy, kind });
       };
-      const spawnPlatform = (x, y, w, vx) => {
-        utState.platforms.push({ x, y, w, h: 6, vx, landFlash: 0 });
+      const spawnPlatform = (x, y, w, vx, bounce = false) => {
+        utState.platforms.push({ x, y, w, h: 6, vx, bounce, landFlash: 0 });
       };
 
       // Wave timeline script (fires each event once as waveElapsed crosses its timestamp)
       const events = [];
       const at = (time, fn) => events.push({ time, fn, done: false });
 
-      const spdMul = isHard ? 1.15 : 1.0;
+      const spdMul = isHard ? 1.24 : 1.12;
 
       if (waveKey === 'opening') {
-        // 1. OPENING ATTACK ("Strongest Attack") — Reference-timed & 100% no-hit-able!
+        // 1. OPENING ATTACK ("Strongest Attack") — Hard & punchy, 100% fair no-hit-able!
         // Part A: Gravity Slam & Bone Floor
-        at(0.08, () => { slamSoul('down'); spawnWallSpikes('down', 22, 0.48, 0.44); });
+        at(0.08, () => { slamSoul('down'); spawnWallSpikes('down', 22, 0.44, 0.42); });
         // Part B: Expanding Full-Width Flight Corridor (sweet-spot 1100 px/s world-locked scroll!)
         at(1.16, () => {
           enterFlightCorridor();
@@ -6345,40 +6709,42 @@
             const cw = utCanvas.width;
             const ch = utCanvas.height;
             const gapCenter = ch * 0.5 + Math.sin(c * 0.34) * 21;
-            const gapH = 58;
+            const gapH = 56;
             spawnPillar(cw + 12, 0, 12, Math.max(10, gapCenter - gapH / 2), -1100, 0, 'white');
             spawnPillar(cw + 12, Math.min(ch - 10, gapCenter + gapH / 2), 12, ch, -1100, 0, 'white');
           });
         }
-        // Part C: Snap back to wide box + 4-Wave Cat-Crown Blaster Barrage (clean 0.56s telegraphs!)
+        // Part C: Snap back to wide box + 4-Wave Cat-Skull Blaster Barrage (0.48s telegraphs + aimed snipe!)
         at(3.42, () => {
           exitFlightCorridor(false);
           const cw = utCanvas.width;
           const ch = utCanvas.height;
-          spawnBlaster(16, 18, 0, 0.56, 0.36, 26);
-          spawnBlaster(16, ch - 18, 0, 0.56, 0.36, 26);
-          spawnBlaster(18, 16, Math.PI / 2, 0.56, 0.36, 26);
-          spawnBlaster(cw - 18, 16, Math.PI / 2, 0.56, 0.36, 26);
+          spawnBlaster(16, 18, 0, 0.48, 0.34, 26);
+          spawnBlaster(16, ch - 18, 0, 0.48, 0.34, 26);
+          spawnBlaster(18, 16, Math.PI / 2, 0.48, 0.34, 26);
+          spawnBlaster(cw - 18, 16, Math.PI / 2, 0.48, 0.34, 26);
         });
-        at(4.40, () => {
-          spawnBlaster(16, 16, Math.atan2(H - 32, W - 32), 0.56, 0.36, 28);
-          spawnBlaster(W - 16, 16, Math.atan2(H - 32, -(W - 32)), 0.56, 0.36, 28);
+        at(4.32, () => {
+          spawnBlaster(16, 16, Math.atan2(H - 32, W - 32), 0.48, 0.34, 26);
+          spawnBlaster(W - 16, 16, Math.atan2(H - 32, -(W - 32)), 0.48, 0.34, 26);
+          spawnAimedBlaster(W / 2, 16, 0.52, 0.30, 22);
         });
-        at(5.35, () => {
-          spawnBlaster(16, 18, 0, 0.54, 0.36, 26);
-          spawnBlaster(16, H - 18, 0, 0.54, 0.36, 26);
-          spawnBlaster(18, 16, Math.PI / 2, 0.54, 0.36, 26);
-          spawnBlaster(W - 18, 16, Math.PI / 2, 0.54, 0.36, 26);
+        at(5.22, () => {
+          spawnBlaster(16, 18, 0, 0.46, 0.34, 26);
+          spawnBlaster(16, H - 18, 0, 0.46, 0.34, 26);
+          spawnBlaster(18, 16, Math.PI / 2, 0.46, 0.34, 26);
+          spawnBlaster(W - 18, 16, Math.PI / 2, 0.46, 0.34, 26);
         });
-        at(6.30, () => {
-          spawnBlaster(16, H * 0.42, 0, 0.58, 0.44, 34);
-          spawnBlaster(W - 16, H * 0.58, Math.PI, 0.58, 0.44, 34);
+        at(6.14, () => {
+          spawnBlaster(16, H * 0.42, 0, 0.50, 0.42, 34);
+          spawnBlaster(W - 16, H * 0.58, Math.PI, 0.50, 0.42, 34);
         });
       } else if (waveKey === 'p1_boneLines') {
-        // P1-1: Bone Lines — Fast, hard Sans tempo (10 crisp jumps @ 188 px/s!)
+        // P1-1: Bone Lines — Classic normal Sans jump tempo (10 crisp jumps @ 188 px/s, 60px gap!)
+        const blMul = isHard ? 1.15 : 1.0;
         for (let i = 0; i < 10; i++) {
-          at(0.18 + i * (0.62 / spdMul), () => {
-            const spd = 188 * spdMul;
+          at(0.18 + i * (0.62 / blMul), () => {
+            const spd = 188 * blMul;
             const hBot = 32;
             const hTop = H - hBot - 60;
             spawnPillar(W + 10, H - hBot, 12, hBot, -spd, 0, 'white');
@@ -6388,28 +6754,28 @@
           });
         }
       } else if (waveKey === 'p1_blueBones') {
-        // P1-2: Blue Bones — Fast alternating Cyan (freeze!) + White (short-hop!) pairs
-        for (let i = 0; i < 7; i++) {
+        // P1-2: Blue Bones — Fast alternating Cyan (freeze!) + Orange (move!) + White (short-hop!) pairs
+        for (let i = 0; i < 8; i++) {
           const fromLeft = i % 2 === 0;
-          const spd = (fromLeft ? 1 : -1) * 192 * spdMul;
+          const spd = (fromLeft ? 1 : -1) * 206 * spdMul;
           const sx = fromLeft ? -14 : W + 10;
-          at(0.18 + i * (0.86 / spdMul), () => {
-            spawnPillar(sx, 0, 13, H, spd, 0, 'cyan');
+          at(0.16 + i * (0.78 / spdMul), () => {
+            spawnPillar(sx, 0, 13, H, spd, 0, i === 4 ? 'orange' : 'cyan');
           });
-          at(0.58 + i * (0.86 / spdMul), () => {
+          at(0.52 + i * (0.78 / spdMul), () => {
             spawnPillar(sx, H - 34, 12, 34, spd, 0, 'white');
           });
         }
       } else if (waveKey === 'p1_randBones') {
-        // P1-3: Randomized Bone Lines — Blazing alternating left/right hurdles (10 jumps!)
-        for (let i = 0; i < 10; i++) {
-          at(0.16 + i * (0.54 / spdMul), () => {
+        // P1-3: Randomized Bone Lines — Blazing alternating left/right hurdles (12 jumps, clean 56px gap!)
+        for (let i = 0; i < 12; i++) {
+          at(0.14 + i * (0.48 / spdMul), () => {
             const fromLeft = i % 2 === 0;
             const hBot = 26 + Math.floor(Math.random() * 20);
-            const spd = (fromLeft ? 1 : -1) * (178 + Math.random() * 40) * spdMul;
+            const spd = (fromLeft ? 1 : -1) * (186 + Math.random() * 44) * spdMul;
             const sx = fromLeft ? -14 : W + 10;
             spawnPillar(sx, H - hBot, 12, hBot, spd, 0, 'white');
-            spawnPillar(sx, 0, 12, Math.max(10, H - hBot - 60), spd, 0, 'white');
+            spawnPillar(sx, 0, 12, Math.max(10, H - hBot - 56), spd, 0, 'white');
           });
         }
       } else if (waveKey === 'p1_plat1') {
@@ -6491,31 +6857,28 @@
           });
         }
       } else if (waveKey === 'p1_plat4') {
-        // P1-7: Platforms 4 — Smooth one-way LEFT -> RIGHT green platform ride across 3 vertical bone columns (no back-and-forth!)
+        // P1-7: Platforms 4 — Smooth wall-to-wall green platform (92 px/s) across 3 vertical bone columns + aimed top snipes!
         heart.x = 58; heart.y = H - 82; heart.vy = 0;
         at(0.01, () => {
-          spawnPlatform(12, H - 70, 96, 44);
+          spawnPlatform(12, H - 70, 96, 92, true);
           spawnWallSpikes('down', 20, 0.62, 6.4);
         });
-        // Stop cleanly right before the far right wall so the player never gets pushed off at the very end
-        at(6.15, () => {
-          if (utState.platforms[0]) utState.platforms[0].vx = 0;
-        });
-        for (let w = 0; w < 7; w++) {
-          at(0.32 + w * 0.86, () => {
-            const v = 132 * spdMul;
+        for (let w = 0; w < 8; w++) {
+          at(0.28 + w * 0.78, () => {
+            const v = 148 * spdMul;
             spawnPillar(108, H + 10, 12, 48, 0, -v, 'white');
             spawnPillar(190, -54, 12, 50, 0, v, 'white');
             spawnPillar(272, H + 10, 12, 48, 0, -v, 'white');
+            if (w === 2 || w === 5) spawnTrackingBlaster(w === 2 ? 18 : W - 18, 18, 0.62, 0.30, 20);
           });
         }
       } else if (waveKey === 'p1_horizSlides') {
-        // P1-8: Horizontal Bone Slides — Snappy 0.74s Sans duck-and-hop rhythm!
-        for (let i = 0; i < 8; i++) {
-          at(0.20 + i * (0.74 / spdMul), () => {
-            const spd = 172 * spdMul;
+        // P1-8: Horizontal Bone Slides — Fast 0.62s Sans duck-and-hop rhythm (clean 58px gap!)
+        for (let i = 0; i < 10; i++) {
+          at(0.18 + i * (0.62 / spdMul), () => {
+            const spd = 192 * spdMul;
             spawnPillar(-14, H - 32, 12, 32, spd, 0, 'white');
-            spawnPillar(W + 10, 0, 12, H - 64, -spd, 0, 'white');
+            spawnPillar(W + 10, 0, 12, H - 58, -spd, 0, 'white');
           });
         }
       } else if (waveKey === 'p1_platBlasters') {
@@ -6596,51 +6959,49 @@
           spawnWallSpikes('right', 22, 0.34, 0.40);
         });
       } else if (waveKey === 'p2_wallSlams') {
-        // 4B. PHASE 2: Rapid Telekinetic Wall Slams (top, bottom, left, right with bone spikes!)
-        const dirs = ['down', 'right', 'up', 'left', 'down', 'left', 'up', 'right'];
+        // 4B. PHASE 2: Rapid Telekinetic Wall Slams (10 fast 4-way slams + alternating aimed Cat-Skull Blasters!)
+        const dirs = ['down', 'right', 'up', 'left', 'down', 'left', 'up', 'right', 'down', 'left'];
         dirs.forEach((dir, idx) => {
-          at(0.14 + idx * 0.74, () => {
+          at(0.12 + idx * 0.64, () => {
             slamSoul(dir);
-            spawnWallSpikes(dir, 24, 0.34, 0.36);
+            spawnWallSpikes(dir, 24, 0.34, 0.34);
             if (idx % 2 === 1) {
               const horiz = dir === 'down' || dir === 'up';
-              if (horiz) spawnBlaster(18, H / 2, 0, 0.42, 0.32, 26);
-              else spawnBlaster(W / 2, 18, Math.PI / 2, 0.42, 0.32, 26);
+              if (horiz) spawnAimedBlaster(18, H / 2, 0.44, 0.30, 24);
+              else spawnAimedBlaster(W / 2, 18, 0.44, 0.30, 24);
             }
           });
         });
       } else if (waveKey === 'p2_blasterFlurry') {
-        // 4C. PHASE 2: Gaster Blaster Flurries (+, X, and aimed rapid salvos!)
-        for (let i = 0; i < 10; i++) {
-          at(0.18 + i * 0.62, () => {
+        // 4C. PHASE 2: Rapid Cat-Skull Blaster Flurries (12 fast salvos — +, X, and aimed crossfire with fair 0.42s telegraphs!)
+        for (let i = 0; i < 12; i++) {
+          at(0.16 + i * 0.54, () => {
             if (i % 3 === 0) {
-              // + formation
-              spawnBlaster(16, H / 2, 0, 0.42, 0.32, 28);
-              spawnBlaster(W / 2, 16, Math.PI / 2, 0.42, 0.32, 28);
+              spawnBlaster(16, H / 2, 0, 0.42, 0.30, 26);
+              spawnBlaster(W / 2, 16, Math.PI / 2, 0.42, 0.30, 26);
             } else if (i % 3 === 1) {
-              // X formation
-              spawnBlaster(16, 16, Math.atan2(H - 32, W - 32), 0.42, 0.32, 28);
-              spawnBlaster(W - 16, 16, Math.atan2(H - 32, -(W - 32)), 0.42, 0.32, 28);
+              spawnBlaster(16, 16, Math.atan2(H - 32, W - 32), 0.42, 0.30, 26);
+              spawnBlaster(W - 16, 16, Math.atan2(H - 32, -(W - 32)), 0.42, 0.30, 26);
             } else {
-              // Aimed twin crossfire
-              spawnAimedBlaster(16, 20 + Math.random() * (H - 40), 0.42, 0.32, 26);
-              spawnAimedBlaster(W - 16, 20 + Math.random() * (H - 40), 0.44, 0.32, 26);
+              spawnAimedBlaster(16, 20 + Math.random() * (H - 40), 0.44, 0.30, 24);
+              spawnAimedBlaster(W - 16, 20 + Math.random() * (H - 40), 0.46, 0.30, 24);
             }
           });
         }
       } else if (waveKey === 'p2_flowingWaves') {
-        // 4D. PHASE 2: Relentless Cat-Crown Laser Barrage (tracking & aimed lasers around the square box!) -> Flight Corridor S-Wave!
+        // 4D. PHASE 2: Intense 15-shot Cat-Skull Laser Barrage (0.21s stagger, fair 0.48s telegraphs!) -> Flight Corridor S-Wave!
         const barrageAnchors = [
           [16, 18], [218, 18], [16, 186], [218, 186],
           [117, 16], [16, 102], [218, 102], [117, 188],
           [42, 16], [192, 188], [192, 16], [42, 188],
+          [16, 60], [218, 144], [117, 16],
         ];
         barrageAnchors.forEach(([bx, by], idx) => {
-          at(0.14 + idx * 0.26, () => {
+          at(0.12 + idx * 0.21, () => {
             if (idx % 2 === 0) {
-              spawnTrackingBlaster(bx, by, 0.54, 0.26, 22);
+              spawnTrackingBlaster(bx, by, 0.52, 0.24, 21);
             } else {
-              spawnAimedBlaster(bx, by, 0.48, 0.26, 22);
+              spawnAimedBlaster(bx, by, 0.46, 0.24, 21);
             }
           });
         });
@@ -6708,9 +7069,9 @@
           heart.y = 148;
           utState.flashes.push({ t: 0, dur: 0.16, color: 'rgba(255,255,255,0.28)' });
         });
-        // 36 blasters in a smooth sequential clockwise pinwheel (24 steps/rev = ~2.28s per full circle — easy & satisfying to orbit!)
-        for (let r = 0; r < 36; r++) {
-          at(7.25 + r * 0.095, () => {
+        // 40 blasters in a faster, smooth sequential clockwise pinwheel (24 steps/rev = ~2.1s per full circle — intense yet super clean to orbit!)
+        for (let r = 0; r < 40; r++) {
+          at(7.20 + r * 0.088, () => {
             const cxS = utCanvas.width / 2;
             const cyS = utCanvas.height / 2;
             const orbitA = -Math.PI / 2 + (r / 24) * Math.PI * 2;
@@ -6718,7 +7079,7 @@
             const bx = cxS + Math.cos(orbitA) * rad;
             const by = cyS + Math.sin(orbitA) * rad;
             const fireAng = Math.atan2(cyS - by, cxS - bx);
-            spawnBlaster(bx, by, fireAng, 0.48, 0.22, 20);
+            spawnBlaster(bx, by, fireAng, 0.46, 0.22, 20);
           });
         }
         // 18-slam Desperation Wall-Smack Frenzy!
@@ -6774,14 +7135,18 @@
             } else if (ev.type === 'bone') {
               const kind = ev.kind || 'white';
               const spd = Number(ev.spd) || 190;
-              const h = Number(ev.h) || 56;
+              const h = Math.min(ch, Number(ev.h) || 64);
               const dir = ev.dir || 'left';
-              if (dir === 'left') spawnPillar(cw + 12, ev.top ? 0 : ch - h, 12, h, -spd, 0, kind);
-              else if (dir === 'right') spawnPillar(-14, ev.top ? 0 : ch - h, 12, h, spd, 0, kind);
-              else if (dir === 'up') spawnPillar(Math.round((ev.nx ?? 0.5) * cw) - 6, ch + 10, 12, h, 0, -spd, kind);
-              else spawnPillar(Math.round((ev.nx ?? 0.5) * cw) - 6, -h - 10, 12, h, 0, spd, kind);
+              const yPos = typeof ev.ny === 'number'
+                ? Math.max(0, Math.min(ch - h, Math.round(ev.ny * ch - h / 2)))
+                : (ev.top ? 0 : ch - h);
+              const xPos = Math.max(6, Math.min(cw - 18, Math.round((ev.nx ?? 0.5) * cw) - 6));
+              if (dir === 'left') spawnPillar(cw + 12, yPos, 12, h, -spd, 0, kind);
+              else if (dir === 'right') spawnPillar(-14, yPos, 12, h, spd, 0, kind);
+              else if (dir === 'up') spawnPillar(xPos, ch + 10, 12, h, 0, -spd, kind);
+              else spawnPillar(xPos, -h - 10, 12, h, 0, spd, kind);
             } else if (ev.type === 'platform') {
-              const py = Math.round((ev.ny ?? 0.65) * ch);
+              const py = Math.max(24, Math.min(ch - 26, Math.round((ev.ny ?? 0.65) * ch)));
               const fromLeft = ev.dir !== 'left';
               spawnPlatform(fromLeft ? -90 : cw + 10, py, 96, fromLeft ? 78 : -78);
             } else if (ev.type === 'slam') {
@@ -6877,8 +7242,17 @@
         for (let i = utState.platforms.length - 1; i >= 0; i--) {
           const plat = utState.platforms[i];
           plat.x += plat.vx * dt;
+          if (plat.bounce) {
+            if (plat.x <= 8) {
+              plat.x = 8;
+              plat.vx = Math.abs(plat.vx);
+            } else if (plat.x + plat.w >= curW - 8) {
+              plat.x = curW - 8 - plat.w;
+              plat.vx = -Math.abs(plat.vx);
+            }
+          }
           if (plat.landFlash > 0) plat.landFlash = Math.max(0, plat.landFlash - dt);
-          if (plat.x + plat.w < -120 || plat.x > curW + 120) utState.platforms.splice(i, 1);
+          if (!plat.bounce && (plat.x + plat.w < -120 || plat.x > curW + 120)) utState.platforms.splice(i, 1);
         }
 
         let platCarryX = 0;
@@ -6890,18 +7264,18 @@
           let mx = (kR ? 1 : 0) - (kL ? 1 : 0);
           let my = (kD ? 1 : 0) - (kU ? 1 : 0);
           const flySpd = heart.mode === 'flight'
-            ? (waveKey === 'p2_finalGauntlet' ? 440 : 380)
-            : (waveKey === 'p2_finalGauntlet' ? 285 : 212);
+            ? (waveKey === 'p2_finalGauntlet' ? 450 : 395)
+            : (waveKey === 'p2_finalGauntlet' ? 300 : 242);
           if (mx || my) {
             const len = Math.hypot(mx, my) || 1;
             heart.x += (mx / len) * flySpd * dt;
             heart.y += (my / len) * flySpd * dt;
           }
         } else {
-          // Snappy Authentic Undertale Blue Soul Gravity (crisp 0.35s short-hops!)
+          // Snappy Authentic Undertale Blue Soul Gravity (crisp short-hops + generous horizontal leeway!)
           const gAcc = 1040;
-          const jumpV = 322;
-          const moveSpd = 198;
+          const jumpV = 326;
+          const moveSpd = 222;
           const dir = heart.gravDir;
           if (dir === 'down' || dir === 'up') {
             const sign = dir === 'down' ? 1 : -1;
@@ -6970,16 +7344,18 @@
         if (heart.grounded) heart.coyote = 0.10;
         if (heart.grounded && heart.slamImpactPending) {
           heart.slamImpactPending = false;
-          utState.camShake = Math.max(utState.camShake, 8.5);
-          utState.flashes.push({ t: 0, dur: 0.12, color: 'rgba(217,70,239,0.42)' });
+          const doFrenzyDmg = Boolean(heart.slamFrenzyDmg);
+          heart.slamFrenzyDmg = false;
+          utState.camShake = Math.max(utState.camShake, doFrenzyDmg ? 8.5 : 7.0);
+          utState.flashes.push({ t: 0, dur: 0.14, color: 'rgba(217,70,239,0.40)' });
           utShakeBox();
           if (utOverlay) {
             utOverlay.classList.remove('is-slam-shake');
             void utOverlay.offsetWidth;
             utOverlay.classList.add('is-slam-shake');
           }
-          utPlayEncounterSfx('slam');
-          if (utState.hp > 1) {
+          utPlaySlamSfx();
+          if (doFrenzyDmg && utState.hp > 1) {
             utState.hp = Math.max(1, utState.hp - 1);
             utState.kr = Math.min(utState.kr, Math.max(0, utState.hp - 1));
             heart.hitFlash = 0.07;
@@ -7118,8 +7494,8 @@
           p.y += p.vy * dt;
           utDrawChessPillar(utCtx, p);
           const overlap =
-            heart.x + 5 > p.x && heart.x - 5 < p.x + p.w &&
-            heart.y + 5 > p.y && heart.y - 5 < p.y + p.h;
+            heart.x + 4.2 > p.x && heart.x - 4.2 < p.x + p.w &&
+            heart.y + 4.2 > p.y && heart.y - 4.2 < p.y + p.h;
           if (overlap) {
             const hurts =
               p.kind === 'white' ||
@@ -7314,7 +7690,7 @@
               utBox.style.transform = '';
               utBossSay("hey!! no pushing!!\nit's still MY turn!", 1600);
               utState.flashes.push({ t: 0, dur: 0.16, color: 'rgba(192,132,252,0.38)' });
-              utPlayEncounterSfx('slam');
+              utPlaySlamSfx();
             } else {
               // She's asleep! Physically shove the Bullet Board in 2D across the screen onto FIGHT!
               if (pushL) utState.patienceBoxX = Math.max(-380, utState.patienceBoxX - 155 * dt);
@@ -7527,18 +7903,20 @@
         utOverlay.classList.add('is-revealing');
         utOverlay.hidden = false;
       }
+      utLoadLaserBuffer();
+      utLoadExtraSfxBuffers();
       utEncounterLayer.classList.remove('is-black');
       utEncounterLayer.hidden = false;
       utEncounterExcl.hidden = false;
       utEncounterSoul.hidden = true;
-      utPlayEncounterSfx('alert');
+      utPlayEncStartSfx();
 
       const sched = (ms, fn) => {
         const id = setTimeout(() => { if (utState.active) fn(); }, ms);
         utState.encounterTimers.push(id);
       };
 
-      // Stage 2: Blackout + 3x rapid Red Soul blinks
+      // Stage 2: Blackout + 3x rapid Red Soul blinks synced directly to wisteria-ut-encounter.mp3!
       sched(290, () => {
         utEncounterExcl.hidden = true;
         utEncounterLayer.classList.add('is-black');
@@ -7547,12 +7925,12 @@
         utEncounterSoul.style.top = '50%';
         utEncounterSoul.style.opacity = '1';
         utEncounterSoul.hidden = false;
-        utPlayEncounterSfx('blink');
+        utPlayEncounterBlinkSfx();
       });
       sched(380, () => { utEncounterSoul.style.opacity = '0'; });
-      sched(460, () => { utEncounterSoul.style.opacity = '1'; utPlayEncounterSfx('blink'); });
+      sched(460, () => { utEncounterSoul.style.opacity = '1'; utPlayEncounterBlinkSfx(); });
       sched(550, () => { utEncounterSoul.style.opacity = '0'; });
-      sched(630, () => { utEncounterSoul.style.opacity = '1'; utPlayEncounterSfx('blink'); });
+      sched(630, () => { utEncounterSoul.style.opacity = '1'; utPlayEncounterBlinkSfx(); });
 
       // Stage 3: Red Soul zips from center to the ♥ FIGHT button!
       sched(780, () => {
@@ -7953,9 +8331,13 @@
             shattered = true;
             utPlayEncounterSfx('soulShatter');
             if (utOverlay) utOverlay.hidden = true;
-            if (!isStandaloneUt) {
-              setWisteriaBanter('ok ok you won sheesh..', false, 0.06);
-            }
+            // Reveal 3D chess scene behind the shattering glass & start zooming into Wisteria's face!
+            document.body.classList.remove('is-standalone-ut');
+            desiredTarget.set(-0.20, 0.38, -1.08);
+            targetTheta = 0.16;
+            targetPhi = 1.46;
+            targetRadius = 1.18;
+            setWisteriaBanter('ok ok you won sheesh..', false, 0.04);
           }
           const u = (t - 1.02) / 1.03;
           const fadeOut = u > 0.72 ? Math.max(0, 1 - (u - 0.72) / 0.28) : 1;
@@ -8002,13 +8384,13 @@
         } else {
           ctx.clearRect(0, 0, W, H);
           utCrackCanvas.hidden = true;
-          exitUndertaleBattle();
+          exitUndertaleBattle(true);
         }
       };
       requestAnimationFrame(stepCrack);
     }
 
-    function exitUndertaleBattle() {
+    function exitUndertaleBattle(fromVictory = false) {
       utClearEncounterTimers();
       utState.active = false;
       utState.phase = 'menu';
@@ -8024,13 +8406,35 @@
       if (utSleepZzz) utSleepZzz.hidden = true;
       if (utSweat) utSweat.hidden = true;
       if (utBox) {
-        utBox.classList.remove('is-square');
+        utBox.classList.remove('is-square', 'is-corridor', 'is-patience', 'is-attack-meter');
         utBox.style.transform = '';
       }
-      if (utSprite) utSprite.classList.remove('is-eye-glow', 'is-hit', 'is-dodge-sidestep', 'is-attack', 'is-hurt');
+      if (utSprite) {
+        utSprite.style.translate = '';
+        utSprite.classList.remove('is-eye-glow', 'is-hit', 'is-dodge-sidestep', 'is-attack', 'is-hurt');
+      }
       if (utOverlay) {
         utOverlay.classList.remove('is-revealing', 'is-snap-in');
         utOverlay.hidden = true;
+      }
+      if (fromVictory) {
+        // Evil post-defeat twist: zoom right into Wisteria's 3D face, let her line linger, then noclip you into Plains / Level 0!
+        busy = true;
+        document.body.classList.remove('is-standalone-ut');
+        desiredTarget.set(-0.20, 0.38, -1.08);
+        targetTheta = 0.16;
+        targetPhi = 1.46;
+        targetRadius = 1.18;
+        setWisteriaBanter('ok ok you won sheesh..', false, 0.04);
+        setTimeout(() => {
+          if (utState.active || backrooms.isActive()) return;
+          setWisteriaBanter('...actually, wait. enjoy the backrooms~ ♡', true, 0.05);
+        }, 2350);
+        setTimeout(() => {
+          if (utState.active || backrooms.isActive()) return;
+          triggerSnapToBackrooms();
+        }, 3850);
+        return;
       }
       if (isStandaloneUt) {
         notifyParentEgg('undertale-exit', {});
@@ -8051,7 +8455,6 @@
         utState.raf = 0;
       }
       utStopMenuBone();
-      utPlayAttackMeterSfx('open');
       utState.phase = 'attackMeter';
       utBox.classList.remove('is-square', 'is-corridor', 'is-patience');
       utBox.classList.add('is-dodge', 'is-attack-meter');
@@ -8076,7 +8479,7 @@
         if (acc >= 0.88) { grade = 'CRITICAL'; dmg = 999999; }
         else if (acc >= 0.50) { grade = 'SOLID'; dmg = 777777; }
         finalResult = { grade, accuracy: acc, dmg };
-        utPlayAttackMeterSfx(grade === 'CRITICAL' ? 'critical' : 'slash');
+        utPlaySlashSfx();
         const slashEl = document.getElementById('utSlashFx');
         if (slashEl) {
           slashEl.hidden = false;
@@ -8200,6 +8603,18 @@
       }
     });
 
+    let utLastHoverBtn = null;
+    utActions?.addEventListener('mouseover', (e) => {
+      if (!utState.active || utState.phase !== 'menu') return;
+      const btn = e.target.closest('[data-ut-cmd]');
+      if (!btn || btn === utLastHoverBtn) return;
+      utLastHoverBtn = btn;
+      utActions.querySelectorAll('.ut-btn').forEach((b) => b.classList.remove('is-selected'));
+      btn.classList.add('is-selected');
+      utPlaySelectSfx();
+    });
+    utActions?.addEventListener('mouseleave', () => { utLastHoverBtn = null; });
+
     utActions?.addEventListener('click', (e) => {
       const btn = e.target.closest('[data-ut-cmd]');
       if (!btn || !utState.active) return;
@@ -8241,7 +8656,7 @@
         const mRect = utMenuBone.getBoundingClientRect();
         if (mRect.right > bRect.left && mRect.left < bRect.right && utState.hp > 1) {
           utState.hp = Math.max(1, utState.hp - 6);
-          utPlayEncounterSfx('hurtTick');
+          utPlayDamageTakenSfx();
           utSyncHp();
         }
       }
@@ -8295,8 +8710,8 @@
           }
 
           if (utState.stage === 'finalHit' && utState.dodgesLeft <= 0) {
-            // 2nd strike after she wakes & dodges exhausted -> FATAL HIT scaled to meter!
-            utPlayAttackMeterSfx('heavyHit');
+            // 2nd strike after she wakes & dodges exhausted -> FATAL HIT scaled to meter + Hit Enemy SFX!
+            utPlayHitEnemySfx();
             if (utSleepZzz) utSleepZzz.hidden = true;
             utSetSpritePose('hurt');
             if (utSprite) {
@@ -8421,7 +8836,7 @@
           utState.hp = Math.min(utState.maxHp, utState.hp + 45);
           utState.healedVariant = true; // Healing triggers a harder variant without advancing the phase!
           utSyncHp();
-          playWoodClack(false, false);
+          utPlayHealSfx();
           utTypeText(`* You ate a Lavender Ram Cookie! +45 HP & cured KR! (${utState.items} left)\n* Wisteria prepares a harder variant!`, true);
         } else {
           utTypeText("* Your pockets are empty! No Ram Cookies left.");
@@ -9925,7 +10340,13 @@
     const utEdPreview = document.getElementById('utEdPreview');
     const utEdPreviewCtx = utEdPreview ? utEdPreview.getContext('2d') : null;
     const utEdClickTool = document.getElementById('utEdClickTool');
+    const utEdDir = document.getElementById('utEdDir');
+    const utEdSize = document.getElementById('utEdSize');
     const utEdTime = document.getElementById('utEdTime');
+    const utEdAutoTime = document.getElementById('utEdAutoTime');
+    let utEdHover = null; // { nx, ny }
+    let utEdDragIdx = -1;
+    let utEdDidDrag = false;
     const utEdPreviewHint = document.getElementById('utEdPreviewHint');
     const utEdName = document.getElementById('utEdName');
     const utEdDur = document.getElementById('utEdDur');
@@ -9979,30 +10400,46 @@
       ctx.textBaseline = 'middle';
       ctx.fillText('♥', isCor ? W * 0.14 : W / 2, H / 2);
 
-      // Draw placed custom events
-      utCustomLevel.events.forEach((ev) => {
+      // Draw placed custom events with exact coordinates & timestamp badges!
+      utCustomLevel.events.forEach((ev, idx) => {
         ctx.save();
+        const isDragged = idx === utEdDragIdx;
         if (ev.type === 'blaster') {
           const bx = (ev.nx ?? 0.1) * W;
           const by = (ev.ny ?? 0.1) * H;
-          ctx.strokeStyle = ev.track ? 'rgba(244,114,182,0.55)' : 'rgba(255,255,255,0.45)';
+          ctx.strokeStyle = ev.track ? 'rgba(244,114,182,0.58)' : 'rgba(255,255,255,0.48)';
           ctx.setLineDash([4, 4]);
           ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(W / 2, H / 2); ctx.stroke();
           ctx.setLineDash([]);
-          ctx.fillStyle = '#ffffff';
-          ctx.fillRect(bx - 7, by - 7, 14, 14);
+          ctx.fillStyle = isDragged ? '#facc15' : '#ffffff';
+          ctx.fillRect(bx - 8, by - 8, 16, 16);
           ctx.fillStyle = ev.track ? '#f472b6' : '#000000';
           ctx.fillRect(bx - 4, by - 3, 3, 3);
           ctx.fillRect(bx + 1, by - 3, 3, 3);
+          ctx.fillStyle = '#e879f9';
+          ctx.font = 'bold 9px monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText(`${Number(ev.t).toFixed(1)}s`, bx, by - 13);
         } else if (ev.type === 'bone') {
-          ctx.fillStyle = ev.kind === 'cyan' ? '#38bdf8' : (ev.kind === 'orange' ? '#fb923c' : '#ffffff');
-          const h = Math.min(H, ev.h || 54);
-          const x = ev.dir === 'right' ? 14 : (ev.dir === 'left' ? W - 26 : (ev.nx ?? 0.5) * W - 6);
-          const y = ev.top ? 0 : H - h;
+          ctx.fillStyle = isDragged ? '#facc15' : (ev.kind === 'cyan' ? '#38bdf8' : (ev.kind === 'orange' ? '#fb923c' : '#ffffff'));
+          const h = Math.min(H, ev.h || 64);
+          const x = (ev.nx != null ? ev.nx * W - 6 : (ev.dir === 'right' ? 14 : W - 26));
+          const y = (ev.ny != null ? Math.max(0, Math.min(H - h, ev.ny * H - h / 2)) : (ev.top ? 0 : H - h));
           ctx.fillRect(x, y, 10, h);
+          const arrow = ev.dir === 'right' ? '→' : (ev.dir === 'left' ? '←' : (ev.dir === 'up' ? '↑' : '↓'));
+          ctx.fillStyle = '#facc15';
+          ctx.font = 'bold 10px monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText(`${arrow}${Number(ev.t).toFixed(1)}s`, x + 5, Math.max(10, y - 4));
         } else if (ev.type === 'platform') {
-          ctx.fillStyle = '#4ade80';
-          ctx.fillRect(W / 2 - 42, (ev.ny ?? 0.65) * H, 84, 6);
+          const px = (ev.nx != null ? ev.nx * W - 42 : W / 2 - 42);
+          const py = (ev.ny ?? 0.65) * H;
+          ctx.fillStyle = isDragged ? '#facc15' : '#4ade80';
+          ctx.fillRect(px, py, 84, 6);
+          ctx.fillStyle = '#bbf7d0';
+          ctx.font = 'bold 9px monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText(`${ev.dir === 'left' ? '←' : '→'} ${Number(ev.t).toFixed(1)}s`, px + 42, py - 5);
         } else if (ev.type === 'pinwheel') {
           ctx.strokeStyle = 'rgba(255,255,255,0.65)';
           ctx.lineWidth = 2;
@@ -10011,9 +10448,34 @@
         ctx.restore();
       });
 
+      // Live hover ghost showing EXACT placement before clicking!
+      if (utEdHover && utEdDragIdx < 0) {
+        ctx.save();
+        ctx.globalAlpha = 0.55;
+        const gx = utEdHover.nx * W;
+        const gy = utEdHover.ny * H;
+        const tool = utEdClickTool?.value || 'blaster';
+        if (tool === 'blaster' || tool === 'blasterTrack') {
+          ctx.strokeStyle = tool === 'blasterTrack' ? '#f472b6' : '#ffffff';
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(W / 2, H / 2); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = '#facc15';
+          ctx.fillRect(gx - 8, gy - 8, 16, 16);
+        } else if (tool === 'platform') {
+          ctx.fillStyle = '#4ade80';
+          ctx.fillRect(gx - 42, gy, 84, 6);
+        } else {
+          const h = Math.min(H, Number(utEdSize?.value) || 72);
+          ctx.fillStyle = tool === 'boneCyan' ? '#38bdf8' : (tool === 'boneOrange' ? '#fb923c' : '#ffffff');
+          ctx.fillRect(gx - 5, Math.max(0, Math.min(H - h, gy - h / 2)), 10, h);
+        }
+        ctx.restore();
+      }
+
       if (utEdPreviewHint) {
         const tVal = Number(utEdTime?.value || 0.5).toFixed(1);
-        utEdPreviewHint.textContent = `Click anywhere in the box to place at t=${tVal}s (auto-advances +0.4s)`;
+        utEdPreviewHint.textContent = `Click to place at t=${tVal}s · Drag markers to move · Right-click marker to delete`;
       }
     }
 
@@ -10075,44 +10537,142 @@
     }
 
     function playtestCustomLevel() {
+      if (!utCustomLevel.events.length) {
+        if (utEdPreviewHint) {
+          utEdPreviewHint.style.color = '#f87171';
+          utEdPreviewHint.textContent = 'Add at least 1 attack first (click inside the box or use Quick-Add)!';
+          setTimeout(() => { if (utEdPreviewHint) utEdPreviewHint.style.color = '#a1a1aa'; }, 2400);
+        }
+        return;
+      }
+      // Guarantee duration always covers every placed attack so nothing gets cut off!
+      const maxEvT = utCustomLevel.events.reduce((m, e) => Math.max(m, Number(e.t) || 0), 0);
+      if (utCustomLevel.duration < maxEvT + 1.8) {
+        utCustomLevel.duration = Math.min(20, Math.ceil((maxEvT + 1.8) * 2) / 2);
+        if (utEdDur) utEdDur.value = String(utCustomLevel.duration);
+      }
       if (utLevelEditor) utLevelEditor.hidden = true;
       if (utBackToEditorBtn) utBackToEditorBtn.hidden = false;
+      utState.active = false;
       enterUndertaleBattle(true);
       clearInterval(utState.typeTimer);
       clearTimeout(utState.pendingWaveTimer);
+      utState.pendingWaveAfterText = false;
       utState.stage = 'custom';
       utState.hp = 92;
       utState.kr = 0;
       utSyncHp();
       utStartBossMusic();
-      utBossSay("alright! let's test\nyour custom level~", 2000);
-      utTypeText(utCustomLevel.intro || `* Playing "${utCustomLevel.name}"!`, true);
+      utBossSay("alright! let's test\nyour custom level~", 1800);
+      // Launch custom wave immediately so playtesting is instant & 100% reliable!
+      utStartDodgeWave('custom');
     }
 
     utEdName?.addEventListener('input', () => { utCustomLevel.name = utEdName.value.trim() || 'MY CUSTOM BOSS'; });
-    utEdDur?.addEventListener('input', () => { utCustomLevel.duration = Math.max(4, Math.min(15, Number(utEdDur.value) || 8)); });
+    utEdDur?.addEventListener('input', () => { utCustomLevel.duration = Math.max(4, Math.min(20, Number(utEdDur.value) || 8)); });
     utEdBox?.addEventListener('change', () => { utCustomLevel.box = utEdBox.value; utEdRenderPreview(); });
     utEdSoul?.addEventListener('change', () => { utCustomLevel.soul = utEdSoul.value; utEdRenderPreview(); });
     utEdIntro?.addEventListener('input', () => { utCustomLevel.intro = utEdIntro.value; });
     utEdTime?.addEventListener('input', utEdRenderPreview);
+    utEdClickTool?.addEventListener('change', utEdRenderPreview);
+    utEdDir?.addEventListener('change', utEdRenderPreview);
+    utEdSize?.addEventListener('change', utEdRenderPreview);
+
+    function utEdFindEventAt(nx, ny) {
+      const W = utEdPreview?.width || 380;
+      const H = utEdPreview?.height || 186;
+      const px = nx * W;
+      const py = ny * H;
+      for (let i = utCustomLevel.events.length - 1; i >= 0; i--) {
+        const ev = utCustomLevel.events[i];
+        if (ev.type === 'blaster') {
+          if (Math.hypot(px - (ev.nx ?? 0.1) * W, py - (ev.ny ?? 0.1) * H) < 16) return i;
+        } else if (ev.type === 'bone') {
+          const h = Math.min(H, ev.h || 64);
+          const bx = (ev.nx != null ? ev.nx * W : (ev.dir === 'right' ? 19 : W - 21));
+          const by = (ev.ny != null ? ev.ny * H : (ev.top ? h / 2 : H - h / 2));
+          if (Math.abs(px - bx) < 16 && Math.abs(py - by) < Math.max(18, h / 2)) return i;
+        } else if (ev.type === 'platform') {
+          const bx = (ev.nx != null ? ev.nx * W : W / 2);
+          const by = (ev.ny ?? 0.65) * H;
+          if (Math.abs(px - bx) < 46 && Math.abs(py - by) < 14) return i;
+        }
+      }
+      return -1;
+    }
+
+    function utEdEventCoords(e) {
+      const rect = utEdPreview.getBoundingClientRect();
+      return {
+        nx: Math.max(0.04, Math.min(0.96, (e.clientX - rect.left) / rect.width)),
+        ny: Math.max(0.04, Math.min(0.96, (e.clientY - rect.top) / rect.height)),
+      };
+    }
+
+    utEdPreview?.addEventListener('mousedown', (e) => {
+      if (e.button !== 0) return;
+      const { nx, ny } = utEdEventCoords(e);
+      const hit = utEdFindEventAt(nx, ny);
+      utEdDidDrag = false;
+      if (hit >= 0) {
+        utEdDragIdx = hit;
+        utEdRenderPreview();
+      }
+    });
+
+    utEdPreview?.addEventListener('mousemove', (e) => {
+      const { nx, ny } = utEdEventCoords(e);
+      utEdHover = { nx, ny };
+      if (utEdDragIdx >= 0 && utCustomLevel.events[utEdDragIdx]) {
+        utEdDidDrag = true;
+        utCustomLevel.events[utEdDragIdx].nx = nx;
+        utCustomLevel.events[utEdDragIdx].ny = ny;
+      }
+      utEdRenderPreview();
+    });
+
+    utEdPreview?.addEventListener('mouseleave', () => {
+      utEdHover = null;
+      utEdDragIdx = -1;
+      utEdRenderPreview();
+    });
+
+    window.addEventListener('mouseup', () => {
+      if (utEdDragIdx >= 0) {
+        utEdDragIdx = -1;
+        utEdRenderList();
+        utEdRenderPreview();
+      }
+    });
+
+    utEdPreview?.addEventListener('contextmenu', (e) => {
+      e.preventDefault();
+      const { nx, ny } = utEdEventCoords(e);
+      const hit = utEdFindEventAt(nx, ny);
+      if (hit >= 0) {
+        utCustomLevel.events.splice(hit, 1);
+        utEdRenderList();
+        utEdRenderPreview();
+      }
+    });
 
     utEdPreview?.addEventListener('click', (e) => {
-      const rect = utEdPreview.getBoundingClientRect();
-      const nx = Math.max(0.04, Math.min(0.96, (e.clientX - rect.left) / rect.width));
-      const ny = Math.max(0.04, Math.min(0.96, (e.clientY - rect.top) / rect.height));
+      if (utEdDidDrag) { utEdDidDrag = false; return; }
+      const { nx, ny } = utEdEventCoords(e);
       const t = Math.max(0.1, Number(utEdTime?.value || 0.5));
       const tool = utEdClickTool?.value || 'blaster';
+      const dir = utEdDir?.value || 'left';
+      const sizeH = Number(utEdSize?.value) || 72;
       if (tool === 'blaster' || tool === 'blasterTrack') {
         utCustomLevel.events.push({ t, type: 'blaster', nx, ny, track: tool === 'blasterTrack' });
       } else if (tool === 'boneWhite' || tool === 'boneCyan' || tool === 'boneOrange') {
         const kind = tool === 'boneCyan' ? 'cyan' : (tool === 'boneOrange' ? 'orange' : 'white');
-        utCustomLevel.events.push({ t, type: 'bone', kind, dir: nx < 0.5 ? 'right' : 'left', top: ny < 0.45, h: kind === 'white' ? 58 : 186, spd: 195 });
+        utCustomLevel.events.push({ t, type: 'bone', kind, dir, nx, ny, h: sizeH, spd: 195 });
       } else if (tool === 'platform') {
-        utCustomLevel.events.push({ t, type: 'platform', ny, dir: nx < 0.5 ? 'right' : 'left' });
+        utCustomLevel.events.push({ t, type: 'platform', nx, ny, dir: dir === 'left' ? 'left' : 'right' });
       }
-      if (utEdTime) {
-        const nextT = Math.min(utCustomLevel.duration - 0.4, t + 0.4);
-        utEdTime.value = nextT.toFixed(1);
+      if (utEdTime && (!utEdAutoTime || utEdAutoTime.checked)) {
+        utEdTime.value = Math.min(18, t + 0.4).toFixed(1);
       }
       utEdRenderList();
       utEdRenderPreview();
