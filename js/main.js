@@ -2590,7 +2590,7 @@
     } else if (/wisteria-chess|chess/.test(raw)) {
       input.value = "kurizu://games/wisteria-chess";
       if (!frame.getAttribute("src") || frame.getAttribute("src") === "about:blank") {
-        frame.src = "chess/index.html?windowed=1&v=37";
+        frame.src = "chess/index.html?windowed=1&v=38";
       } else {
         try {
           frame.contentWindow?.postMessage({ type: "kurizu-chess-cmd", action: "reset-chess" }, "*");
@@ -3191,6 +3191,7 @@
      WINDOWS-STYLE DESKTOP OS: ICONS, FLOATING WINDOWS, TASKBAR & START SEARCH
      ============================================================ */
   const APP_EXTENSIONS = {
+    "free-game-claimer": { file: "free_games.crx", ext: ".CRX", color: "#ff4fa0" },
     wisp: { file: "wisp.exe", ext: ".EXE", color: "#c084fc" },
     aipet: { file: "AIPet.exe", ext: ".EXE", color: "#a855f7" },
     pixify: { file: "pixify.app", ext: ".WEB", color: "#ec4899" },
@@ -3301,6 +3302,10 @@
         <circle cx="34.5" cy="32.5" r="4" fill="#bef264" stroke="#1e0936" stroke-width="1.8"/>
         <path d="m32.8 32.5 1.2 1.3 2.4-2.4" stroke="#1e0936" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>`,
+    },
+    "free-game-claimer": {
+      bg: "linear-gradient(145deg, #f3e0ff, #b57ae8)",
+      img: "assets/images/free-game-claimer-icon.png",
     },
     wisp: {
       bg: "linear-gradient(145deg, #7a3bc4, #2f0a44)",
@@ -3423,6 +3428,22 @@
         <path d="M32 9 39 16 22 33 13 35 15 26 32 9Z" fill="#fff" stroke="#1e0936" stroke-width="2.3" stroke-linejoin="round"/>
         <circle cx="13" cy="14" r="3" fill="#38bdf8"/>
         <circle cx="36" cy="34" r="2.5" fill="#4ade80"/>
+      </svg>`,
+    },
+    "win-terminal": {
+      bg: "linear-gradient(145deg, #18181b, #09090b)",
+      svg: `<svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <rect x="6" y="9" width="36" height="30" rx="5" fill="#11131a" stroke="#4ade80" stroke-width="2.4"/>
+        <path d="M13 19l7 5-7 5" stroke="#4ade80" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M23 29h12" stroke="#c084fc" stroke-width="3" stroke-linecap="round"/>
+      </svg>`,
+    },
+    "win-files": {
+      bg: "linear-gradient(145deg, #f59e0b, #b45309)",
+      svg: `<svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <path d="M7 14a3 3 0 0 1 3-3h10l4 4h14a3 3 0 0 1 3 3v18a3 3 0 0 1-3 3H10a3 3 0 0 1-3-3V14Z" fill="#fde047" stroke="#1e0936" stroke-width="2.3"/>
+        <path d="M7 19h34v17a3 3 0 0 1-3 3H10a3 3 0 0 1-3-3V19Z" fill="#fbbf24" stroke="#1e0936" stroke-width="2.3"/>
+        <rect x="15" y="25" width="18" height="3" rx="1.5" fill="#1e0936" opacity="0.35"/>
       </svg>`,
     },
   };
@@ -3568,6 +3589,28 @@
         file: "wigglypaint.exe",
         ext: ".APP",
         color: "#f472b6",
+        isNew: true,
+      },
+      {
+        id: "win-terminal",
+        kind: "os-win",
+        targetWin: "terminal",
+        title: "KURIZU.OS Terminal",
+        subtitle: "Linux Bash Shell · Launch Any App",
+        file: "terminal.sh",
+        ext: ".SH",
+        color: "#4ade80",
+        isNew: true,
+      },
+      {
+        id: "win-files",
+        kind: "os-win",
+        targetWin: "files",
+        title: "File Explorer",
+        subtitle: "Browse Desktop, Games & Files",
+        file: "explorer.exe",
+        ext: ".DIR",
+        color: "#f59e0b",
         isNew: true,
       },
     ];
@@ -3773,7 +3816,7 @@
     } else if (id === "chess") {
       const frame = $("#chessIframe");
       if (frame && (!frame.getAttribute("src") || frame.getAttribute("src") === "about:blank")) {
-        frame.src = "chess/index.html?windowed=1&v=37";
+        frame.src = "chess/index.html?windowed=1&v=38";
       }
       window.setTimeout(nudgePetOutsideChessWindow, 40);
     } else if (id === "laststand") {
@@ -3792,12 +3835,36 @@
         frame.src = "wigglypaint/index.html?windowed=1&v=4";
       }
     } else if (id === "omori") {
+      // Stop desktop background music when entering OMORI (it has its own BGM!)
+      try { pause(); } catch (_) {}
       const frame = $("#omoriIframe");
-      if (frame && (!frame.getAttribute("src") || frame.getAttribute("src") === "about:blank")) {
-        frame.src = "omori/index.html?windowed=1&v=25";
+      if (frame) {
+        if (!frame.getAttribute("src") || frame.getAttribute("src") === "about:blank") {
+          frame.src = "omori/index.html?windowed=1&v=35";
+        } else {
+          try { frame.contentWindow?.postMessage({ type: "omori-resume-audio" }, "*"); } catch (_) {}
+        }
       }
+    } else if (id === "terminal") {
+      window.setTimeout(() => {
+        if (typeof window.__bootKurizuTerminal === "function") window.__bootKurizuTerminal();
+        $("#linuxTermInput")?.focus();
+      }, 40);
+    } else if (id === "files") {
+      if (typeof window.__renderKurizuFiles === "function") window.__renderKurizuFiles();
     }
     syncPetGameWindowState();
+  }
+
+  function stopOmoriAudio(unload = true) {
+    const frame = $("#omoriIframe");
+    if (!frame) return;
+    try {
+      frame.contentWindow?.postMessage({ type: unload ? "omori-stop-audio" : "omori-pause-audio" }, "*");
+    } catch (_) {}
+    if (unload) {
+      frame.src = "about:blank";
+    }
   }
 
   function restoreWindowById(id) {
@@ -3842,6 +3909,7 @@
     });
     desktopIconOffsets.clear();
     clearChessEggEffects();
+    stopOmoriAudio(true);
     focusDesktopWindow("profile");
     playSfx("pop");
     toast("desktop reset to clean workspace ✨");
@@ -3851,10 +3919,17 @@
     const anyOpenVisible = Array.from(managedWindows.values()).some(
       (info) => !info.el.classList.contains("is-closed") && !info.el.classList.contains("is-minimized")
     );
-    managedWindows.forEach((info) => {
+    managedWindows.forEach((info, id) => {
       if (!info.el.classList.contains("is-closed")) {
         info.el.classList.remove("is-maximized");
         info.el.classList.toggle("is-minimized", anyOpenVisible);
+        if (id === "omori") {
+          if (anyOpenVisible) stopOmoriAudio(false);
+          else {
+            try { pause(); } catch (_) {}
+            try { $("#omoriIframe")?.contentWindow?.postMessage({ type: "omori-resume-audio" }, "*"); } catch (_) {}
+          }
+        }
       }
     });
     document.body.classList.remove("has-maximized-window");
@@ -3960,6 +4035,8 @@
       { id: "buckshot", sel: "#buckshotWindow", title: "buckshot_roulette.exe", startOpen: false },
       { id: "wiggly", sel: "#wigglyWindow", title: "wigglypaint.exe", startOpen: false },
       { id: "omori", sel: "#omoriWindow", title: "whitespace.exe", startOpen: false },
+      { id: "terminal", sel: "#terminalWindow", title: "terminal.sh", startOpen: false },
+      { id: "files", sel: "#filesWindow", title: "explorer.exe", startOpen: false },
       { id: "app", sel: "#appWindow", title: "case_study.exe", startOpen: false },
       { id: "launchpad", sel: "#desktopLaunchpad", title: "my_apps.dir", startOpen: false },
     ];
@@ -4042,6 +4119,7 @@
           win.classList.remove("is-maximized", "is-focused");
           document.body.classList.toggle("has-maximized-window", !!$(".window.is-maximized"));
           win.classList.add("is-minimized");
+          if (spec.id === "omori") stopOmoriAudio(false);
           playSfx("pop");
           updateTaskbarTray();
           syncPetGameWindowState();
@@ -4059,6 +4137,7 @@
           document.body.classList.toggle("has-maximized-window", !!$(".window.is-maximized"));
           win.classList.add("is-closed");
           if (spec.id === "chess") clearChessEggEffects();
+          if (spec.id === "omori") stopOmoriAudio(true);
           playSfx("pop");
           updateTaskbarTray();
           syncPetGameWindowState();
@@ -4156,6 +4235,7 @@
           info.el.classList.remove("is-maximized", "is-minimized", "is-focused");
           info.el.classList.add("is-closed");
           if (id === "chess") clearChessEggEffects();
+          if (id === "omori") stopOmoriAudio(true);
           playSfx("pop");
           updateTaskbarTray();
         }
@@ -4171,6 +4251,7 @@
       if (isFocused) {
         info.el.classList.add("is-minimized");
         info.el.classList.remove("is-focused", "is-maximized");
+        if (id === "omori") stopOmoriAudio(false);
         playSfx("pop");
         updateTaskbarTray();
       } else {
@@ -7612,5 +7693,559 @@
       petSay(`hehe~ flatlined on my table (${d.losses || 1}-${d.wins || 0} me). wanna run it back?`, 5000);
     }
   });
+
+  /* ============================================================
+     KURIZU.OS LINUX TERMINAL + WINDOWS FILE EXPLORER (SHARED VFS)
+     ============================================================ */
+  (() => {
+    const KURIZU_ASCII = [
+      " _  __ _   _ ____  ___ __________   ___  ____  ",
+      "| |/ /| | | |  _ \\|_ _|__  / | | | / _ \\/ ___| ",
+      "| ' / | | | | |_) || |  / /| | | || | | \\___ \\ ",
+      "| . \\ | |_| |  _ < | | / /_| |_| || |_| |___) |",
+      "|_|\\_\\ \\___/|_| \\_\\___/____|\\___(_)___/|____/ ",
+    ].join("\n");
+
+    const APP_LAUNCH_MAP = {
+      omori:      { win: "omori",      label: "whitespace.exe (OMORI × Wisteria)" },
+      whitespace: { win: "omori",      label: "whitespace.exe (OMORI × Wisteria)" },
+      buckshot:   { win: "buckshot",   label: "buckshot_roulette.exe" },
+      roulette:   { win: "buckshot",   label: "buckshot_roulette.exe" },
+      chess:      { win: "chess",      label: "chess.exe (3D Chess vs Wisteria)" },
+      wiggly:     { win: "wiggly",     label: "wigglypaint.exe" },
+      wigglypaint:{ win: "wiggly",     label: "wigglypaint.exe" },
+      paint:      { win: "wiggly",     label: "wigglypaint.exe" },
+      laststand:  { win: "laststand",  label: "last_stand.exe" },
+      "last-stand":{ win: "laststand", label: "last_stand.exe" },
+      dropship:   { win: "dropship",   label: "dropship.exe" },
+      kurizu3d:   { win: "kurizu3d",   label: "kurizu_3d.exe" },
+      "3d":       { win: "kurizu3d",   label: "kurizu_3d.exe" },
+      gallery:    { win: "gallery",    label: "art_gallery.exe" },
+      art:        { win: "gallery",    label: "art_gallery.exe" },
+      work:       { win: "work",       label: "projects.exe" },
+      projects:   { win: "work",       label: "projects.exe" },
+      about:      { win: "about",      label: "about_me.txt" },
+      reel:       { win: "reel",       label: "showreel.mp4" },
+      contact:    { win: "contact",    label: "contact.exe" },
+      browser:    { win: "browser",    label: "kurizu.exe" },
+      profile:    { win: "profile",    label: "profile.card" },
+      arcade:     { win: "arcade",     label: "forest_run.exe" },
+      launchpad:  { win: "launchpad",  label: "my_apps.dir" },
+      files:      { win: "files",      label: "explorer.exe" },
+      explorer:   { win: "files",      label: "explorer.exe" },
+      terminal:   { win: "terminal",   label: "terminal.sh" },
+    };
+
+    const VFS = {
+      "/": {
+        type: "dir",
+        winPath: "C:\\",
+        children: {
+          Users: {
+            type: "dir",
+            winPath: "C:\\Users",
+            children: {
+              KURIZU: {
+                type: "dir",
+                winPath: "C:\\Users\\KURIZU",
+                children: {
+                  Desktop: {
+                    type: "dir",
+                    winPath: "C:\\Users\\KURIZU\\Desktop",
+                    children: {
+                      "kurizu.exe":       { type: "app", app: "browser",  size: "420 KB", desc: "KURIZU.OS Web Browser" },
+                      "terminal.sh":      { type: "app", app: "terminal", size: "12 KB",  desc: "KURIZU.OS Linux Bash Shell" },
+                      "explorer.exe":     { type: "app", app: "files",    size: "256 KB", desc: "Windows File Explorer" },
+                      "wigglypaint.exe":  { type: "app", app: "wiggly",   size: "1.4 MB", desc: "Animated Wobble MS Paint" },
+                      "buckshot.exe":     { type: "app", app: "buckshot", size: "8.2 MB", desc: "Buckshot Roulette vs 3D Wisteria" },
+                      "chess.exe":        { type: "app", app: "chess",    size: "6.5 MB", desc: "3D Chess vs Wisteria" },
+                      "kurizu_3d.exe":    { type: "app", app: "kurizu3d", size: "5.1 MB", desc: "Interactive 3D Character Viewer" },
+                      "art_gallery.exe":  { type: "app", app: "gallery",  size: "14.8 MB",desc: "57 Hand-drawn Pieces & Sketches" },
+                      "projects.exe":     { type: "app", app: "work",     size: "3.2 MB", desc: "Portfolio Case Studies" },
+                      "README.txt":       { type: "file", size: "1 KB", content: "Welcome to KURIZU.OS!\n\nTip: Open terminal.sh and type:\n  help\n  launch <app>\n  ls -a\n\nRumour has it there's a hidden room if you check hidden files or type 'launch omori'..." },
+                    },
+                  },
+                  Documents: {
+                    type: "dir",
+                    winPath: "C:\\Users\\KURIZU\\Documents",
+                    children: {
+                      "about_kurizu.txt": { type: "file", size: "2 KB", content: "KURIZU — Developer, Designer & Friendly Gremlin :3\n\nBuilt with HTML5, CSS3, Three.js, Canvas 2D & lots of 3am caffeine.\nCheck out Projects Explorer or run 'launch work' from Terminal!" },
+                      "commands.md":      { type: "file", size: "1 KB", content: "# KURIZU.OS Terminal Cheatsheet\n- launch <app>  : open any app (buckshot, chess, wiggly, omori, files, gallery, work, 3d...)\n- ls / ls -a    : list files (including hidden)\n- cd <folder>   : change directory\n- cat <file>    : read a text file\n- neofetch      : system info + KURIZU.OS ASCII art\n- music play|pause|next : control desktop BGM" },
+                      "wisteria_note.txt":{ type: "file", size: "1 KB", content: "heyyy!! stop snooping in my documents!!\n...unless you brought chocolate chip cookies.\n\n- Wisteria :3" },
+                    },
+                  },
+                  Games: {
+                    type: "dir",
+                    winPath: "C:\\Users\\KURIZU\\Games",
+                    children: {
+                      "buckshot_roulette.exe": { type: "app", app: "buckshot",  size: "8.2 MB", desc: "12-Gauge Showdown vs 3D Wisteria" },
+                      "chess_3d.exe":          { type: "app", app: "chess",     size: "6.5 MB", desc: "3D Chess vs Wisteria" },
+                      "last_stand.exe":        { type: "app", app: "laststand", size: "4.1 MB", desc: "Last Stand Survival" },
+                      "forest_run.exe":        { type: "app", app: "arcade",    size: "2.4 MB", desc: "Into The Forest Arcade" },
+                      "dropship.exe":          { type: "app", app: "dropship",  size: "1.9 MB", desc: "Dropship LAN Share" },
+                      ".whitespace.exe":       { type: "app", app: "omori",     size: "???",    hidden: true, desc: "Welcome to WHITE SPACE." },
+                    },
+                  },
+                  Pictures: {
+                    type: "dir",
+                    winPath: "C:\\Users\\KURIZU\\Pictures",
+                    children: {
+                      "wisteria_avatar.webp":  { type: "image", src: "assets/sprites/avatar.webp", size: "94 KB" },
+                      "wisteria_mascot.webp":  { type: "image", src: "assets/sprites/mascot.webp", size: "142 KB" },
+                      "wisteria_night.webp":   { type: "image", src: "assets/arts/digital/wisteria-night.webp", size: "218 KB" },
+                      "mirror_group.gif":      { type: "image", src: "omori/assets/pictures/mirror_wisteria.gif", size: "310 KB" },
+                    },
+                  },
+                  Music: {
+                    type: "dir",
+                    winPath: "C:\\Users\\KURIZU\\Music",
+                    children: {
+                      "playlist.txt": { type: "file", size: "1 KB", content: "KURIZU.OS Desktop BGM Playlist\n\nControl playback from the taskbar widget or type:\n  music play\n  music pause\n  music next" },
+                    },
+                  },
+                  ".secret": {
+                    type: "dir",
+                    hidden: true,
+                    winPath: "C:\\Users\\KURIZU\\.secret",
+                    children: {
+                      "whitespace.exe": { type: "app", app: "omori", size: "0 KB", hidden: true, desc: "A white door casts a faint shadow..." },
+                      "note.txt":       { type: "file", size: "1 KB", hidden: true, content: "You found the hidden directory!\nDouble-click whitespace.exe or run 'launch omori' in Terminal." },
+                    },
+                  },
+                },
+              },
+            },
+          },
+          System: {
+            type: "dir",
+            winPath: "C:\\System",
+            children: {
+              "os-release.txt": { type: "file", size: "1 KB", content: "NAME=\"KURIZU.OS\"\nVERSION=\"2026.12 LTS\"\nKERNEL=\"kurizu-linux 6.12.0-wisteria\"\nSHELL=\"/bin/bash\"\nPET=\"Wisteria.exe (running)\"" },
+            },
+          },
+        },
+      },
+    };
+
+    const HOME_PATH = ["Users", "KURIZU"];
+
+    function resolveNode(parts) {
+      let node = VFS["/"];
+      for (const p of parts) {
+        if (!node || node.type !== "dir" || !node.children || !node.children[p]) return null;
+        node = node.children[p];
+      }
+      return node;
+    }
+
+    function normalizePath(baseParts, targetStr) {
+      let cur = [...baseParts];
+      let str = String(targetStr || "").trim().replace(/\\/g, "/");
+      if (!str || str === "~") return [...HOME_PATH];
+      if (str.startsWith("~/")) { cur = [...HOME_PATH]; str = str.slice(2); }
+      else if (str.startsWith("/")) { cur = []; str = str.slice(1); }
+      for (const seg of str.split("/")) {
+        if (!seg || seg === ".") continue;
+        if (seg === "..") { if (cur.length) cur.pop(); }
+        else cur.push(seg);
+      }
+      return cur;
+    }
+
+    function formatUnixPath(parts) {
+      if (parts.length >= 2 && parts[0] === "Users" && parts[1] === "KURIZU") {
+        const rest = parts.slice(2);
+        return rest.length ? `~/${rest.join("/")}` : "~";
+      }
+      return "/" + parts.join("/");
+    }
+
+    function formatWinPath(parts) {
+      return parts.length ? `C:\\${parts.join("\\")}` : "C:\\";
+    }
+
+    function launchByName(rawName) {
+      const key = String(rawName || "").trim().toLowerCase().replace(/^\.\//, "").replace(/\.(exe|sh|app|dir|txt|mp4)$/i, "");
+      const entry = APP_LAUNCH_MAP[key];
+      if (entry) {
+        openDesktopWindow(entry.win);
+        return { ok: true, label: entry.label };
+      }
+      // Also allow launching any portfolio project by id!
+      const proj = (config.projects || []).find((p) => p.id.toLowerCase() === key);
+      if (proj) {
+        if (proj.id === "forest-run") openDesktopWindow("arcade");
+        else if (proj.id === "lanshare") openDesktopWindow("dropship");
+        else if (typeof openProject === "function") openProject(proj.id);
+        return { ok: true, label: proj.title };
+      }
+      return { ok: false };
+    }
+
+    /* ---------- 1. KURIZU.OS LINUX TERMINAL ---------- */
+    const termBody = $("#linuxTermBody");
+    const termOut = $("#linuxTermOutput");
+    const termForm = $("#linuxTermForm");
+    const termInput = $("#linuxTermInput");
+    const termCwdEl = $("#linuxTermCwd");
+    let termCwd = [...HOME_PATH, "Desktop"];
+    let termBooted = false;
+    const termHistory = [];
+    let termHistIdx = -1;
+
+    function termPrint(html, cls = "") {
+      if (!termOut) return;
+      const el = document.createElement("div");
+      el.className = `lt-line ${cls}`.trim();
+      el.innerHTML = html;
+      termOut.appendChild(el);
+      if (termBody) termBody.scrollTop = termBody.scrollHeight;
+    }
+
+    function termPrintBanner() {
+      termPrint(`<pre class="lt-ascii">${esc(KURIZU_ASCII)}</pre>`);
+      termPrint(`<span class="lt-ok">KURIZU.OS 2026.12 LTS</span> <span class="lt-muted">(GNU/Linux 6.12.0-wisteria x86_64)</span>`);
+      termPrint(`<span class="lt-muted">Type <span class="lt-accent">help</span> for commands, or <span class="lt-ok">launch &lt;app&gt;</span> to open any desktop app.</span>`);
+      termPrint("");
+    }
+
+    function updateTermPrompt() {
+      if (termCwdEl) termCwdEl.textContent = formatUnixPath(termCwd);
+    }
+
+    window.__bootKurizuTerminal = () => {
+      updateTermPrompt();
+      if (!termBooted) {
+        termBooted = true;
+        termPrintBanner();
+      }
+    };
+
+    function runTermCommand(rawLine) {
+      const line = String(rawLine || "").trim();
+      const cwdDisp = formatUnixPath(termCwd);
+      termPrint(`<span class="lt-user">kurizu@kurizu-os</span>:<span class="lt-cwd">${esc(cwdDisp)}</span>$ ${esc(line)}`);
+      if (!line) return;
+      termHistory.unshift(line);
+      if (termHistory.length > 50) termHistory.pop();
+      termHistIdx = -1;
+
+      const parts = line.match(/(?:[^\s"']+|"[^"]*"|'[^']*')+/g) || [];
+      const cmd = (parts[0] || "").toLowerCase();
+      const args = parts.slice(1).map((a) => a.replace(/^["']|["']$/g, ""));
+
+      if (cmd === "help") {
+        termPrint(`<span class="lt-ok">Available Commands:</span>`);
+        termPrint(`  <span class="lt-accent">launch &lt;app&gt;</span>   Launch any desktop app (omori, buckshot, chess, wiggly, files, gallery, work, 3d, laststand, dropship, arcade, about, contact)`);
+        termPrint(`  <span class="lt-accent">ls [-a]</span>        List directory contents (-a shows hidden files)`);
+        termPrint(`  <span class="lt-accent">cd &lt;dir&gt;</span>       Change directory (e.g. cd .., cd ~/Games, cd ~/.secret)`);
+        termPrint(`  <span class="lt-accent">pwd</span>            Print working directory`);
+        termPrint(`  <span class="lt-accent">cat &lt;file&gt;</span>     Read a text file`);
+        termPrint(`  <span class="lt-accent">neofetch</span>       Display KURIZU.OS ASCII art &amp; system info`);
+        termPrint(`  <span class="lt-accent">music [play|pause|next]</span>  Control desktop background music`);
+        termPrint(`  <span class="lt-accent">whoami / uname / date / echo / clear / exit</span>`);
+      } else if (cmd === "clear" || cmd === "cls") {
+        if (termOut) termOut.innerHTML = "";
+      } else if (cmd === "neofetch") {
+        termPrint(`<pre class="lt-ascii">${esc(KURIZU_ASCII)}</pre>`);
+        termPrint(`<span class="lt-accent">OS:</span> KURIZU.OS 2026.12 LTS x86_64`);
+        termPrint(`<span class="lt-accent">Kernel:</span> 6.12.0-wisteria-gremlin`);
+        termPrint(`<span class="lt-accent">Shell:</span> bash 5.2.32`);
+        termPrint(`<span class="lt-accent">DE:</span> Kurizu Retro Desktop Environment`);
+        termPrint(`<span class="lt-accent">Apps:</span> Terminal, File Explorer, Buckshot, 3D Chess, WigglyPaint, ???`);
+      } else if (cmd === "whoami") {
+        termPrint("kurizu");
+      } else if (cmd === "uname") {
+        termPrint("Linux kurizu-os 6.12.0-wisteria #1 SMP PREEMPT_DYNAMIC x86_64 GNU/Linux");
+      } else if (cmd === "date") {
+        termPrint(new Date().toString());
+      } else if (cmd === "pwd") {
+        termPrint("/" + termCwd.join("/"));
+      } else if (cmd === "echo") {
+        termPrint(esc(args.join(" ")));
+      } else if (cmd === "ls" || cmd === "dir") {
+        const showAll = args.some((a) => a === "-a" || a === "-la" || a === "-al");
+        const pathArg = args.find((a) => !a.startsWith("-"));
+        const targetParts = pathArg ? normalizePath(termCwd, pathArg) : termCwd;
+        const node = resolveNode(targetParts);
+        if (!node || node.type !== "dir") {
+          termPrint(`ls: cannot access '${esc(pathArg || "")}': No such directory`, "lt-err");
+        } else {
+          const names = Object.keys(node.children).filter((k) => showAll || (!k.startsWith(".") && !node.children[k].hidden));
+          if (!names.length) {
+            termPrint(`<span class="lt-muted">(empty directory)</span>`);
+          } else {
+            const styled = names.map((k) => {
+              const ch = node.children[k];
+              if (ch.type === "dir") return `<span class="lt-dir">${esc(k)}/</span>`;
+              if (ch.type === "app") return `<span class="${ch.hidden ? "lt-hidden" : "lt-exe"}">${esc(k)}</span>`;
+              return `<span class="${ch.hidden ? "lt-hidden" : ""}">${esc(k)}</span>`;
+            });
+            termPrint(styled.join("   "));
+          }
+        }
+      } else if (cmd === "cd") {
+        const targetParts = normalizePath(termCwd, args[0] || "~");
+        const node = resolveNode(targetParts);
+        if (!node || node.type !== "dir") {
+          termPrint(`bash: cd: ${esc(args[0] || "")}: No such file or directory`, "lt-err");
+        } else {
+          termCwd = targetParts;
+          updateTermPrompt();
+        }
+      } else if (cmd === "cat") {
+        if (!args[0]) {
+          termPrint("usage: cat <filename>", "lt-err");
+        } else {
+          const targetParts = normalizePath(termCwd, args[0]);
+          const node = resolveNode(targetParts);
+          if (!node) termPrint(`cat: ${esc(args[0])}: No such file`, "lt-err");
+          else if (node.type === "dir") termPrint(`cat: ${esc(args[0])}: Is a directory`, "lt-err");
+          else if (node.type === "file") termPrint(esc(node.content));
+          else termPrint(`cat: ${esc(args[0])}: binary executable (use 'launch ${esc(args[0])}')`, "lt-muted");
+        }
+      } else if (cmd === "launch" || cmd === "open" || cmd === "run" || cmd.startsWith("./")) {
+        const target = cmd.startsWith("./") ? cmd.slice(2) : (args[0] || "");
+        if (!target) {
+          termPrint("usage: launch <app>  (e.g. launch omori, launch buckshot, launch chess, launch files)", "lt-muted");
+        } else {
+          // Check if target is a file in current directory first
+          const localNode = resolveNode(normalizePath(termCwd, target));
+          const appKey = (localNode && localNode.type === "app") ? localNode.app : target;
+          const res = launchByName(appKey);
+          if (res.ok) {
+            termPrint(`[ok] launching ${esc(res.label)}...`, "lt-ok");
+          } else {
+            termPrint(`launch: app '${esc(target)}' not found. Type 'help' to see launchable apps.`, "lt-err");
+          }
+        }
+      } else if (cmd === "music") {
+        const sub = (args[0] || "play").toLowerCase();
+        if (sub === "pause" || sub === "stop") { try { pause(); } catch (_) {} termPrint("[music] paused desktop BGM.", "lt-ok"); }
+        else if (sub === "next") { $("#musicNext")?.click(); termPrint("[music] skipped to next track.", "lt-ok"); }
+        else { try { play(); } catch (_) {} termPrint("[music] playing desktop BGM.", "lt-ok"); }
+      } else if (cmd === "exit") {
+        const win = $("#terminalWindow");
+        if (win) {
+          win.classList.remove("is-maximized", "is-minimized", "is-focused");
+          win.classList.add("is-closed");
+          updateTaskbarTray();
+          syncPetGameWindowState();
+        }
+      } else {
+        // Convenience: if user typed an app name directly (e.g. "omori" or "explorer"), hint or launch!
+        const direct = launchByName(cmd);
+        if (direct.ok) {
+          termPrint(`[ok] launching ${esc(direct.label)}...`, "lt-ok");
+        } else {
+          termPrint(`bash: ${esc(cmd)}: command not found. Type 'help' for commands.`, "lt-err");
+        }
+      }
+    }
+
+    if (termForm && termInput) {
+      termForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const v = termInput.value;
+        termInput.value = "";
+        runTermCommand(v);
+      });
+      termInput.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowUp") {
+          e.preventDefault();
+          if (termHistory.length && termHistIdx < termHistory.length - 1) {
+            termHistIdx++;
+            termInput.value = termHistory[termHistIdx];
+          }
+        } else if (e.key === "ArrowDown") {
+          e.preventDefault();
+          if (termHistIdx > 0) {
+            termHistIdx--;
+            termInput.value = termHistory[termHistIdx];
+          } else {
+            termHistIdx = -1;
+            termInput.value = "";
+          }
+        } else if (e.key === "Tab") {
+          e.preventDefault();
+          const cur = termInput.value;
+          const m = cur.match(/^(launch|open|run)\s+([a-z0-9_-]*)$/i);
+          if (m) {
+            const matchKey = Object.keys(APP_LAUNCH_MAP).find((k) => k.startsWith(m[2].toLowerCase()));
+            if (matchKey) termInput.value = `${m[1]} ${matchKey}`;
+          }
+        }
+      });
+      termBody?.addEventListener("click", () => termInput.focus());
+      $$("[data-term-cmd]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          window.__bootKurizuTerminal();
+          runTermCommand(btn.dataset.termCmd);
+          termInput.focus();
+        });
+      });
+    }
+
+    /* ---------- 2. WINDOWS-STYLE FILE EXPLORER ---------- */
+    const filesSidebar = $("#filesSidebar");
+    const filesGrid = $("#filesGrid");
+    const filesAddress = $("#filesAddress");
+    const filesSearch = $("#filesSearch");
+    const filesShowHidden = $("#filesShowHidden");
+    const filesBackBtn = $("#filesBackBtn");
+    const filesFwdBtn = $("#filesFwdBtn");
+    const filesUpBtn = $("#filesUpBtn");
+    const filesStatusCount = $("#filesStatusCount");
+    const filesPreview = $("#filesPreview");
+    const filesPreviewName = $("#filesPreviewName");
+    const filesPreviewBody = $("#filesPreviewBody");
+    const filesPreviewClose = $("#filesPreviewClose");
+
+    const SIDEBAR_PLACES = [
+      { label: "Desktop",        parts: ["Users", "KURIZU", "Desktop"] },
+      { label: "Documents",      parts: ["Users", "KURIZU", "Documents"] },
+      { label: "Games",          parts: ["Users", "KURIZU", "Games"] },
+      { label: "Pictures",       parts: ["Users", "KURIZU", "Pictures"] },
+      { label: "Music",          parts: ["Users", "KURIZU", "Music"] },
+      { label: "KURIZU (Home)",  parts: ["Users", "KURIZU"] },
+      { label: "Local Disk (C:)",parts: [] },
+    ];
+
+    let filesPath = ["Users", "KURIZU", "Desktop"];
+    const filesHist = [["Users", "KURIZU", "Desktop"]];
+    let filesHistPos = 0;
+    let selectedFileName = null;
+
+    function getFileIconSvg(type, name) {
+      if (type === "dir") {
+        return `<svg viewBox="0 0 48 48" fill="none"><path d="M5 13a3 3 0 0 1 3-3h11l4 4h17a3 3 0 0 1 3 3v20a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V13Z" fill="#f59e0b"/><path d="M5 18h38v19a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V18Z" fill="#fbbf24"/></svg>`;
+      }
+      if (type === "app") {
+        const isSh = name.endsWith(".sh");
+        return `<svg viewBox="0 0 48 48" fill="none"><rect x="7" y="7" width="34" height="34" rx="7" fill="${isSh ? "#18181b" : "#4c1d95"}" stroke="${isSh ? "#4ade80" : "#c084fc"}" stroke-width="2.5"/><path d="${isSh ? "M15 19l6 5-6 5M24 29h9" : "M18 16l15 8-15 8V16Z"}" ${isSh ? 'stroke="#4ade80" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"' : 'fill="#fde047"'}/></svg>`;
+      }
+      if (type === "image") {
+        return `<svg viewBox="0 0 48 48" fill="none"><rect x="7" y="8" width="34" height="32" rx="5" fill="#1e293b" stroke="#38bdf8" stroke-width="2.2"/><circle cx="17" cy="18" r="3.5" fill="#fde047"/><path d="M9 36l9-10 7 7 6-6 8 9H9Z" fill="#38bdf8"/></svg>`;
+      }
+      return `<svg viewBox="0 0 48 48" fill="none"><path d="M11 6h18l8 8v28a2 2 0 0 1-2 2H11a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z" fill="#e2e8f0"/><path d="M29 6v8h8" fill="#94a3b8"/><path d="M15 22h18M15 28h18M15 34h12" stroke="#475569" stroke-width="2.4" stroke-linecap="round"/></svg>`;
+    }
+
+    function navigateFiles(newParts, pushHist = true) {
+      const node = resolveNode(newParts);
+      if (!node || node.type !== "dir") return;
+      filesPath = [...newParts];
+      selectedFileName = null;
+      if (filesSearch) filesSearch.value = "";
+      if (pushHist) {
+        filesHist.splice(filesHistPos + 1);
+        filesHist.push([...newParts]);
+        filesHistPos = filesHist.length - 1;
+      }
+      renderFilesExplorer();
+    }
+
+    function openFileEntry(name, entry) {
+      if (entry.type === "dir") {
+        navigateFiles([...filesPath, name], true);
+        return;
+      }
+      if (entry.type === "app") {
+        launchByName(entry.app);
+        playSfx("powerup");
+        return;
+      }
+      if (filesPreview && filesPreviewName && filesPreviewBody) {
+        filesPreviewName.textContent = name;
+        if (entry.type === "image") {
+          filesPreviewBody.innerHTML = `<img src="${esc(entry.src)}" alt="${esc(name)}"><div>${esc(name)} (${esc(entry.size || "")})</div>`;
+        } else {
+          filesPreviewBody.textContent = entry.content || "";
+        }
+        filesPreview.hidden = false;
+      }
+    }
+
+    function renderFilesExplorer() {
+      if (!filesGrid) return;
+      const curNode = resolveNode(filesPath);
+      if (filesAddress) filesAddress.textContent = formatWinPath(filesPath);
+      if (filesBackBtn) filesBackBtn.disabled = filesHistPos <= 0;
+      if (filesFwdBtn) filesFwdBtn.disabled = filesHistPos >= filesHist.length - 1;
+      if (filesUpBtn) filesUpBtn.disabled = filesPath.length === 0;
+
+      if (filesSidebar) {
+        const curKey = filesPath.join("/");
+        filesSidebar.innerHTML = `<div class="files-side-label">Quick Access</div>` + SIDEBAR_PLACES.map((pl, idx) => `
+          <button type="button" class="files-side-btn ${pl.parts.join("/") === curKey ? "is-active" : ""}" data-side-idx="${idx}">
+            <span>${esc(pl.label)}</span>
+          </button>
+        `).join("");
+        filesSidebar.querySelectorAll("[data-side-idx]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const pl = SIDEBAR_PLACES[Number(btn.dataset.sideIdx)];
+            if (pl) navigateFiles(pl.parts, true);
+          });
+        });
+      }
+
+      const showHidden = Boolean(filesShowHidden && filesShowHidden.checked);
+      const q = (filesSearch ? filesSearch.value : "").trim().toLowerCase();
+      const entries = Object.entries((curNode && curNode.children) || {})
+        .filter(([name, item]) => (showHidden || (!name.startsWith(".") && !item.hidden)) && (!q || name.toLowerCase().includes(q)))
+        .sort((a, b) => (a[1].type === "dir" ? -1 : 1) - (b[1].type === "dir" ? -1 : 1) || a[0].localeCompare(b[0]));
+
+      if (filesStatusCount) filesStatusCount.textContent = `${entries.length} item${entries.length === 1 ? "" : "s"}`;
+
+      if (!entries.length) {
+        filesGrid.innerHTML = `<div style="grid-column:1/-1;padding:24px;color:#94a3b8;font-size:13px;">This folder is empty.</div>`;
+        return;
+      }
+
+      filesGrid.innerHTML = entries.map(([name, item]) => `
+        <button type="button" class="files-item ${selectedFileName === name ? "is-selected" : ""} ${item.hidden || name.startsWith(".") ? "is-hidden-entry" : ""}" data-fname="${esc(name)}" title="${esc(item.desc || name)}">
+          <span class="files-item__icon">${getFileIconSvg(item.type, name)}</span>
+          <span class="files-item__name">${esc(name)}</span>
+          <span class="files-item__meta">${esc(item.type === "dir" ? "Folder" : (item.size || ""))}</span>
+        </button>
+      `).join("");
+
+      filesGrid.querySelectorAll("[data-fname]").forEach((el) => {
+        const fname = el.dataset.fname;
+        const item = curNode.children[fname];
+        el.addEventListener("click", () => {
+          selectedFileName = fname;
+          filesGrid.querySelectorAll(".files-item").forEach((n) => n.classList.toggle("is-selected", n === el));
+          if (item && (item.type === "file" || item.type === "image")) {
+            openFileEntry(fname, item);
+          }
+        });
+        el.addEventListener("dblclick", () => {
+          if (item) openFileEntry(fname, item);
+        });
+      });
+    }
+
+    filesBackBtn?.addEventListener("click", () => {
+      if (filesHistPos > 0) {
+        filesHistPos--;
+        navigateFiles(filesHist[filesHistPos], false);
+      }
+    });
+    filesFwdBtn?.addEventListener("click", () => {
+      if (filesHistPos < filesHist.length - 1) {
+        filesHistPos++;
+        navigateFiles(filesHist[filesHistPos], false);
+      }
+    });
+    filesUpBtn?.addEventListener("click", () => {
+      if (filesPath.length > 0) navigateFiles(filesPath.slice(0, -1), true);
+    });
+    filesSearch?.addEventListener("input", renderFilesExplorer);
+    filesShowHidden?.addEventListener("change", renderFilesExplorer);
+    filesPreviewClose?.addEventListener("click", () => { if (filesPreview) filesPreview.hidden = true; });
+
+    window.__renderKurizuFiles = renderFilesExplorer;
+    renderFilesExplorer();
+  })();
 
 })();

@@ -198,6 +198,203 @@
       from { opacity: 0; }
       to   { opacity: 1; }
     }
+
+    /* Classic OMORI Black-and-White Modals (Pause Menu, Sketchbook, Laptop Journal, Basil Photo Album) */
+    .omori-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(0, 0, 0, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .omori-modal[hidden] { display: none; }
+    .omori-panel {
+      width: min(560px, 94vw);
+      max-height: 88vh;
+      overflow-y: auto;
+      background: #000;
+      border: 3px solid #fff;
+      outline: 3px solid #000;
+      padding: 14px 16px;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .omori-panel__hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid #fff;
+      padding-bottom: 6px;
+      font-size: 22px;
+      letter-spacing: 0.06em;
+    }
+    .omori-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .omori-tab {
+      flex: 1;
+      min-width: 78px;
+      background: #000;
+      color: #fff;
+      border: 2px solid #fff;
+      padding: 5px 8px;
+      font: 700 17px 'OMORI_GAME2', "Courier New", monospace;
+      cursor: pointer;
+    }
+    .omori-tab.is-active, .omori-tab:hover { background: #fff; color: #000; }
+    .omori-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+      gap: 8px;
+    }
+    .omori-card {
+      background: #09090b;
+      border: 2px solid #fff;
+      padding: 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.08s, background 0.1s;
+    }
+    .omori-card:hover { background: #1f1b2e; transform: translateY(-2px); }
+    .omori-card.is-selected { background: #fff; color: #000; }
+    .omori-polaroid {
+      background: #fff;
+      color: #111;
+      border: 2px solid #000;
+      padding: 6px 6px 12px;
+      text-align: center;
+      cursor: pointer;
+    }
+    .omori-polaroid img, .omori-polaroid canvas {
+      width: 100%;
+      height: 86px;
+      object-fit: cover;
+      display: block;
+      background: #18181b;
+      border: 1.5px solid #111;
+    }
+    .omori-polaroid span {
+      display: block;
+      margin-top: 5px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .sketch-paper {
+      background: #fff;
+      color: #111;
+      border: 3px solid #111;
+      outline: 2px solid #fff;
+      padding: 10px;
+      text-align: center;
+    }
+    #sketchCanvas {
+      width: 100%;
+      max-width: 440px;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+      image-rendering: pixelated;
+    }
+    .omori-stats-bar {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 16px;
+      padding: 6px 10px;
+      border: 1.5px solid #52525b;
+      background: #09090b;
+    }
+
+    /* Mobile / Touch Controls (auto-visible on touchscreens or toggled via PAD button) */
+    .touch-pad {
+      position: fixed;
+      inset: 0;
+      z-index: 25;
+      pointer-events: none;
+      display: none;
+    }
+    .touch-pad.is-on { display: block; }
+    @media (pointer: coarse) {
+      .touch-pad { display: block; }
+    }
+    .dpad {
+      position: fixed;
+      left: 14px;
+      bottom: 34px;
+      width: 126px;
+      height: 126px;
+      pointer-events: auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      gap: 4px;
+    }
+    .t-btn {
+      background: rgba(0, 0, 0, 0.78);
+      color: #fff;
+      border: 2px solid #fff;
+      font: 700 18px 'OMORI_GAME2', "Courier New", monospace;
+      cursor: pointer;
+      touch-action: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .t-btn:active { background: #fff; color: #000; }
+    .touch-acts {
+      position: fixed;
+      right: 14px;
+      bottom: 42px;
+      display: flex;
+      gap: 10px;
+      pointer-events: auto;
+    }
+    .touch-acts .t-btn {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      font-size: 20px;
+    }
+
+    /* Classic OMORI TAG Polaroid Splash Overlay */
+    .tag-polaroid-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 45;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.45);
+      pointer-events: auto;
+      cursor: pointer;
+    }
+    .tag-polaroid-overlay[hidden] { display: none; }
+    .tag-polaroid-card {
+      max-width: min(300px, 68vw);
+      max-height: min(365px, 76vh);
+      border: 3px solid #000;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.85), 0 0 0 2px #fff;
+      background: #fff;
+      animation: tagPolaroidPop 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .tag-polaroid-card img {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: min(358px, 74vh);
+      object-fit: contain;
+    }
+    @keyframes tagPolaroidPop {
+      0% { opacity: 0; transform: scale(0.8) rotate(-4deg); }
+      100% { opacity: 1; transform: scale(1) rotate(-1.5deg); }
+    }
   </style>
 </head>
 <body>
@@ -209,6 +406,31 @@
   <div class="mirror-overlay" id="mirrorOverlay" hidden>
     <div class="mirror-frame">
       <img id="mirrorGifImg" src="assets/pictures/mirror_wisteria.gif" alt="Mirror Reflection" onerror="this.onerror=null;this.src='assets/pictures/mirror_wisteria.png';" />
+    </div>
+  </div>
+
+  <!-- OMORI Pause Menu / Sketchbook / Laptop Journal / Basil Photo Album Modal -->
+  <div class="omori-modal" id="omoriModal" hidden>
+    <div class="omori-panel" id="omoriModalBody"></div>
+  </div>
+
+  <!-- Classic OMORI TAG Polaroid Splash Overlay -->
+  <div class="tag-polaroid-overlay" id="tagPolaroidOverlay" hidden>
+    <div class="tag-polaroid-card">
+      <img id="tagPolaroidImg" src="" alt="TAG Polaroid" />
+    </div>
+  </div>
+
+  <!-- Mobile / Touch D-Pad + Z/X Buttons -->
+  <div class="touch-pad" id="touchPad">
+    <div class="dpad">
+      <div></div><button type="button" class="t-btn" data-tkey="arrowup">▲</button><div></div>
+      <button type="button" class="t-btn" data-tkey="arrowleft">◀</button><div></div><button type="button" class="t-btn" data-tkey="arrowright">▶</button>
+      <div></div><button type="button" class="t-btn" data-tkey="arrowdown">▼</button><div></div>
+    </div>
+    <div class="touch-acts">
+      <button type="button" class="t-btn" id="touchXBtn">X</button>
+      <button type="button" class="t-btn" id="touchZBtn">Z</button>
     </div>
   </div>
 
@@ -226,12 +448,14 @@
   </div>
 
   <div class="top-controls">
+    <button type="button" class="omori-btn" id="menuBtn" title="Open OMORI Pause Menu (X)">MENU</button>
     <button type="button" class="omori-btn" id="roomJumpBtn" title="Quick travel between rooms">DOOR: NEIGHBOR'S ROOM</button>
+    <button type="button" class="omori-btn" id="padBtn" title="Toggle Touch Controls">PAD</button>
     <button type="button" class="omori-btn" id="audioBtn">MUSIC: ON</button>
   </div>
 
   <div class="controls-bar">
-    <b>WASD / ARROWS</b> MOVE &nbsp;&middot;&nbsp; <b>SHIFT</b> RUN &nbsp;&middot;&nbsp; <b>Z / ENTER / CLICK</b> INTERACT
+    <b>WASD / ARROWS</b> MOVE &nbsp;&middot;&nbsp; <b>Z / ENTER</b> INTERACT &nbsp;&middot;&nbsp; <b>X</b> MENU &nbsp;&middot;&nbsp; <b>TAB</b> TAG
   </div>
 
   <script src="assets/maps_bundle.js"></script>
@@ -251,6 +475,11 @@
     const controlsBar = document.querySelector('.controls-bar');
     const audioBtn = document.getElementById('audioBtn');
     const roomJumpBtn = document.getElementById('roomJumpBtn');
+    const menuBtn = document.getElementById('menuBtn');
+    const padBtn = document.getElementById('padBtn');
+    const touchPad = document.getElementById('touchPad');
+    const omoriModal = document.getElementById('omoriModal');
+    const omoriModalBody = document.getElementById('omoriModalBody');
     const mirrorOverlay = document.getElementById('mirrorOverlay');
     const mirrorGifImg = document.getElementById('mirrorGifImg');
 
@@ -303,6 +532,36 @@
     }
     window.addEventListener('pointerdown', unlockAudio, { once: true });
     window.addEventListener('keydown', unlockAudio, { once: true });
+
+    function stopAllOmoriAudio(resetTime = false) {
+      for (const track of Object.values(bgmTracks)) {
+        try {
+          track.pause();
+          if (resetTime) track.currentTime = 0;
+        } catch (_) {}
+      }
+      if (audioCtx && audioCtx.state === 'running') {
+        audioCtx.suspend().catch(() => {});
+      }
+    }
+
+    window.addEventListener('message', (e) => {
+      const t = e.data && e.data.type;
+      if (t === 'omori-stop-audio') {
+        stopAllOmoriAudio(true);
+      } else if (t === 'omori-pause-audio') {
+        stopAllOmoriAudio(false);
+      } else if (t === 'omori-resume-audio') {
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+        syncBgm();
+      }
+    });
+    window.addEventListener('pagehide', () => stopAllOmoriAudio(true));
+    window.addEventListener('beforeunload', () => stopAllOmoriAudio(true));
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) stopAllOmoriAudio(false);
+      else if (musicOn && audioUnlocked) syncBgm();
+    });
 
     audioBtn.addEventListener('click', () => {
       musicOn = !musicOn;
@@ -647,21 +906,60 @@
     };
     const cam = { x: player.x, y: player.y };
 
-    // Classic OMORI Caterpillar Party Train (Omori -> Aubrey -> Kel -> Hero follow Wisteria through Vast Forest!)
+    // Classic OMORI Caterpillar Party Train + TAG Leader Swap (Wisteria, Omori, Aubrey, Kel, Hero!)
     let partyFollowing = false;
-    const partyTrail = []; // [{ x, y, dir }]
-    const PARTY_FOLLOWERS = [
-      { id: 'omori',  sheet: 'DW_OMORI.png',  offset: 14 },
-      { id: 'aubrey', sheet: 'DW_AUBREY.png', offset: 28 },
-      { id: 'kel',    sheet: 'DW_KEL.png',    offset: 42 },
-      { id: 'hero',   sheet: 'DW_HERO.png',   offset: 56 },
+    let leaderId = 'wisteria';
+    const ALL_PARTY = [
+      { id: 'wisteria', name: 'WISTERIA', sheet: 'DW_WISTERIA.png', isWist: true },
+      { id: 'omori',    name: 'OMORI',    sheet: 'DW_OMORI.png' },
+      { id: 'aubrey',   name: 'AUBREY',   sheet: 'DW_AUBREY.png' },
+      { id: 'kel',      name: 'KEL',      sheet: 'DW_KEL.png' },
+      { id: 'hero',     name: 'HERO',     sheet: 'DW_HERO.png' },
     ];
+    function getPartyFollowers() {
+      const others = ALL_PARTY.filter((m) => m.id !== leaderId);
+      return others.map((m, idx) => ({ ...m, offset: (idx + 1) * 14 }));
+    }
+    const partyTrail = []; // [{ x, y, dir }]
     function resetPartyTrail(x, y, dir) {
       partyTrail.length = 0;
       const d = dir === 'up' ? 8 : (dir === 'left' ? 4 : (dir === 'right' ? 6 : 2));
       for (let i = 0; i < 64; i++) partyTrail.push({ x, y, dir: d });
     }
     resetPartyTrail(player.x, player.y, player.dir);
+
+    // Persistent Inventory (shared across Overworld, Watermelons, Pause Menu & Boss Battle!)
+    const inv = {
+      clams: 120,
+      cookies: 3,
+      orangeJoes: 2,
+      hp: 120,
+      maxHp: 120,
+      jp: 80,
+      maxJp: 80,
+      watermelonsSmashed: 0,
+    };
+
+    // Smashable Headspace Watermelons in Vast Forest & Forest Playground!
+    const WATERMELONS = [
+      { id: 'wm1', map: 'stump',      tx: 14, ty: 15, smashed: false, reward: 'cookie',    label: "MARI'S COOKIE" },
+      { id: 'wm2', map: 'stump',      tx: 6,  ty: 20, smashed: false, reward: 'clams',     label: '50 CLAMS' },
+      { id: 'wm3', map: 'playground', tx: 11, ty: 21, smashed: false, reward: 'orangejoe', label: 'ORANGE JOE' },
+      { id: 'wm4', map: 'playground', tx: 29, ty: 17, smashed: false, reward: 'cookie',    label: "MARI'S COOKIE" },
+    ];
+    function smashWatermelon(wm) {
+      if (wm.smashed) return;
+      wm.smashed = true;
+      inv.watermelonsSmashed++;
+      playBattleSe('happy', 0.65);
+      if (wm.reward === 'cookie') inv.cookies++;
+      else if (wm.reward === 'orangejoe') inv.orangeJoes++;
+      else if (wm.reward === 'clams') inv.clams += 50;
+      showDialogue([
+        { speaker: 'WATERMELON', emotion: 'HAPPY', text: `You smashed the WATERMELON! Found ${wm.label}!` },
+        { speaker: 'WISTERIA', emotion: 'ECSTATIC', text: `ooh free loot!! (${inv.watermelonsSmashed}/${WATERMELONS.length} watermelons found)` }
+      ]);
+    }
 
     const keys = {};
     let fadeAlpha = 1.0;
@@ -748,13 +1046,13 @@
       battle.enemyHp = 180;
       battle.enemyMaxHp = 180;
       battle.enemyEmo = 'ANGRY';
-      battle.playerHp = 120;
-      battle.playerMaxHp = 120;
-      battle.playerJuice = 80;
-      battle.playerMaxJuice = 80;
+      battle.playerHp = inv.hp;
+      battle.playerMaxHp = inv.maxHp;
+      battle.playerJuice = inv.jp;
+      battle.playerMaxJuice = inv.maxJp;
       battle.playerEmo = 'NEUTRAL';
-      battle.cookies = 3;
-      battle.orangeJoes = 2;
+      battle.cookies = inv.cookies;
+      battle.orangeJoes = inv.orangeJoes;
       battle.log = 'WISTERIA??? blocks your path!';
       battle.enemyShake = 0;
       battle.playerShake = 0;
@@ -1015,7 +1313,9 @@
         await runEnemyTurn();
       } else if (sub === 'cookie') {
         battle.cookies--;
+        inv.cookies = battle.cookies;
         battle.playerHp = Math.min(battle.playerMaxHp, battle.playerHp + 65);
+        inv.hp = battle.playerHp;
         playBattleAnim('heal', 76, H - 96);
         playBattleSe('heal', 0.7);
         addBattlePopup(76, 325, '+65 HEART', '#4ade80');
@@ -1024,7 +1324,9 @@
         await runEnemyTurn();
       } else if (sub === 'orangejoe') {
         battle.orangeJoes--;
+        inv.orangeJoes = battle.orangeJoes;
         battle.playerJuice = Math.min(battle.playerMaxJuice, battle.playerJuice + 45);
+        inv.jp = battle.playerJuice;
         playBattleAnim('heal', 76, H - 96);
         playBattleSe('heal', 0.7);
         addBattlePopup(76, 325, '+45 JUICE', '#38bdf8');
@@ -1323,9 +1625,10 @@
       }
     }
 
-    function showDialogue(lines, onDone = null) {
+    function showDialogue(lines, onDone = null, hidePortrait = false) {
       dlg.queue = lines.map((l) => (typeof l === 'string' ? { speaker: '', emotion: 'NEUTRAL', text: l } : l));
       dlg.onDone = onDone;
+      dlg.hidePortrait = Boolean(hidePortrait);
       dlg.active = true;
       advanceDialogueLine();
     }
@@ -1473,22 +1776,18 @@
       } else if (npc.id === 'basil') {
         showDialogue(pick([
           [
-            { speaker: 'BASIL', emotion: 'HAPPY', text: 'Oh, hi Wisteria! Mind if I take a photo of you with everyone at the playground?' },
-            { speaker: 'WISTERIA', emotion: 'ECSTATIC', text: 'yes!! wait let me fix my cat ears first~' }
+            { speaker: 'BASIL', emotion: 'HAPPY', text: 'Oh, hi Wisteria! Want to look through my PHOTO ALBUM from today?' },
+            { speaker: 'WISTERIA', emotion: 'ECSTATIC', text: 'yes!! let me see all the Polaroids~' }
           ],
           [
-            { speaker: 'BASIL', emotion: 'HAPPY', text: 'I love how peaceful it is here by MARI\'s picnic blanket. Want to see my flower crown?' },
+            { speaker: 'BASIL', emotion: 'HAPPY', text: 'I love how peaceful it is here by MARI\'s picnic blanket. Let\'s check my photo album!' },
             { speaker: 'WISTERIA', emotion: 'HAPPY', text: 'ooh it matches my purple hair so well!!' }
           ],
           [
-            { speaker: 'BASIL', emotion: 'HAPPY', text: 'Did you know wisteria flowers symbolize good luck and new friendships? That totally fits you!' },
+            { speaker: 'BASIL', emotion: 'HAPPY', text: 'Did you know wisteria flowers symbolize good luck and new friendships? Here, take a peek at my album!' },
             { speaker: 'WISTERIA', emotion: 'ECSTATIC', text: 'aww basil!! stop, you\'re gonna make me actually be nice today~' }
           ],
-          [
-            { speaker: 'BASIL', emotion: 'HAPPY', text: 'Let\'s make lots of good memories here so I can put them in my photo album!' },
-            { speaker: 'WISTERIA', emotion: 'HAPPY', text: 'deal!! just make sure you get my good side.' }
-          ],
-        ]));
+        ]), () => openPhotoAlbumModal());
       } else if (npc.id === 'aubrey') {
         showDialogue(pick([
           [
@@ -1575,7 +1874,7 @@
             { speaker: 'SPROUT MOLE', emotion: 'HAPPY', text: 'Squeak squeak! Have you seen SWEETHEART?! ...Wait, you have purple hair too! Close enough!' },
             { speaker: 'WISTERIA', emotion: 'SMUG', text: 'hehe, i\'ll take that as a compliment~' }
           ],
-        ]));
+        ]), null, true);
       } else if (npc.id === 'berly') {
         showDialogue(pick([
           [
@@ -1585,7 +1884,7 @@
           [
             { speaker: 'BERLY', emotion: 'HAPPY', text: 'If you see VAN, tell him we\'re starting another match soon!' }
           ],
-        ]));
+        ]), null, true);
       } else if (npc.id === 'boss') {
         showDialogue(pick([
           [
@@ -1594,7 +1893,7 @@
           [
             { speaker: 'BOSS', emotion: 'SMUG', text: 'Don\'t mess with me, cat-ears! ...Unless you brought snacks from MARI\'s picnic.' }
           ],
-        ]));
+        ]), null, true);
       } else {
         showDialogue(pick([
           [
@@ -1604,7 +1903,7 @@
           [
             { speaker: npc.id.toUpperCase(), emotion: 'HAPPY', text: 'The swings and monkey bars are extra fun when everyone visits!' }
           ],
-        ]));
+        ]), null, true);
       }
     }
 
@@ -1623,9 +1922,8 @@
           id: 'laptop', tx: 27, ty: 26, solid: true,
           interact() {
             showDialogue([
-              { speaker: 'LAPTOP', emotion: 'SMUG', text: 'The laptop is warm. A terminal tab is open to kurizu://desktop.' },
-              { speaker: 'WISTERIA', emotion: 'SMUG', text: 'hehe, even in WHITE SPACE i still have root access to your PC~' }
-            ]);
+              { speaker: 'LAPTOP', emotion: 'SMUG', text: 'The laptop is warm. Opening WISTERIA\'s WHITE SPACE journal...' }
+            ], () => openLaptopModal());
           }
         },
         {
@@ -1642,9 +1940,8 @@
           id: 'sketchbook', tx: 29, ty: 26, solid: true,
           interact() {
             showDialogue([
-              { speaker: 'SKETCHBOOK', emotion: 'HAPPY', text: 'A sketchbook filled with shaky black-ink drawings... and a sticky note!' },
-              { speaker: 'WISTERIA', emotion: 'HAPPY', text: '"OMOCAT x KURIZU collab! Welcome to WHITE SPACE & NEIGHBOR\'S ROOM~"' }
-            ]);
+              { speaker: 'SKETCHBOOK', emotion: 'HAPPY', text: 'You flip open the WHITE SPACE sketchbook...' }
+            ], () => openSketchbookModal());
           }
         },
         {
@@ -1730,6 +2027,8 @@
           id: 'picnic_basket', tx: 13, ty: 17, solid: true,
           interact() {
             sfx.purr();
+            inv.hp = inv.maxHp;
+            inv.jp = inv.maxJp;
             showDialogue([
               { speaker: 'PICNIC BASKET', emotion: 'HAPPY', text: 'A cozy picnic basket filled with fresh fruit, sandwiches, and warm cookies!' },
               { speaker: 'WISTERIA', emotion: 'VICTORY', text: 'Wisteria\'s HEART and JUICE are fully restored!!' }
@@ -1774,7 +2073,7 @@
       } else {
         // Allow stepping onto exit portal tiles cleanly!
         if (currentMap === 'neighbors_room' && tx === 15 && ty === 23) return false;
-        if (currentMap === 'neighbors_room' && tx >= 18 && tx <= 20 && ty >= 10 && ty <= 13) return false;
+        if (currentMap === 'neighbors_room' && tx >= 19 && tx <= 20 && ty >= 10 && ty <= 15) return false;
         if (currentMap === 'stump' && tx === 10 && ty === 14) return false;
         if (currentMap === 'playground' && tx >= 20 && tx <= 22 && ty >= 6 && ty <= 8) return false;
         const colLayer = md.layers.find((l) => l.name === 'COLLISION' && l.type === 'tilelayer');
@@ -1880,6 +2179,16 @@
         const score = Math.min(dFront, dSelf + 4);
         if (score < bestScore) { bestScore = score; best = { interact: () => talkToNpc(npc) }; }
       }
+      for (const wm of WATERMELONS) {
+        if (!wm.smashed && wm.map === currentMap) {
+          const ex = wm.tx * TILE + 16;
+          const ey = wm.ty * TILE + 16;
+          const dFront = Math.hypot(ex - fx, ey - fy);
+          const dSelf = Math.hypot(ex - player.x, ey - player.y);
+          const score = Math.min(dFront, dSelf + 4);
+          if (score < bestScore) { bestScore = score; best = { interact: () => smashWatermelon(wm) }; }
+        }
+      }
       for (const ev of (INTERACTABLES[currentMap] || [])) {
         const ex = ev.tx * TILE + 16;
         const ey = ev.ty * TILE + 16;
@@ -1912,11 +2221,328 @@
 
     window.addEventListener('keydown', (e) => {
       const k = e.key.toLowerCase();
+      if (k === 'escape' || k === 'x') {
+        e.preventDefault();
+        if (!omoriModal.hidden) closeOmoriModal();
+        else if (!battle.active && !dlg.active) openPauseMenu('tag');
+        return;
+      }
+      if (k === 'tab') {
+        e.preventDefault();
+        if (!battle.active && !dlg.active) {
+          if (!omoriModal.hidden) closeOmoriModal();
+          else openPauseMenu('tag');
+        }
+        return;
+      }
+      if (!omoriModal.hidden) return;
       if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' ', 'z', 'e', 'enter'].includes(k)) e.preventDefault();
       if ((k === 'z' || k === 'e' || k === 'enter' || k === ' ') && !keys[k]) tryInteract();
       keys[k] = true;
     });
     window.addEventListener('keyup', (e) => { keys[e.key.toLowerCase()] = false; });
+
+    /* ============================================================
+       MODALS: PAUSE MENU (TAG/POCKET/ALBUM/INFO), SKETCHBOOK, LAPTOP & BASIL PHOTO ALBUM
+       ============================================================ */
+    function closeOmoriModal() {
+      omoriModal.hidden = true;
+      omoriModalBody.innerHTML = '';
+      playBattleSe('cursor', 0.5);
+    }
+    omoriModal.addEventListener('click', (e) => {
+      if (e.target === omoriModal) closeOmoriModal();
+    });
+    menuBtn.addEventListener('click', () => {
+      if (battle.active || dlg.active) return;
+      if (!omoriModal.hidden) closeOmoriModal();
+      else openPauseMenu('tag');
+    });
+    padBtn.addEventListener('click', () => {
+      touchPad.classList.toggle('is-on');
+      playBattleSe('cursor', 0.5);
+    });
+
+    // Touch D-Pad & Z/X button bindings
+    touchPad.querySelectorAll('[data-tkey]').forEach((btn) => {
+      const tk = btn.dataset.tkey;
+      const down = (ev) => { ev.preventDefault(); unlockAudio(); keys[tk] = true; };
+      const up = (ev) => { ev.preventDefault(); keys[tk] = false; };
+      btn.addEventListener('pointerdown', down);
+      btn.addEventListener('pointerup', up);
+      btn.addEventListener('pointerleave', up);
+      btn.addEventListener('pointercancel', up);
+    });
+    document.getElementById('touchZBtn').addEventListener('pointerdown', (e) => {
+      e.preventDefault(); unlockAudio(); tryInteract();
+    });
+    document.getElementById('touchXBtn').addEventListener('pointerdown', (e) => {
+      e.preventDefault(); unlockAudio();
+      if (!omoriModal.hidden) closeOmoriModal();
+      else if (!battle.active && !dlg.active) openPauseMenu('tag');
+    });
+
+    const tagPolaroidOverlay = document.getElementById('tagPolaroidOverlay');
+    const tagPolaroidImg = document.getElementById('tagPolaroidImg');
+    let tagPolaroidTimer = null;
+
+    const TAG_POLAROIDS = {
+      'hero->wisteria': 'assets/pictures/tags/hero_wisteria.jpg',
+      'kel->wisteria': 'assets/pictures/tags/kel_wisteria.jpg',
+      'omori->wisteria': 'assets/pictures/tags/omori_wisteria.jpg',
+      'aubrey->wisteria': 'assets/pictures/tags/aubrey_wisteria.jpg',
+      'wisteria->omori': 'assets/pictures/tags/wisteria_omori.jpg',
+      'wisteria->hero': 'assets/pictures/tags/wisteria_hero.jpg',
+      'wisteria->kel': 'assets/pictures/tags/kel_wisteria.jpg',
+      'wisteria->aubrey': 'assets/pictures/tags/wisteria_aubrey.jpg',
+      'omori->aubrey': 'assets/pictures/tags/DW_T_OMORIAUBREY.png',
+      'omori->kel': 'assets/pictures/tags/DW_T_OMORIKEL.png',
+      'omori->hero': 'assets/pictures/tags/DW_T_OMORIHERO.png',
+      'aubrey->omori': 'assets/pictures/tags/DW_T_AUBREYOMORI.png',
+      'aubrey->kel': 'assets/pictures/tags/DW_T_AUBREYKEL.png',
+      'aubrey->hero': 'assets/pictures/tags/DW_T_AUBREYHERO.png',
+      'kel->omori': 'assets/pictures/tags/DW_T_KELOMORI.png',
+      'kel->aubrey': 'assets/pictures/tags/DW_T_KELAUBREY.png',
+      'kel->hero': 'assets/pictures/tags/DW_T_KELHERO.png',
+      'hero->omori': 'assets/pictures/tags/DW_T_HEROOMORI.png',
+      'hero->aubrey': 'assets/pictures/tags/DW_T_HEROAUBREY.png',
+      'hero->kel': 'assets/pictures/tags/DW_T_HEROKEL.png',
+    };
+
+    function hideTagPolaroid() {
+      if (tagPolaroidTimer) { clearTimeout(tagPolaroidTimer); tagPolaroidTimer = null; }
+      if (tagPolaroidOverlay) tagPolaroidOverlay.hidden = true;
+    }
+    tagPolaroidOverlay?.addEventListener('click', hideTagPolaroid);
+
+    function showTagPolaroid(fromId, toId) {
+      const src = TAG_POLAROIDS[`${fromId}->${toId}`];
+      if (!src || !tagPolaroidOverlay || !tagPolaroidImg) return;
+      hideTagPolaroid();
+      tagPolaroidImg.src = src;
+      tagPolaroidOverlay.hidden = false;
+      tagPolaroidTimer = setTimeout(hideTagPolaroid, 1650);
+    }
+
+    function setPartyLeader(id) {
+      const prevId = leaderId;
+      leaderId = id;
+      playBattleSe('happy', 0.65);
+      fadeAlpha = 0.45;
+      fadeDir = -1;
+      closeOmoriModal();
+      if (prevId !== id) showTagPolaroid(prevId, id);
+    }
+
+    function openPauseMenu(activeTab = 'tag') {
+      playBattleSe('cursor', 0.55);
+      omoriModal.hidden = false;
+      const tabBtn = (id, label) => `<button type="button" class="omori-tab ${activeTab === id ? 'is-active' : ''}" data-mtab="${id}">${label}</button>`;
+      let content = '';
+      if (activeTab === 'tag') {
+        content = `
+          <div style="font-size:17px;color:#d4d4d8;">Choose who leads the party! (Works in all rooms &amp; caterpillar train)</div>
+          <div class="omori-grid">
+            ${ALL_PARTY.map((m) => `
+              <button type="button" class="omori-card ${leaderId === m.id ? 'is-selected' : ''}" data-tag="${m.id}" style="font:700 18px 'OMORI_GAME2',monospace;color:${leaderId === m.id ? '#000' : '#fff'};">
+                <div>${m.name}</div>
+                <div style="font-size:13px;opacity:0.75;">${leaderId === m.id ? '★ LEADER' : 'TAG IN'}</div>
+              </button>
+            `).join('')}
+          </div>
+        `;
+      } else if (activeTab === 'pocket') {
+        content = `
+          <div style="font-size:17px;color:#d4d4d8;">Eat snacks to heal outside battle, or save them for WISTERIA???!</div>
+          <div class="omori-grid">
+            <button type="button" class="omori-card" data-eat="cookie" ${inv.cookies <= 0 ? 'disabled' : ''} style="font:700 17px 'OMORI_GAME2',monospace;color:#fff;">
+              <div>MARI'S COOKIE ×${inv.cookies}</div>
+              <div style="font-size:14px;color:#4ade80;">+65 HEART</div>
+            </button>
+            <button type="button" class="omori-card" data-eat="orangejoe" ${inv.orangeJoes <= 0 ? 'disabled' : ''} style="font:700 17px 'OMORI_GAME2',monospace;color:#fff;">
+              <div>ORANGE JOE ×${inv.orangeJoes}</div>
+              <div style="font-size:14px;color:#38bdf8;">+45 JUICE</div>
+            </button>
+          </div>
+        `;
+      } else if (activeTab === 'album') {
+        openPhotoAlbumModal();
+        return;
+      } else {
+        content = `
+          <div style="font-size:17px;line-height:1.45;color:#e4e4e7;">
+            <b>OMORI × WISTERIA EASTER EGG</b><br/>
+            • Explore <b>WHITE SPACE</b>, <b>NEIGHBOR'S ROOM</b>, <b>VAST FOREST</b> &amp; <b>FOREST PLAYGROUND</b>.<br/>
+            • Smash hidden <b>WATERMELONS</b> for snacks &amp; CLAMS.<br/>
+            • Try walking past the outer border to challenge <b>WISTERIA???</b>.<br/>
+            • Press <b>TAB</b> to TAG leaders, <b>X</b> for Menu, or <b>PAD</b> for touch controls.
+          </div>
+        `;
+      }
+
+      omoriModalBody.innerHTML = `
+        <div class="omori-panel__hdr">
+          <span>OMORI MENU</span>
+          <button type="button" class="omori-btn" id="closeModalBtn">CLOSE (X)</button>
+        </div>
+        <div class="omori-tabs">
+          ${tabBtn('tag', 'TAG')}
+          ${tabBtn('pocket', 'POCKET')}
+          ${tabBtn('album', 'ALBUM')}
+          ${tabBtn('info', 'INFO')}
+        </div>
+        <div class="omori-stats-bar">
+          <span>LEADER: <b>${leaderId.toUpperCase()}</b></span>
+          <span style="color:#f87171;">HEART: ${inv.hp}/${inv.maxHp}</span>
+          <span style="color:#38bdf8;">JUICE: ${inv.jp}/${inv.maxJp}</span>
+          <span style="color:#fde047;">CLAMS: ${inv.clams}</span>
+          <span style="color:#4ade80;">MELONS: ${inv.watermelonsSmashed}/${WATERMELONS.length}</span>
+        </div>
+        ${content}
+      `;
+      omoriModalBody.querySelector('#closeModalBtn')?.addEventListener('click', closeOmoriModal);
+      omoriModalBody.querySelectorAll('[data-mtab]').forEach((b) => b.addEventListener('click', () => openPauseMenu(b.dataset.mtab)));
+      omoriModalBody.querySelectorAll('[data-tag]').forEach((b) => b.addEventListener('click', () => setPartyLeader(b.dataset.tag)));
+      omoriModalBody.querySelectorAll('[data-eat]').forEach((b) => b.addEventListener('click', () => {
+        if (b.dataset.eat === 'cookie' && inv.cookies > 0) {
+          inv.cookies--; inv.hp = Math.min(inv.maxHp, inv.hp + 65); playBattleSe('heal', 0.65); openPauseMenu('pocket');
+        } else if (b.dataset.eat === 'orangejoe' && inv.orangeJoes > 0) {
+          inv.orangeJoes--; inv.jp = Math.min(inv.maxJp, inv.jp + 45); playBattleSe('heal', 0.65); openPauseMenu('pocket');
+        }
+      }));
+    }
+
+    // #2A: Interactive White Space Sketchbook Flipbook (4 hand-drawn sketchy pages!)
+    let sketchPage = 0;
+    const SKETCH_PAGES = [
+      { title: 'PAGE 1 / 4 — WISTERIA DOODLE', caption: '"hi!! i drew myself in WHITE SPACE~"' },
+      { title: 'PAGE 2 / 4 — MEWO', caption: '"waiting for something to happen?"' },
+      { title: 'PAGE 3 / 4 — HEADSPACE SQUAD', caption: '"OMOCAT × KURIZU collab dream team!"' },
+      { title: 'PAGE 4 / 4 — WARNING', caption: '"DO NOT WALK PAST THE PLAYGROUND BORDER. SHE IS WATCHING."' },
+    ];
+    function drawSketchPage(pageIdx) {
+      const cvs = document.getElementById('sketchCanvas');
+      if (!cvs) return;
+      const g = cvs.getContext('2d');
+      g.fillStyle = '#ffffff';
+      g.fillRect(0, 0, cvs.width, cvs.height);
+      g.strokeStyle = '#111111';
+      g.lineWidth = 2.5;
+      g.strokeRect(8, 8, cvs.width - 16, cvs.height - 16);
+      if (pageIdx === 0 && images['face_WISTERIA_alpha']) {
+        g.drawImage(images['face_WISTERIA_alpha'], 0, 93, 93, 93, 132, 22, 176, 176);
+      } else if (pageIdx === 1 && images['DW_OBJECTS_WSNB.png']) {
+        g.imageSmoothingEnabled = false;
+        g.drawImage(images['DW_OBJECTS_WSNB.png'], 7 * 32, 32, 32, 32, 148, 36, 144, 144);
+      } else if (pageIdx === 2 && images['mirror_wisteria']) {
+        g.drawImage(images['mirror_wisteria'], 40, 14, 360, 192);
+      } else if (pageIdx === 3 && images['evil_wisteria.png']) {
+        g.fillStyle = '#18040a';
+        g.fillRect(10, 10, cvs.width - 20, cvs.height - 20);
+        g.drawImage(images['evil_wisteria.png'], 140, 10, 162, 198);
+      }
+    }
+    function openSketchbookModal() {
+      playBattleSe('cursor', 0.55);
+      omoriModal.hidden = false;
+      const p = SKETCH_PAGES[sketchPage];
+      omoriModalBody.innerHTML = `
+        <div class="omori-panel__hdr">
+          <span>SKETCHBOOK</span>
+          <button type="button" class="omori-btn" id="closeModalBtn">CLOSE</button>
+        </div>
+        <div class="sketch-paper">
+          <div style="font-size:16px;font-weight:700;margin-bottom:6px;">${p.title}</div>
+          <canvas id="sketchCanvas" width="440" height="218"></canvas>
+          <div style="font-size:17px;margin-top:8px;">${p.caption}</div>
+        </div>
+        <div style="display:flex;justify-content:space-between;gap:8px;">
+          <button type="button" class="omori-btn" id="skPrevBtn">◀ PREV PAGE</button>
+          <button type="button" class="omori-btn" id="skNextBtn">NEXT PAGE ▶</button>
+        </div>
+      `;
+      drawSketchPage(sketchPage);
+      omoriModalBody.querySelector('#closeModalBtn').addEventListener('click', closeOmoriModal);
+      omoriModalBody.querySelector('#skPrevBtn').addEventListener('click', () => { sketchPage = (sketchPage + SKETCH_PAGES.length - 1) % SKETCH_PAGES.length; openSketchbookModal(); });
+      omoriModalBody.querySelector('#skNextBtn').addEventListener('click', () => { sketchPage = (sketchPage + 1) % SKETCH_PAGES.length; openSketchbookModal(); });
+    }
+
+    // #2B: Interactive White Space Laptop Terminal / Journal
+    const LAPTOP_LOGS = [
+      { id: '01', name: 'ENTRY_01.TXT', body: 'kurizu://white-space — logged in as WISTERIA.EXE. Everything is super quiet here. Found a white door casting a faint shadow.' },
+      { id: '02', name: 'ENTRY_02.TXT', body: 'Met OMORI, AUBREY, KEL, HERO, BASIL, and MARI! Mari\'s picnic cookies heal way better than my desktop RAM cookies.' },
+      { id: '03', name: 'ENTRY_03.TXT', body: 'WARNING: Another version of me is blocking the outer exits of VAST FOREST and PLAYGROUND. If you defeat her... she will NOT succumb.' },
+    ];
+    function openLaptopModal(idx = 0) {
+      playBattleSe('cursor', 0.55);
+      omoriModal.hidden = false;
+      const cur = LAPTOP_LOGS[idx];
+      omoriModalBody.innerHTML = `
+        <div class="omori-panel__hdr">
+          <span>WISTERIA'S LAPTOP</span>
+          <button type="button" class="omori-btn" id="closeModalBtn">LOG OFF</button>
+        </div>
+        <div class="omori-tabs">
+          ${LAPTOP_LOGS.map((l, i) => `<button type="button" class="omori-tab ${i === idx ? 'is-active' : ''}" data-log="${i}">${l.name}</button>`).join('')}
+        </div>
+        <div style="border:2px solid #fff;padding:14px;min-height:110px;font-size:19px;line-height:1.45;background:#09090b;">
+          &gt; ${cur.body}<span style="opacity:0.7;">_</span>
+        </div>
+      `;
+      omoriModalBody.querySelector('#closeModalBtn').addEventListener('click', closeOmoriModal);
+      omoriModalBody.querySelectorAll('[data-log]').forEach((b) => b.addEventListener('click', () => openLaptopModal(Number(b.dataset.log))));
+    }
+
+    // #3B: Basil's Clickable Polaroid Photo Album (All 13 Headspace Polaroids + Wisteria Mirror Photo!)
+    const ALBUM_PHOTOS = [
+      { title: '01 — FLOWER CROWNS', src: 'assets/pictures/album_01.png', caption: 'BASIL: "MARI is teaching everyone how to make flower crowns today! OMORI and KEL are holding MARI\'s example... So pretty..."' },
+      { title: '02 — FLOWER CROWN TRIO', src: 'assets/pictures/album_02.png', caption: 'BASIL: "OMORI and KEL gave up and ran off, but AUBREY and I got the hang of it really fast! Everyone thinks a flower crown really suits me."' },
+      { title: '03 — HERO\'S PERSISTENCE', src: 'assets/pictures/album_03.png', caption: 'BASIL: "HERO\'s still making his flower crown. It\'s taking him a little while, but he\'s getting it... You have to admire his persistence."' },
+      { title: '04 — WATERMELON TIME', src: 'assets/pictures/album_04.png', caption: 'BASIL: "Everyone\'s eating watermelons... So juicy! AUBREY has some seeds on her face. Maybe someone should tell her."' },
+      { title: '05 — HEADSPACE GROUP PHOTO', src: 'assets/pictures/album_05.png', caption: 'BASIL: "Everyone gathered together for a photo! Even OMORI stayed still for this one."' },
+      { title: '06 — KEL\'S FAVORITE MILK', src: 'assets/pictures/album_06.png', caption: 'BASIL: "KEL drinking a bottle of MILK, his favorite! Shouldn\'t get too close or he might get my camera wet..."' },
+      { title: '07 — READING UNDER THE TREE', src: 'assets/pictures/album_07.png', caption: 'BASIL: "Me showing OMORI a book I\'ve been reading. MARI stole my camera... I didn\'t even notice this being taken!"' },
+      { title: '08 — BROTHERLY LOVE', src: 'assets/pictures/album_08.png', caption: 'BASIL: "HERO leaning in for a smooch! KEL looks so annoyed... Ah, brotherly love..."' },
+      { title: '09 — PICNIC SAY CHEESE!', src: 'assets/pictures/album_09.png', caption: 'BASIL: "We\'re having a picnic today! MARI wanted to take a picture of everyone. Say cheese!"' },
+      { title: '10 — SLEEPY AFTERNOON', src: 'assets/pictures/album_10.png', caption: 'BASIL: "After eating, everyone fell asleep, except HERO and MARI. I\'m getting kind of sleepy too..."' },
+      { title: '11 — KEL\'S ACCIDENTAL SELFIE', src: 'assets/pictures/album_11.png', caption: 'BASIL: "KEL touched my camera and took a picture of himself on accident... or at least that\'s what he says..."' },
+      { title: '12 — FEET IN A CIRCLE', src: 'assets/pictures/album_12.png', caption: 'BASIL: "All of our feet in a circle! Can you guess whose feet are whose?"' },
+      { title: '13 — BLURRY MEMORY', src: 'assets/pictures/album_13.png', caption: 'BASIL: "This one came out a little blurry... Wait, why does it feel so nostalgic?"' },
+      { title: '14 — WISTERIA MIRROR PHOTO', src: 'assets/pictures/mirror_wisteria.gif', caption: 'BASIL: "And my newest favorite! Everyone smiled warmly right behind Wisteria!"' },
+    ];
+    function openPhotoAlbumModal(selectedIdx = 0) {
+      playBattleSe('cursor', 0.55);
+      omoriModal.hidden = false;
+      const sel = ALBUM_PHOTOS[selectedIdx];
+      omoriModalBody.innerHTML = `
+        <div class="omori-panel__hdr">
+          <span>BASIL'S PHOTO ALBUM (${selectedIdx + 1}/${ALBUM_PHOTOS.length})</span>
+          <button type="button" class="omori-btn" id="closeModalBtn">CLOSE</button>
+        </div>
+        <div style="display:flex;gap:12px;align-items:center;background:#09090b;border:2px solid #fff;padding:10px;">
+          <img src="${sel.src}" alt="${sel.title}" style="width:154px;height:184px;object-fit:contain;flex-shrink:0;background:#111;border:2px solid #fff;" />
+          <div style="display:flex;flex-direction:column;gap:8px;flex:1;min-width:0;">
+            <div style="font-size:20px;font-weight:700;color:#fde047;">${sel.title}</div>
+            <div style="font-size:17px;line-height:1.35;color:#e4e4e7;">${sel.caption}</div>
+            <div style="display:flex;gap:8px;margin-top:auto;">
+              <button type="button" class="omori-btn" id="albPrevBtn">◀ PREV</button>
+              <button type="button" class="omori-btn" id="albNextBtn">NEXT ▶</button>
+            </div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;max-height:164px;overflow-y:auto;padding-right:2px;">
+          ${ALBUM_PHOTOS.map((ph, i) => `
+            <div data-pidx="${i}" title="${ph.title}" style="cursor:pointer;background:#fff;padding:2px;border:2px solid ${i === selectedIdx ? '#facc15' : '#000'};box-shadow:${i === selectedIdx ? '0 0 0 2px #facc15' : 'none'};">
+              <img src="${ph.src}" alt="${ph.title}" style="width:100%;height:68px;object-fit:cover;display:block;" />
+            </div>
+          `).join('')}
+        </div>
+      `;
+      omoriModalBody.querySelector('#closeModalBtn').addEventListener('click', closeOmoriModal);
+      omoriModalBody.querySelector('#albPrevBtn').addEventListener('click', () => openPhotoAlbumModal((selectedIdx + ALBUM_PHOTOS.length - 1) % ALBUM_PHOTOS.length));
+      omoriModalBody.querySelector('#albNextBtn').addEventListener('click', () => openPhotoAlbumModal((selectedIdx + 1) % ALBUM_PHOTOS.length));
+      omoriModalBody.querySelectorAll('[data-pidx]').forEach((el) => el.addEventListener('click', () => openPhotoAlbumModal(Number(el.dataset.pidx))));
+    }
 
     canvas.addEventListener('pointerdown', (e) => {
       window.focus();
@@ -1931,6 +2557,17 @@
           sfx.blip(580);
           talkToNpc(npc);
           return;
+        }
+      }
+      for (const wm of WATERMELONS) {
+        if (!wm.smashed && wm.map === currentMap) {
+          const ex = wm.tx * TILE + 16;
+          const ey = wm.ty * TILE + 16;
+          if (Math.hypot(ex - wx, ey - wy) < 34) {
+            sfx.blip(580);
+            smashWatermelon(wm);
+            return;
+          }
         }
       }
       for (const ev of (INTERACTABLES[currentMap] || [])) {
@@ -1986,20 +2623,88 @@
       ctx.restore();
     }
 
+    const NPC_SPRITE_PORTRAITS = {
+      'BERLY':       { sheet: 'DW_NPC_3.png',           charIdx: 0, row: 0, col: 1, headFrac: 0.78 },
+      'NEB':         { sheet: 'DW_NPC_PLAYGROUND.png',  charIdx: 5, row: 0, col: 1, headFrac: 0.78 },
+      'BUN':         { sheet: 'DW_NPC_PLAYGROUND.png',  charIdx: 3, row: 0, col: 1, headFrac: 0.78 },
+      'HAPPY':       { sheet: 'DW_NPC_PLAYGROUND.png',  charIdx: 0, row: 0, col: 1, headFrac: 0.78 },
+      'LADAO':       { sheet: 'DW_Playground_NPCs.png', charIdx: 4, row: 0, col: 0, headFrac: 0.78 },
+      'BOSS':        { sheet: 'DW_BOSS.png',            charIdx: 1, row: 0, col: 1, headFrac: 0.78 },
+      'SPROUT MOLE': { sheet: 'DW_SPRM_1.png',          charIdx: 0, row: 0, col: 1, headFrac: 0.92 },
+      'MEWO':        { sheet: 'DW_OBJECTS_WSNB.png',    charIdx: 2, row: 1, col: 1, headFrac: 0.95 },
+      'WATERMELON':  { sheet: 'DW_IMPORTANTOBJ_2.png',  charIdx: 0, row: 0, col: 0, headFrac: 0.95 },
+    };
+
+    function shouldShowDialoguePortrait(speaker) {
+      if (!speaker || dlg.hidePortrait) return false;
+      const s = speaker.toUpperCase();
+      return (
+        s === 'WISTERIA' || s === 'WISTERIA???' ||
+        s === 'OMORI' || s === 'AUBREY' || s === 'KEL' || s === 'HERO' ||
+        s === 'MARI' || s === 'BASIL'
+      );
+    }
+
     function drawSketchyPortrait(x, y, size, emotion, boil) {
       // Exact authentic OMORI full-bleed portrait box (black bg + crisp thick white frame, just like reference!)
       drawOmoriBox(x, y, size, size);
 
-      const faceKey = dlg.speaker === 'AUBREY' ? 'face_AUBREY'
-        : dlg.speaker === 'KEL' ? 'face_KEL'
-        : dlg.speaker === 'HERO' ? 'face_HERO'
-        : dlg.speaker === 'OMORI' ? 'face_OMORI'
-        : dlg.speaker === 'MARI' ? 'face_MARI'
-        : dlg.speaker === 'BASIL' ? 'face_BASIL'
-        : 'face_WISTERIA';
-
+      const spk = (dlg.speaker || '').toUpperCase();
       const pad = 6;
       const inner = size - pad * 2;
+
+      // Evil Wisteria custom head portrait crop!
+      if (spk === 'WISTERIA???' && images['evil_wisteria.png']) {
+        const img = images['evil_wisteria.png'];
+        ctx.save();
+        ctx.fillStyle = '#18040a';
+        ctx.fillRect(x + pad, y + pad, inner, inner);
+        ctx.imageSmoothingEnabled = true;
+        const sw = Math.round(img.width * 0.56);
+        const sh = Math.round(img.height * 0.48);
+        const sx = Math.round((img.width - sw) / 2);
+        const sy = Math.round(img.height * 0.04);
+        ctx.drawImage(img, sx, sy, sw, sh, x + pad, y + pad, inner, inner);
+        ctx.restore();
+        return;
+      }
+
+      // Side NPCs (Berly, Boss, Sprout Mole, Ladao, Neb, Bun, Happy, Mewo, Watermelon) -> crisp zoomed pixel-art head!
+      const npcPort = NPC_SPRITE_PORTRAITS[spk];
+      if (npcPort && images[npcPort.sheet]) {
+        const img = images[npcPort.sheet];
+        const cellW = Math.floor(img.width / 12);
+        const cellH = Math.floor(img.height / 8);
+        const bx = (npcPort.charIdx % 4) * 3;
+        const by = Math.floor(npcPort.charIdx / 4) * 4;
+        const sx = (bx + (npcPort.col ?? 1)) * cellW;
+        const sy = (by + (npcPort.row ?? 0)) * cellH;
+        const cropH = Math.max(16, Math.round(cellH * (npcPort.headFrac || 0.78)));
+        // Subtle Headspace purple-black backdrop inside portrait box
+        const grad = ctx.createLinearGradient(0, y + pad, 0, y + pad + inner);
+        grad.addColorStop(0, '#09090b');
+        grad.addColorStop(1, '#2e1065');
+        ctx.save();
+        ctx.fillStyle = grad;
+        ctx.fillRect(x + pad, y + pad, inner, inner);
+        ctx.imageSmoothingEnabled = false;
+        const drawSize = inner - 12;
+        const dw = Math.round(drawSize * (cellW / cropH));
+        const dh = drawSize;
+        const dx = Math.round(x + pad + (inner - dw) / 2);
+        const dy = Math.round(y + pad + (inner - dh) / 2 + (boil % 2));
+        ctx.drawImage(img, sx, sy, cellW, cropH, dx, dy, dw, dh);
+        ctx.restore();
+        return;
+      }
+
+      const faceKey = spk === 'AUBREY' ? 'face_AUBREY'
+        : spk === 'KEL' ? 'face_KEL'
+        : spk === 'HERO' ? 'face_HERO'
+        : spk === 'OMORI' ? 'face_OMORI'
+        : spk === 'MARI' ? 'face_MARI'
+        : spk === 'BASIL' ? 'face_BASIL'
+        : 'face_WISTERIA';
       if (faceKey === 'face_WISTERIA' && images['face_WISTERIA']) {
         const img = images['face_WISTERIA'];
         const cw = img.width / 3;
@@ -2058,8 +2763,8 @@
         const boxW = W - 24;
         const boxH = 116;
 
-        // Large authentic OMORI Portrait Box (hidden during full-screen Mirror reflection so the whole group shines!)
-        if (!mirrorActive) {
+        // Large authentic OMORI Portrait Box (hidden during full-screen Mirror reflection or pure object narration)
+        if (!mirrorActive && shouldShowDialoguePortrait(dlg.speaker)) {
           const portSize = 124;
           drawSketchyPortrait(boxX + boxW - portSize, boxY - portSize - 6, portSize, dlg.emotion, boil);
         }
@@ -2132,6 +2837,17 @@
       ctx.ellipse(player.x, player.y + 4, 10, 4, 0, 0, Math.PI * 2);
       ctx.fill();
 
+      // Support TAG leader swap (Wisteria, Omori, Aubrey, Kel, Hero)!
+      if (leaderId !== 'wisteria') {
+        const ldr = ALL_PARTY.find((m) => m.id === leaderId);
+        if (ldr) {
+          const dNum = player.dir === 'up' ? 8 : (player.dir === 'left' ? 4 : (player.dir === 'right' ? 6 : 2));
+          const ptn = player.moving ? ([0, 1, 2, 1][Math.floor(player.walkT * 8) % 4]) : 1;
+          drawRpgChar(ldr.sheet, 0, dNum, ptn, player.x, player.y + 10);
+          return;
+        }
+      }
+
       const wImg = images['DW_WISTERIA.png'];
       if (wImg) {
         const cw = Math.floor(wImg.width / 8);  // 128
@@ -2190,7 +2906,7 @@
       if (evilGuardState.cooldown > 0) evilGuardState.cooldown = Math.max(0, evilGuardState.cooldown - dt);
 
       // Movement
-      if (!dlg.active && !pendingTransition) {
+      if (!dlg.active && !pendingTransition && omoriModal.hidden) {
         let vx = 0, vy = 0;
         if (keys['arrowup'] || keys['w']) vy -= 1;
         if (keys['arrowdown'] || keys['s']) vy += 1;
@@ -2392,15 +3108,32 @@
             drawRpgChar(npc.sheet, npc.charIdx || 0, npc.dir, ptn, npc.x, npc.y + 10);
           }
         }));
+        // Render Headspace Watermelons in Vast Forest (charIdx 3: dir 2 = intact blue melon, dir 6 = smashed pink!)
+        for (const wm of WATERMELONS) {
+          if (wm.map === 'stump') {
+            drawRpgChar('DW_IMPORTANTOBJ_2.png', 3, wm.smashed ? 6 : 2, 0, wm.tx * TILE + 16, (wm.ty + 1) * TILE);
+          }
+        }
         actors.push({ y: player.y + 4, draw: () => drawWisteriaPlayer() });
-        // Render OMORI, AUBREY, KEL & HERO following right behind Wisteria in a caterpillar train until Playground!
+        // Render remaining 4 squad members following right behind whoever is leading!
         if (partyFollowing && partyTrail.length > 0) {
           const ptn = player.moving ? ([0, 1, 2, 1][Math.floor(player.walkT * 8) % 4]) : 1;
-          for (const f of PARTY_FOLLOWERS) {
+          const wCol = player.moving ? (Math.floor(player.walkT * 10) % 8) : 2;
+          for (const f of getPartyFollowers()) {
             const pt = partyTrail[Math.min(f.offset, partyTrail.length - 1)];
             actors.push({
               y: pt.y + 3,
-              draw: () => drawRpgChar(f.sheet, 0, pt.dir, ptn, pt.x, pt.y + 10)
+              draw: () => {
+                if (f.isWist && images['DW_WISTERIA.png']) {
+                  const wImg = images['DW_WISTERIA.png'];
+                  const cw = Math.floor(wImg.width / 8);
+                  const ch = Math.floor(wImg.height / 4);
+                  const dRow = pt.dir === 2 ? 0 : (pt.dir === 4 ? 1 : (pt.dir === 6 ? 2 : 3));
+                  ctx.drawImage(wImg, wCol * cw, dRow * ch, cw, ch, Math.round(pt.x - 17), Math.round(pt.y + 6 - 35), 34, 35);
+                } else {
+                  drawRpgChar(f.sheet, 0, pt.dir, ptn, pt.x, pt.y + 10);
+                }
+              }
             });
           }
         }
@@ -2412,6 +3145,12 @@
         drawRpgChar('DW_BREAKTIME.png', 7, 6, 2, 13 * TILE + 16, 18 * TILE);
         drawRpgChar('DW_BREAKTIME.png', 7, 8, 2, 15 * TILE + 16, 17 * TILE);
         drawRpgChar('DW_MIRROR.png', 0, 2, 0, 20 * TILE + 16, 29 * TILE);
+        // Render Headspace Watermelons in Forest Playground (charIdx 3: dir 2 = intact blue melon, dir 6 = smashed pink!)
+        for (const wm of WATERMELONS) {
+          if (wm.map === 'playground') {
+            drawRpgChar('DW_IMPORTANTOBJ_2.png', 3, wm.smashed ? 6 : 2, 0, wm.tx * TILE + 16, (wm.ty + 1) * TILE);
+          }
+        }
 
         for (const layer of md.layers) {
           const z = Number(layer.properties?.zIndex || 1);
@@ -2504,9 +3243,15 @@
         const m = INTERACTABLES.playground.find((e) => e.id === 'mirror');
         if (m) m.interact();
       },
+      openMenu: (tab = 'tag') => openPauseMenu(tab),
+      openSketchbook: () => openSketchbookModal(),
+      openLaptop: () => openLaptopModal(0),
+      openAlbum: () => openPhotoAlbumModal(0),
+      tagLeader: (id) => setPartyLeader(id),
       interactNow: () => tryInteract(),
       goWhiteSpace: () => { dlg.active = false; transitionTo('white_space', 28, 27, 'down'); },
       dismissDialogue: () => { dlg.active = false; dlg.queue = []; },
+      testNpcDialogue: (id) => { const n = getActiveNpcs().find((x) => x.id === id); if (n) talkToNpc(n); },
     };
 
     requestAnimationFrame(loop);

@@ -22,7 +22,7 @@
   <meta name="twitter:image:alt" content="kurizu.exe — a purple pixel portfolio with a chibi mascot">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/fonts.css">
-  <link rel="stylesheet" href="css/style.css?v=interactive32">
+  <link rel="stylesheet" href="css/style.css?v=interactive35">
 </head>
 <body class="is-desktop-os">
   <a class="skip-link" href="#main">skip to content</a>
@@ -1051,7 +1051,7 @@
     <div class="dropship-win__toolbar">
       <span class="dropship-win__url"><svg class="icon"><use href="#i-sparkle"/></svg>kurizu://secret/white-space</span>
       <div class="dropship-win__actions">
-        <a class="btn btn--small btn--primary" href="omori/index.html?v=25" target="_blank" rel="noopener"><svg class="icon"><use href="#i-external"/></svg>open in new tab</a>
+        <a class="btn btn--small btn--primary" href="omori/index.html?v=35" target="_blank" rel="noopener"><svg class="icon"><use href="#i-external"/></svg>open in new tab</a>
       </div>
     </div>
     <div class="dropship-win__frame">
@@ -1059,8 +1059,84 @@
     </div>
   </div>
 
-  <!-- Hidden Dangling Black Lightbulb Easter Egg on Desktop -->
-  <button type="button" id="omoriSecretBulb" class="omori-secret-bulb" aria-label="A black lightbulb hangs from above..." title="...">
+  <!-- ============ Linux Terminal Window (KURIZU.OS) ============ -->
+  <div class="window window--big linux-term-window" id="terminalWindow" aria-label="KURIZU.OS Linux Terminal">
+    <div class="window__bar">
+      <span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="window__title"><svg class="icon"><use href="#i-terminal"/></svg>kurizu@os: ~ — bash</span>
+      <span class="window__badge">KURIZU.OS · LINUX SHELL</span>
+    </div>
+    <div class="linux-term__body" id="linuxTermBody">
+      <div class="linux-term__output" id="linuxTermOutput" role="log" aria-live="polite"></div>
+      <form class="linux-term__form" id="linuxTermForm" autocomplete="off">
+        <label class="linux-term__prompt" for="linuxTermInput">
+          <span class="lt-user">kurizu@kurizu-os</span>:<span class="lt-cwd" id="linuxTermCwd">~</span><span class="lt-dollar">$</span>
+        </label>
+        <input
+          type="text"
+          id="linuxTermInput"
+          class="linux-term__input"
+          placeholder="type 'help' or 'launch <app>'..."
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+        >
+      </form>
+    </div>
+    <div class="linux-term__foot">
+      <span>bash 5.2 · KURIZU.OS x86_64</span>
+      <div class="linux-term__chips">
+        <button type="button" class="lt-chip" data-term-cmd="help">help</button>
+        <button type="button" class="lt-chip" data-term-cmd="neofetch">neofetch</button>
+        <button type="button" class="lt-chip" data-term-cmd="ls -a">ls -a</button>
+        <button type="button" class="lt-chip" data-term-cmd="launch files">launch files</button>
+        <button type="button" class="lt-chip" data-term-cmd="launch buckshot">launch buckshot</button>
+        <button type="button" class="lt-chip" data-term-cmd="clear">clear</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ Windows-Style File Explorer Window ============ -->
+  <div class="window window--big files-window" id="filesWindow" aria-label="KURIZU.OS File Explorer">
+    <div class="window__bar">
+      <span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="window__title"><svg class="icon"><use href="#i-folder"/></svg>File Explorer</span>
+      <span class="window__badge">EXPLORER.EXE · C:\USERS\KURIZU</span>
+    </div>
+    <div class="files-toolbar">
+      <div class="files-toolbar__nav">
+        <button type="button" class="files-nav-btn" id="filesBackBtn" title="Back" aria-label="Back">←</button>
+        <button type="button" class="files-nav-btn" id="filesFwdBtn" title="Forward" aria-label="Forward">→</button>
+        <button type="button" class="files-nav-btn" id="filesUpBtn" title="Up one level" aria-label="Up">↑</button>
+      </div>
+      <div class="files-address" id="filesAddress" title="Current directory path">C:\Users\KURIZU\Desktop</div>
+      <input type="search" class="files-search" id="filesSearch" placeholder="Search folder..." aria-label="Search current folder">
+      <label class="files-hidden-toggle" title="Show hidden files and folders">
+        <input type="checkbox" id="filesShowHidden">
+        <span>Hidden</span>
+      </label>
+    </div>
+    <div class="files-main">
+      <aside class="files-sidebar" id="filesSidebar" aria-label="Quick Access folders"></aside>
+      <div class="files-content">
+        <div class="files-grid" id="filesGrid" role="list" aria-label="Folder contents"></div>
+      </div>
+      <aside class="files-preview" id="filesPreview" hidden>
+        <div class="files-preview__head">
+          <strong id="filesPreviewName">file.txt</strong>
+          <button type="button" class="files-nav-btn" id="filesPreviewClose" aria-label="Close preview">×</button>
+        </div>
+        <div class="files-preview__body" id="filesPreviewBody"></div>
+      </aside>
+    </div>
+    <div class="files-status">
+      <span id="filesStatusCount">0 items</span>
+      <span>double-click to open folder, preview file, or launch app</span>
+    </div>
+  </div>
+
+  <!-- Hidden Dangling Black Lightbulb (hidden per user request; launch OMORI via Terminal or File Explorer!) -->
+  <button type="button" id="omoriSecretBulb" class="omori-secret-bulb" hidden aria-hidden="true" tabindex="-1">
     <span class="omori-secret-bulb__cord"></span>
     <span class="omori-secret-bulb__glass"></span>
   </button>
@@ -1336,7 +1412,7 @@
   <script src="tooltip.js"></script>
   <script src="button.js"></script>
   <script src="js/site.config.js?v=interactive27"></script>
-  <script src="js/main.js?v=interactive105"></script>
+  <script src="js/main.js?v=interactive117"></script>
   <script src="game/three.min.js"></script>
   <script src="game/GLTFLoader.js"></script>
   <script src="game/player_model_data.js?v=14"></script>

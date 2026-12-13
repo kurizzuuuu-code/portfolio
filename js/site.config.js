@@ -218,6 +218,75 @@ window.KURIZU = {
 
   projects: [
     {
+      id: "free-game-claimer",
+      title: "Free Game Claimer",
+      subtitle: "Auto-claim free games on Epic, Steam, GOG, IndieGala & Prime",
+      category: "extension",
+      categoryLabel: "Browser extension",
+      year: "2026",
+      status: "shipped",
+      isNew: true,
+      featured: true,
+      mini: true,
+      image: "assets/images/project-free-game-claimer.png",
+      imageAlt: "Kurizu-themed purple Y2K Free Game Claimer browser extension popup showing free Epic Games",
+      video: {
+        src: "assets/videos/free-game-claimer-tutorial.mp4",
+        poster: "assets/images/project-free-game-claimer.png",
+        label: "Free Game Claimer tutorial",
+      },
+      blurb:
+        "A purple Y2K-themed Chrome/Edge & Firefox extension (forked from spin311/epic-free-games-claim) that automatically checks and claims weekly free games from Epic Games, Steam, GOG, IndieGala, and Prime Gaming while you stay signed in.",
+      description:
+        "Free Game Claimer (Kurizu Edition) automatically checks Epic Games Store, Steam, GOG, IndieGala, and Prime Gaming on a schedule and redeems limited-time free games directly to your existing browser sessions — no passwords stored. Re-skinned in my purple retro desktop aesthetic with Wisteria's animated blep mascot, tuned for fast claiming, and includes a 1-click Epic account-switch reset button.",
+      highlights: [
+        "Automatically claims free games across Epic Games Store, Steam, GOG, IndieGala, and Prime Gaming",
+        "Uses your existing browser sessions — zero passwords stored, works on Chrome/Edge/Brave & Firefox",
+        "Fast claim pacing with 0–0.5s Epic spacing, 1-click account-switch reset & optional list-only mode",
+        "Purple Y2K desktop window UI with animated Wisteria mascot, embedded pixel fonts, and Ko-fi / PayPal support",
+        "Open-source (GPL-3.0) fork of spin311/epic-free-games-claim",
+      ],
+      tags: ["Chrome Extension", "Firefox Add-on", "TypeScript", "React", "WXT"],
+      gallery: [
+        "assets/images/project-free-game-claimer.png",
+        "assets/images/free-game-claimer-icon.png",
+      ],
+      extensionInstallNote:
+        "Chrome / Edge / Brave: download the Chrome/Edge .zip, unzip it, open chrome://extensions (or edge://extensions), enable Developer mode, click Load unpacked, and select the unzipped folder. Firefox: download the Firefox .zip, open about:debugging#/runtime/this-firefox, click Load Temporary Add-on, and select free-game-claimer-firefox.zip (or unzip and pick manifest.json).",
+      links: [
+        {
+          label: "download (Chrome/Edge)",
+          icon: "download",
+          url: "assets/downloads/free-game-claimer-chrome.zip",
+          download: "free-game-claimer-chrome.zip",
+          primary: true,
+        },
+        {
+          label: "download (Firefox)",
+          icon: "download",
+          url: "assets/downloads/free-game-claimer-firefox.zip",
+          download: "free-game-claimer-firefox.zip",
+          primary: true,
+        },
+      ],
+      devlogs: [
+        {
+          version: "v4.2.0-kurizu",
+          tag: "latest · purple y2k edition",
+          title: "Kurizu Desktop Theme, Fast Claim Pacing & Account-Switch Reset",
+          added: [
+            "Full purple Y2K desktop window reskin with embedded Chango, Quicksand & Silkscreen fonts and animated Wisteria blep mascot",
+            "1-click 'Switched account? Reset & re-claim' button under Epic Games settings for claiming across multiple accounts",
+            "Direct Chrome/Edge (MV3) and Firefox (MV2) .zip builds with custom Wisteria toolbar icons",
+          ],
+          changed: [
+            "Reduced Epic claim pacing from 30–90s to 0–0.5s and tightened checkout modal delays for much faster claiming",
+            "Wired Ko-fi and PayPal support buttons and removed the bottom popup footer bar for a cleaner layout",
+          ],
+        },
+      ],
+    },
+    {
       id: "wisp",
       title: "Wisp",
       subtitle: "Purple pixel download manager, BitTorrent + browser extension",

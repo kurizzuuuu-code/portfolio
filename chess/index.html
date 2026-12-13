@@ -1063,6 +1063,111 @@
       background: #fff;
     }
 
+    /* ---- Full Control v2: Corruption Phase Badge, Admin Console, Fake Cursor & UI Sabotage ---- */
+    .corruption-hud {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1.5px solid #f472b6;
+      background: rgba(24, 6, 36, 0.88);
+      color: #f9a8d4;
+      font: 700 11px/1 'Space Mono', Consolas, monospace;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      box-shadow: 0 0 14px rgba(244, 114, 182, 0.35);
+      transition: all 0.25s ease;
+    }
+    .corruption-hud[hidden] { display: none; }
+    .corruption-hud__dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #f472b6;
+      box-shadow: 0 0 8px #f472b6;
+    }
+    .corruption-hud.is-p2 {
+      border-color: #c084fc;
+      color: #e9d5ff;
+      background: rgba(59, 7, 100, 0.9);
+      box-shadow: 0 0 18px rgba(192, 132, 252, 0.55);
+    }
+    .corruption-hud.is-p2 .corruption-hud__dot { background: #c084fc; box-shadow: 0 0 8px #c084fc; }
+    .corruption-hud.is-p3 {
+      border-color: #ef4444;
+      color: #fecaca;
+      background: rgba(69, 10, 10, 0.94);
+      box-shadow: 0 0 22px rgba(239, 68, 68, 0.7);
+      animation: corruptPulse 0.9s ease-in-out infinite alternate;
+    }
+    .corruption-hud.is-p3 .corruption-hud__dot { background: #ef4444; box-shadow: 0 0 10px #ef4444; }
+    @keyframes corruptPulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.04); }
+    }
+
+    .admin-console-pop {
+      position: fixed;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-8px);
+      z-index: 68;
+      min-width: min(380px, 88vw);
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1.5px solid #f472b6;
+      background: rgba(9, 7, 16, 0.94);
+      color: #4ade80;
+      font: 700 12.5px/1.45 Consolas, 'Courier New', monospace;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.72), 0 0 20px rgba(244, 114, 182, 0.42);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.18s ease, transform 0.2s ease;
+    }
+    .admin-console-pop.is-open {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    .admin-console-pop__hdr {
+      font-size: 10px;
+      color: #f472b6;
+      letter-spacing: 0.08em;
+      margin-bottom: 4px;
+      text-transform: uppercase;
+    }
+
+    .wisteria-fake-cursor {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      z-index: 75;
+      pointer-events: none;
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      transition: left 0.45s cubic-bezier(0.22, 1, 0.36, 1), top 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+      filter: drop-shadow(0 0 10px rgba(244, 114, 182, 0.85));
+    }
+    .wisteria-fake-cursor[hidden] { display: none; }
+    .wisteria-fake-cursor__tag {
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(24, 6, 36, 0.94);
+      border: 1.5px solid #f472b6;
+      color: #fbcfe8;
+      font: 700 11.5px/1.2 'Space Grotesk', system-ui, sans-serif;
+      white-space: nowrap;
+      margin-top: 12px;
+    }
+    .act-btn.is-dodging {
+      position: relative;
+      z-index: 30;
+      border-color: #f472b6 !important;
+      color: #fbcfe8 !important;
+      transition: transform 0.16s cubic-bezier(0.22, 1.35, 0.36, 1);
+    }
+
     /* ---- Standalone Fullscreen Undertale Takeover (triggered from desktop pet — hides chessboard!) ---- */
     body.is-standalone-ut,
     html.is-standalone-ut {
@@ -1708,6 +1813,7 @@
         <span class="full-ctrl-toggle__track" aria-hidden="true"><span class="full-ctrl-toggle__thumb"></span></span>
         <span>Give Wisteria Full Control</span>
       </button>
+      <span class="corruption-hud" id="corruptionHud" hidden><i class="corruption-hud__dot"></i><span id="corruptionHudText">PHASE 1 · SMUG</span></span>
       <button type="button" class="act-btn" id="newGameBtn">New</button>
       <button type="button" class="act-btn" id="undoBtn" disabled>Undo</button>
       <button type="button" class="act-btn" id="camBtn" title="Switch camera view">Cam</button>
@@ -1720,6 +1826,18 @@
     <span class="wisteria-speech__who"><i></i>Wisteria</span>
     <p id="wisteriaLine">welcome to my table! make your first move whenever you're ready ♡</p>
   </aside>
+
+  <!-- Full Control v2: Floating Admin Console Popup & Fake Wisteria Cursor -->
+  <div class="admin-console-pop" id="wisteriaAdminConsole" aria-live="polite">
+    <div class="admin-console-pop__hdr">root@wisteria-chess — sudo shell</div>
+    <div id="wisteriaAdminConsoleText">&gt; sudo promote pawn -&gt; queen</div>
+  </div>
+  <div class="wisteria-fake-cursor" id="wisteriaFakeCursor" hidden aria-hidden="true">
+    <svg width="26" height="30" viewBox="0 0 24 30" fill="none">
+      <path d="M2 2l17 12-7.5 1.5L15 24l-3.2 1.4-3.6-8.4L2 22V2z" fill="#f472b6" stroke="#180524" stroke-width="2" stroke-linejoin="round"/>
+    </svg>
+    <span class="wisteria-fake-cursor__tag" id="wisteriaFakeCursorTag">nope, let me move that for you~</span>
+  </div>
 
   <aside class="moves-drawer" id="movesDrawer" hidden>
     <div class="moves-drawer__head">
@@ -4780,59 +4898,139 @@
 
     /* ---------------- Player Move Execution ---------------- */
     /* ============================================================
-       GIVE WISTERIA FULL CONTROL (Freeze · Brainwash · Move Anywhere + Undertale Mode on Defeat!)
+       GIVE WISTERIA FULL CONTROL v2
+       (3-Phase Corruption · Fake Cursor Hijack · sudo promote ·
+        UI Sabotage · Gravity Flip · Ctrl+Z Revive + Undertale Boss!)
        ============================================================ */
     const fullControlToggle = document.getElementById('fullControlToggle');
+    const corruptionHudEl = document.getElementById('corruptionHud');
+    const corruptionHudText = document.getElementById('corruptionHudText');
+    const adminConsoleEl = document.getElementById('wisteriaAdminConsole');
+    const adminConsoleText = document.getElementById('wisteriaAdminConsoleText');
+    const fakeCursorEl = document.getElementById('wisteriaFakeCursor');
+    const fakeCursorTag = document.getElementById('wisteriaFakeCursorTag');
+    let adminConsoleTimer = null;
+
     const fullControl = {
       enabled: false,
+      phase: 1, // 1 = Smug, 2 = Glitching, 3 = Desperate
       cheatTurn: 0,
       cheatCooldown: 0,
-      brainwashCooldown: 0,
       lastCheat: null,
-      frozen: new Map(), // "r,c" -> { turnsLeft, mesh }
+      capturedByPlayer: [], // list of captured Wisteria piece chars (e.g. 'r','b','n','q') for Ctrl+Z revive
+      gravityTurns: 0,
+      gravityFlipped: false,
+      cursorHijackUsed: false,
+      undoDodges: 0,
+      newDodges: 0,
     };
 
-    const iceCrystalGeo = new THREE.OctahedronGeometry(SQ * 0.44, 0);
-    const iceCrystalMat = new THREE.MeshStandardMaterial({
-      color: 0x67e8f9,
-      emissive: 0x06b6d4,
-      emissiveIntensity: 0.65,
-      transparent: true,
-      opacity: 0.56,
-      roughness: 0.12,
-      metalness: 0.15,
-      depthWrite: false,
-    });
-
-    function clearAllFrozen() {
-      for (const entry of fullControl.frozen.values()) {
-        if (entry.mesh && entry.mesh.parent) entry.mesh.parent.remove(entry.mesh);
-      }
-      fullControl.frozen.clear();
+    function showAdminConsole(cmdText, durMs = 2300) {
+      if (!adminConsoleEl || !adminConsoleText) return;
+      adminConsoleText.textContent = cmdText;
+      adminConsoleEl.classList.add('is-open');
+      if (adminConsoleTimer) clearTimeout(adminConsoleTimer);
+      adminConsoleTimer = setTimeout(() => {
+        adminConsoleEl.classList.remove('is-open');
+      }, durMs);
     }
 
-    function syncFrozenMeshes() {
-      for (const [key, entry] of [...fullControl.frozen.entries()]) {
-        const [r, c] = key.split(',').map(Number);
-        const piece = game.board[r]?.[c];
-        if (!piece || !isPlayerPiece(piece) || entry.turnsLeft <= 0) {
-          if (entry.mesh && entry.mesh.parent) entry.mesh.parent.remove(entry.mesh);
-          fullControl.frozen.delete(key);
+    function animateBoardGravity(targetRotY, targetTiltZ) {
+      const startY = boardGroup.rotation.y;
+      const startZ = boardGroup.rotation.z;
+      const t0 = performance.now();
+      (function step(now) {
+        const u = Math.min(1, (now - t0) / 680);
+        const ease = 1 - Math.pow(1 - u, 3);
+        boardGroup.rotation.y = startY + (targetRotY - startY) * ease;
+        boardGroup.rotation.z = startZ + (targetTiltZ - startZ) * ease;
+        if (u < 1) requestAnimationFrame(step);
+        else {
+          boardGroup.rotation.y = targetRotY;
+          boardGroup.rotation.z = targetTiltZ;
         }
+      })(t0);
+    }
+
+    function applyCorruptionAtmosphere() {
+      if (!scene.fog) return;
+      if (!fullControl.enabled) {
+        if (!egg.stage || egg.stage < 3) {
+          scene.fog.color.setHex(0x1f0a3a);
+          scene.fog.density = 0.0042;
+        }
+        return;
+      }
+      if (fullControl.gravityFlipped || fullControl.phase === 3) {
+        scene.fog.color.setHex(0x3b0724);
+        scene.fog.density = 0.011;
+      } else if (fullControl.phase === 2) {
+        scene.fog.color.setHex(0x2d0a46);
+        scene.fog.density = 0.0075;
+      } else {
+        scene.fog.color.setHex(0x1f0a3a);
+        scene.fog.density = 0.0045;
       }
     }
 
-    function tickFrozenPieces() {
-      let thawed = false;
-      for (const [key, entry] of [...fullControl.frozen.entries()]) {
-        entry.turnsLeft -= 1;
-        if (entry.turnsLeft <= 0) {
-          if (entry.mesh && entry.mesh.parent) entry.mesh.parent.remove(entry.mesh);
-          fullControl.frozen.delete(key);
-          thawed = true;
+    function updateCorruptionPhase(wColor) {
+      if (!fullControl.enabled) {
+        fullControl.phase = 1;
+        if (corruptionHudEl) corruptionHudEl.hidden = true;
+        applyCorruptionAtmosphere();
+        return 1;
+      }
+      const bal = computeMaterialBalance(wColor);
+      const inChk = game.inCheck(wColor);
+      let nextPhase = 1;
+      if (bal <= -450 || (inChk && bal <= -150) || (inChk && game.history.length >= 12)) {
+        nextPhase = 3;
+      } else if (bal <= -150 || inChk || game.history.length >= 8) {
+        nextPhase = 2;
+      }
+      const escalated = nextPhase > fullControl.phase;
+      fullControl.phase = nextPhase;
+      if (corruptionHudEl && corruptionHudText) {
+        corruptionHudEl.hidden = false;
+        corruptionHudEl.classList.toggle('is-p2', nextPhase === 2);
+        corruptionHudEl.classList.toggle('is-p3', nextPhase === 3);
+        corruptionHudText.textContent = nextPhase === 3
+          ? 'PHASE 3 · DESPERATE'
+          : (nextPhase === 2 ? 'PHASE 2 · GLITCHING' : 'PHASE 1 · SMUG');
+      }
+      applyCorruptionAtmosphere();
+      if (escalated) {
+        playHorrorSfx('checkSting');
+        if (nextPhase === 2) {
+          setWisteriaBanter('okayyy, now you’re actually trying... admin powers unlocked~ ⚡', true, 0.06);
+        } else if (nextPhase === 3) {
+          setWisteriaBanter('WAIT STOP— I’M NOT LOSING TO YOU!! OVERRIDING BOARD ACCESS!!', true, 0.08);
         }
       }
-      if (thawed) playWoodClack(false, false);
+      return nextPhase;
+    }
+
+    function resetFullControlState() {
+      fullControl.phase = 1;
+      fullControl.cheatTurn = 0;
+      fullControl.cheatCooldown = 0;
+      fullControl.lastCheat = null;
+      fullControl.capturedByPlayer = [];
+      fullControl.gravityTurns = 0;
+      if (fullControl.gravityFlipped) {
+        fullControl.gravityFlipped = false;
+        animateBoardGravity(0, 0);
+      } else {
+        boardGroup.rotation.z = 0;
+      }
+      fullControl.cursorHijackUsed = false;
+      fullControl.undoDodges = 0;
+      fullControl.newDodges = 0;
+      resetSabotageButtons();
+      if (fakeCursorEl) fakeCursorEl.hidden = true;
+      if (adminConsoleEl) adminConsoleEl.classList.remove('is-open');
+      if (corruptionHudEl) corruptionHudEl.hidden = !fullControl.enabled;
+      applyCorruptionAtmosphere();
     }
 
     function spawnCheatRingFx(r, c, colorHex) {
@@ -4871,19 +5069,9 @@
 
     function isWisteriaCornered(wColor) {
       if (!fullControl.enabled) return false;
-      if (game.inCheck(wColor)) return true;
-      if (computeMaterialBalance(wColor) <= -200) return true;
-      // After 4+ moves, if player has pieces invading Wisteria's half of the board, she starts taking control!
-      if (game.history.length >= 6) {
-        let invaders = 0;
-        const wRows = wColor === 'b' ? [0, 1, 2, 3] : [4, 5, 6, 7];
-        for (const r of wRows) {
-          for (let c = 0; c < 8; c++) {
-            if (isPlayerPiece(game.board[r][c])) invaders++;
-          }
-        }
-        if (invaders >= 2) return true;
-      }
+      const p = updateCorruptionPhase(wColor);
+      if (p >= 2) return true;
+      if (fullControl.capturedByPlayer.length > 0) return true;
       return false;
     }
 
@@ -4902,75 +5090,182 @@
       return out;
     }
 
-    function freezePlayerPieces() {
-      const candidates = listPiecesByColor(playerColor)
-        .filter((p) => p.type !== 'k' && !fullControl.frozen.has(`${p.r},${p.c}`))
-        .sort((a, b) => b.val - a.val);
-      if (!candidates.length) return false;
-      const picks = candidates.slice(0, Math.min(2, candidates.length));
-      for (const p of picks) {
-        const key = `${p.r},${p.c}`;
-        const pos = sqToWorld(p.r, p.c, new THREE.Vector3());
-        const ice = new THREE.Mesh(iceCrystalGeo, iceCrystalMat.clone());
-        ice.scale.set(1.0, 1.85, 1.0);
-        ice.position.set(pos.x, BOARD_Y + 0.14, pos.z);
-        boardGroup.add(ice);
-        fullControl.frozen.set(key, { turnsLeft: 2, mesh: ice });
-        spawnCheatRingFx(p.r, p.c, 0x22d3ee);
-      }
-      fullControl.lastCheat = 'freeze';
-      playHorrorSfx('checkSting');
-      setWisteriaBanter(`❄️ FREEZE!! ${picks.length > 1 ? 'Those pieces aren’t' : 'That piece isn’t'} moving for 2 turns~`, true, 0.06);
-      return true;
-    }
-
-    function brainwashPlayerPiece(wColor) {
-      // Never brainwash while Wisteria's own King is currently in check or while on cooldown
-      if (game.inCheck(wColor) || fullControl.brainwashCooldown > 0) return false;
-      const wKing = game.findKing(wColor);
-      if (!wKing) return false;
-      // Only brainwash player pieces directly adjacent to Wisteria's King (1 square away, 3x3 zone)
-      const candidates = listPiecesByColor(playerColor)
-        .filter((p) => p.type !== 'k' && Math.max(Math.abs(p.r - wKing.r), Math.abs(p.c - wKing.c)) <= 1)
-        .sort((a, b) => b.val - a.val);
-      if (!candidates.length) return false;
-      const target = candidates[0];
+    // #2: Admin Promotion — `sudo promote pawn -> queen`
+    function sudoPromoteCheat(wColor) {
+      const pawns = listPiecesByColor(wColor).filter((p) => p.type === 'p');
+      if (!pawns.length) return false;
+      const pick = pawns[Math.floor(Math.random() * pawns.length)];
+      const queenCh = wColor === 'w' ? 'Q' : 'q';
       const prevFen = game.toFen();
-      const origCh = game.board[target.r][target.c];
-      const converted = wColor === 'w' ? target.type.toUpperCase() : target.type.toLowerCase();
-      game.board[target.r][target.c] = converted;
-
-      const fKey = `${target.r},${target.c}`;
-      if (fullControl.frozen.has(fKey)) {
-        const entry = fullControl.frozen.get(fKey);
-        if (entry.mesh?.parent) entry.mesh.parent.remove(entry.mesh);
-        fullControl.frozen.delete(fKey);
+      game.board[pick.r][pick.c] = queenCh;
+      if (game.inCheck(wColor)) {
+        game.board[pick.r][pick.c] = pick.ch;
+        return false;
       }
-
-      // Brainwash counts as Wisteria's turn so she NEVER brainwashes your Queen & eats your King on the same turn!
       game.turn = playerColor;
       game.ep = null;
       const posKey = game.positionKey();
       game.positionCounts.set(posKey, (game.positionCounts.get(posKey) || 0) + 1);
       game.history.push({
-        fromR: target.r, fromC: target.c, toR: target.r, toC: target.c,
-        piece: converted, captured: null,
-        san: `🧠${target.type.toUpperCase()}`,
+        fromR: pick.r, fromC: pick.c, toR: pick.r, toC: pick.c,
+        piece: queenCh, captured: null,
+        san: 'sudo=Q',
         isCheck: game.inCheck(playerColor),
         cheatPrevFen: prevFen,
         posKey,
       });
-
       rebuildPiecesFromGame();
-      spawnCheatRingFx(target.r, target.c, 0xd946ef);
-      fullControl.lastCheat = 'brainwash';
-      fullControl.brainwashCooldown = 5;
-      fullControl.cheatCooldown = 3;
+      spawnCheatRingFx(pick.r, pick.c, 0xf472b6);
+      spawnCaptureSparks(sqToSceneWorld(pick.r, pick.c), 0xf472b6);
+      showAdminConsole(`> sudo promote pawn[${pick.r},${pick.c}] -> QUEEN  [OK]`);
       playHorrorSfx('cardReveal');
-      const names = { q: 'Queen', r: 'Rook', b: 'Bishop', n: 'Knight', p: 'Pawn' };
-      setWisteriaBanter(`🧠 BRAINWASHED!! Your ${names[target.type] || 'piece'} works for ME now!! 💜`, true, 0.07);
+      fullControl.lastCheat = 'sudoPromote';
+      setWisteriaBanter('sudo promote!! oops, my pawn just became a Queen~ 👑✨', true, 0.07);
       return true;
     }
+
+    // #5: Ctrl+Z Piece Revival — teleports a captured Rook/Bishop/Knight/Queen back onto an open square!
+    function ctrlZReviveCheat(wColor) {
+      if (!fullControl.capturedByPlayer.length || game.inCheck(wColor)) return false;
+      const reviveCh = fullControl.capturedByPlayer.pop();
+      const prefRows = wColor === 'b' ? [0, 1, 2] : [7, 6, 5];
+      const openSqs = [];
+      for (const r of prefRows) {
+        for (let c = 0; c < 8; c++) {
+          if (!game.board[r][c]) openSqs.push({ r, c });
+        }
+      }
+      if (!openSqs.length) return false;
+      const spot = openSqs[Math.floor(Math.random() * openSqs.length)];
+      const prevFen = game.toFen();
+      game.board[spot.r][spot.c] = reviveCh;
+      game.turn = playerColor;
+      game.ep = null;
+      const posKey = game.positionKey();
+      game.positionCounts.set(posKey, (game.positionCounts.get(posKey) || 0) + 1);
+      const pNameMap = { q: 'Queen', r: 'Rook', b: 'Bishop', n: 'Knight' };
+      const pType = reviveCh.toLowerCase();
+      game.history.push({
+        fromR: spot.r, fromC: spot.c, toR: spot.r, toC: spot.c,
+        piece: reviveCh, captured: null,
+        san: `^Z+${pType.toUpperCase()}`,
+        isCheck: game.inCheck(playerColor),
+        cheatPrevFen: prevFen,
+        posKey,
+      });
+      rebuildPiecesFromGame();
+      spawnCheatRingFx(spot.r, spot.c, 0xc084fc);
+      spawnCaptureSparks(sqToSceneWorld(spot.r, spot.c), 0xc084fc);
+      showAdminConsole(`> ctrl+z --restore ${pNameMap[pType] || 'piece'} @ [${spot.r},${spot.c}]  [RESTORED]`);
+      playHorrorSfx('cardReveal');
+      fullControl.lastCheat = 'ctrlZ';
+      setWisteriaBanter(`ctrl+z!! didn't count~ welcome back, ${pNameMap[pType] || 'buddy'}! 💜`, true, 0.06);
+      return true;
+    }
+
+    // #4: Gravity Flip / Board Tilt Chaos — flips 3D board 180° + crimson glitch fog for 2 turns!
+    function gravityFlipCheat() {
+      if (fullControl.gravityFlipped) return false;
+      fullControl.gravityFlipped = true;
+      fullControl.gravityTurns = 2;
+      fullControl.lastCheat = 'gravityFlip';
+      animateBoardGravity(Math.PI, 0.045);
+      applyCorruptionAtmosphere();
+      showAdminConsole('> gravity.flip(180deg) --fog=crimson --turns=2  [ACTIVE]');
+      playHorrorSfx('voidDrop');
+      setWisteriaBanter('snap~ let’s see how well you play UPSIDE DOWN for 2 turns!! 🙃💜', true, 0.08);
+      return true;
+    }
+
+    function tickGravityFlip() {
+      if (!fullControl.gravityFlipped) return;
+      fullControl.gravityTurns -= 1;
+      if (fullControl.gravityTurns <= 0) {
+        fullControl.gravityFlipped = false;
+        fullControl.gravityTurns = 0;
+        animateBoardGravity(0, 0);
+        applyCorruptionAtmosphere();
+        setWisteriaBanter('ugh fine, flipping the board back~', false, 0.04);
+      }
+    }
+
+    // #1: Fake Cursor Hijack — once per match, intercepts a Queen capture or check/checkmate in Phase 2/3!
+    function tryFakeCursorHijack(moveObj) {
+      if (!fullControl.enabled || fullControl.cursorHijackUsed) return false;
+      const wColor = getWisteriaColor();
+      const targetCh = game.board[moveObj.toR]?.[moveObj.toC];
+      const capturingQueen = Boolean(targetCh && targetCh.toLowerCase() === 'q');
+
+      // Test if this move puts Wisteria in check or checkmate
+      const sim = game.clone();
+      const simRec = sim.makeMove(moveObj);
+      const isCheckOrMate = Boolean(simRec && (simRec.isCheck || sim.getStatus().state === 'checkmate'));
+      const shouldIntercept = capturingQueen || (fullControl.phase >= 2 && isCheckOrMate);
+      if (!shouldIntercept) return false;
+
+      fullControl.cursorHijackUsed = true;
+      fullControl.lastCheat = 'cursorHijack';
+      busy = true;
+      selectedSq = null;
+      clearLegalMarkers();
+
+      // Project target square to screen coordinates for the glowing pink Wisteria cursor!
+      const wp = sqToSceneWorld(moveObj.toR, moveObj.toC);
+      wp.project(camera);
+      const tx = Math.max(80, Math.min(window.innerWidth - 180, (wp.x * 0.5 + 0.5) * window.innerWidth));
+      const ty = Math.max(90, Math.min(window.innerHeight - 100, (-wp.y * 0.5 + 0.5) * window.innerHeight));
+
+      if (fakeCursorEl) {
+        if (fakeCursorTag) fakeCursorTag.textContent = capturingQueen ? 'HEY! hands off my Queen~' : 'nope, let me move that for you~';
+        fakeCursorEl.style.left = `${Math.round(window.innerWidth * 0.78)}px`;
+        fakeCursorEl.style.top = `${Math.round(window.innerHeight * 0.16)}px`;
+        fakeCursorEl.hidden = false;
+        requestAnimationFrame(() => {
+          fakeCursorEl.style.left = `${Math.round(tx)}px`;
+          fakeCursorEl.style.top = `${Math.round(ty)}px`;
+        });
+      }
+      showAdminConsole('> mouse.hijack() — cancelling illegal fun move...', 1900);
+      playHorrorSfx('checkSting');
+      setWisteriaBanter('nope!! let me just put that right back for you~ try again! :3', true, 0.08);
+      spawnCheatRingFx(moveObj.toR, moveObj.toC, 0xf472b6);
+
+      setTimeout(() => {
+        if (fakeCursorEl) fakeCursorEl.hidden = true;
+        busy = false;
+        updateBoardMarkers();
+        updateHud();
+      }, 1350);
+      return true;
+    }
+
+    // #3: UI Sabotage — hovering Undo or New Game under Full Control makes it dodge & glitch!
+    const newGameBtnEl = document.getElementById('newGameBtn');
+    function resetSabotageButtons() {
+      if (undoBtn) { undoBtn.style.transform = ''; undoBtn.classList.remove('is-dodging'); undoBtn.textContent = 'Undo'; }
+      if (newGameBtnEl) { newGameBtnEl.style.transform = ''; newGameBtnEl.classList.remove('is-dodging'); newGameBtnEl.textContent = 'New'; }
+    }
+    function bindUiSabotage(btn, origLabel, key) {
+      if (!btn) return;
+      btn.addEventListener('pointerenter', () => {
+        if (!fullControl.enabled || btn.disabled) return;
+        if (fullControl[key] >= 3) {
+          btn.style.transform = '';
+          btn.textContent = origLabel;
+          return;
+        }
+        fullControl[key] += 1;
+        const dx = (Math.random() > 0.5 ? 1 : -1) * (46 + Math.round(Math.random() * 44));
+        const dy = 24 + Math.round(Math.random() * 28);
+        btn.classList.add('is-dodging');
+        btn.style.transform = `translate(${dx}px, ${dy}px)`;
+        btn.textContent = fullControl[key] === 2 ? 'JUST ACCEPT IT :3' : 'NOPE~';
+        playWoodClack(false, false);
+        setWisteriaBanter(origLabel === 'Undo' ? 'undo?? what undo?? live with your choices~ :3' : 'trying to restart on me?! rude!!', false, 0.05);
+      });
+    }
+    bindUiSabotage(undoBtn, 'Undo', 'undoDodges');
+    bindUiSabotage(newGameBtnEl, 'New', 'newDodges');
 
     function moveAnywhereCheat(wColor) {
       const myPieces = listPiecesByColor(wColor).filter((p) => p.type !== 'k');
@@ -4979,30 +5274,20 @@
         .sort((a, b) => b.val - a.val);
       if (!myPieces.length || !enemyTargets.length) return false;
 
-      // Prefer a Pawn (or minor piece) so she visibly flexes moving a Pawn like a Queen anywhere on the board!
       myPieces.sort((a, b) => a.val - b.val);
       const mover = myPieces[0];
       const victim = enemyTargets[0];
 
       const prevFen = game.toFen();
-      // Execute rule-breaking teleport/queen-glide capture directly on the board
       const pieceCh = game.board[mover.r][mover.c];
       const capturedCh = game.board[victim.r][victim.c];
       game.board[mover.r][mover.c] = null;
       game.board[victim.r][victim.c] = pieceCh;
 
-      // Make sure Wisteria didn't leave her own king in check (if she was in check, try capturing the checker or fall back)
       if (game.inCheck(wColor)) {
         game.board[mover.r][mover.c] = pieceCh;
         game.board[victim.r][victim.c] = capturedCh;
         return false;
-      }
-
-      const vKey = `${victim.r},${victim.c}`;
-      if (fullControl.frozen.has(vKey)) {
-        const entry = fullControl.frozen.get(vKey);
-        if (entry.mesh?.parent) entry.mesh.parent.remove(entry.mesh);
-        fullControl.frozen.delete(vKey);
       }
 
       game.turn = playerColor;
@@ -5019,6 +5304,7 @@
       });
       spawnCheatRingFx(mover.r, mover.c, 0xa855f7);
       spawnCheatRingFx(victim.r, victim.c, 0xf43f5e);
+      showAdminConsole(`> tp piece[${mover.r},${mover.c}] -> [${victim.r},${victim.c}]  [OVERRIDE]`);
       rebuildPiecesFromGame();
       fullControl.lastCheat = 'moveAnywhere';
       playHorrorSfx('cardReveal');
@@ -5031,13 +5317,12 @@
       fullControl.enabled = Boolean(on);
       if (fullControlToggle) fullControlToggle.setAttribute('aria-checked', String(fullControl.enabled));
       if (!fullControl.enabled) {
-        fullControl.cheatCooldown = 0;
-        fullControl.brainwashCooldown = 0;
-        clearAllFrozen();
+        resetFullControlState();
         setWisteriaBanter('aww~ okay, playing strictly by the rules again! ♡', false, 0.04);
       } else {
+        updateCorruptionPhase(getWisteriaColor());
         playHorrorSfx('cardReveal');
-        setWisteriaBanter('oh~ you’re giving me full control? hehe... okay. ♡', false, 0.06);
+        setWisteriaBanter('oh~ you’re giving me full control? hehe... good luck. ♡', false, 0.06);
       }
     }
 
@@ -8893,6 +9178,8 @@
 
     function performPlayerMove(moveObj) {
       if (busy || game.turn !== playerColor) return false;
+      // Full Control #1: Fake Cursor Hijack (intercepts Queen capture / check / checkmate once per match!)
+      if (tryFakeCursorHijack(moveObj)) return false;
       const fromKey = `${moveObj.fromR},${moveObj.fromC}`;
       const toKey = `${moveObj.toR},${moveObj.toC}`;
       const movingMesh = pieceMeshes.get(fromKey);
@@ -8968,17 +9255,21 @@
             updateBoardMarkers();
             updateHud();
 
-            // React to strong player moves
+            // React to strong player moves & record major captured pieces for Ctrl+Z revival
             if (record.captured) {
-              const val = PIECE_VALUES[record.captured.toLowerCase()] || 100;
+              const capType = record.captured.toLowerCase();
+              if (fullControl.enabled && (capType === 'r' || capType === 'b' || capType === 'n' || capType === 'q')) {
+                fullControl.capturedByPlayer.push(record.captured);
+              }
+              const val = PIECE_VALUES[capType] || 100;
               if (val >= 500) setWisteriaBanter('HEY!! give my piece back!! ><', true, 0.05);
             } else if (record.isCheck) {
               setWisteriaBanter('eep— check?! hold on, let me think...', true, 0.04);
             }
 
             const st = game.getStatus();
-            tickFrozenPieces();
-            syncFrozenMeshes();
+            tickGravityFlip();
+            updateCorruptionPhase(getWisteriaColor());
             if (st.over) {
               if (st.state === 'checkmate' && st.winner === playerColor && fullControl.enabled) {
                 // Player STILL won even with Give Wisteria Full Control enabled -> UNDERTALE BATTLE MODE!
@@ -9274,11 +9565,7 @@
       egg.twitchIntensity = 0;
       egg.rewinding = false;
       egg.rewindAnim = null;
-      fullControl.cheatTurn = 0;
-      fullControl.cheatCooldown = 0;
-      fullControl.brainwashCooldown = 0;
-      fullControl.lastCheat = null;
-      clearAllFrozen();
+      resetFullControlState();
       if (utState.active) {
         utState.active = false;
         clearInterval(utState.typeTimer);
@@ -9334,24 +9621,20 @@
 
         const tStart = performance.now();
 
-        // Tick Full Control cheat cooldowns each turn so cheats have breathing room
+        // Tick Full Control cheat cooldowns each turn
         if (fullControl.cheatCooldown > 0) fullControl.cheatCooldown--;
-        if (fullControl.brainwashCooldown > 0) fullControl.brainwashCooldown--;
 
-        // Give Wisteria Full Control: plays normal at first, then when cornered (and off cooldown) unleashes Freeze / Brainwash / Move Anywhere!
+        // Give Wisteria Full Control v2: Escalating 3-Phase Monika-style powers (Ctrl+Z Revive · sudo promote · Gravity Flip · Move Anywhere!)
         if (isWisteriaCornered(wColor) && fullControl.cheatCooldown === 0) {
           await new Promise((r) => setTimeout(r, 340));
-          const cycle = fullControl.cheatTurn % 3;
+          const phase = fullControl.phase;
+          const cycle = fullControl.cheatTurn % 4;
           fullControl.cheatTurn++;
-          if (cycle === 0) {
-            // Freeze player pieces, then still take her move!
-            if (freezePlayerPieces()) {
+
+          if (cycle === 0 && fullControl.capturedByPlayer.length > 0) {
+            // #5 Ctrl+Z Piece Revival
+            if (ctrlZReviveCheat(wColor)) {
               fullControl.cheatCooldown = 3;
-              await new Promise((r) => setTimeout(r, 420));
-            }
-          } else if (cycle === 1) {
-            // Brainwash an adjacent player piece near Wisteria's King (counts as her turn + 5-turn brainwash cooldown)
-            if (brainwashPlayerPiece(wColor)) {
               busy = false;
               updateBoardMarkers();
               updateHud();
@@ -9359,9 +9642,26 @@
               if (postSt.over) showGameOverModal(postSt);
               return;
             }
-          } else if (cycle === 2) {
-            // Move ANY piece (like a Pawn moving like a Queen) anywhere to capture!
-            if (moveAnywhereCheat(wColor)) {
+          } else if (cycle === 1 && phase >= 2) {
+            // #2 Admin Promotion (sudo promote pawn -> queen)
+            if (sudoPromoteCheat(wColor)) {
+              fullControl.cheatCooldown = 3;
+              busy = false;
+              updateBoardMarkers();
+              updateHud();
+              const postSt = game.getStatus();
+              if (postSt.over) showGameOverModal(postSt);
+              return;
+            }
+          } else if (cycle === 2 && phase >= 2) {
+            // #4 Gravity Flip / Board Tilt Chaos (then still takes her chess move!)
+            if (gravityFlipCheat()) {
+              fullControl.cheatCooldown = 3;
+              await new Promise((r) => setTimeout(r, 520));
+            }
+          } else if (phase >= 2) {
+            // Fallback: Move Anywhere override (or Ctrl+Z if available)
+            if (ctrlZReviveCheat(wColor) || moveAnywhereCheat(wColor)) {
               fullControl.cheatCooldown = 3;
               busy = false;
               updateBoardMarkers();
@@ -9665,25 +9965,6 @@
 
       const piece = game.board[r][c];
       if (isPlayerPiece(piece)) {
-        const fKey = `${r},${c}`;
-        if (fullControl.frozen.has(fKey)) {
-          // Soft-lock guard: if the player has NO legal move with any unfrozen piece, shatter the ice!
-          const allUnfrozenMoves = listPiecesByColor(playerColor)
-            .filter((p) => !fullControl.frozen.has(`${p.r},${p.c}`))
-            .reduce((sum, p) => sum + game.getLegalMoves(p.r, p.c).length, 0);
-          if (allUnfrozenMoves === 0) {
-            clearAllFrozen();
-            setWisteriaBanter('❄️💥 whoa— you shattered my ice to save your King!!', false, 0.05);
-          } else {
-            const turns = fullControl.frozen.get(fKey).turnsLeft;
-            playHorrorSfx('checkSting');
-            setWisteriaBanter(`❄️ That piece is FROZEN for ${turns} more turn${turns > 1 ? 's' : ''}!! hehe~`, false, 0.04);
-            selectedSq = null;
-            clearLegalMarkers();
-            updateBoardMarkers();
-            return;
-          }
-        }
         const moves = game.getLegalMoves(r, c);
         selectedSq = { r, c, moves };
         showLegalMarkers(moves);
@@ -9845,11 +10126,7 @@
       egg.boardSpin = null;
       egg.rewinding = false;
       egg.rewindAnim = null;
-      fullControl.cheatTurn = 0;
-      fullControl.cheatCooldown = 0;
-      fullControl.brainwashCooldown = 0;
-      fullControl.lastCheat = null;
-      clearAllFrozen();
+      resetFullControlState();
       if (utState.active) {
         utState.active = false;
         clearInterval(utState.typeTimer);
@@ -9893,7 +10170,7 @@
       if (game.turn !== playerColor && game.history.length > 0) {
         game.undoMove();
       }
-      clearAllFrozen();
+      resetSabotageButtons();
       selectedSq = null;
       clearLegalMarkers();
       rebuildPiecesFromGame();
@@ -10316,17 +10593,23 @@
       setFullControl: (on) => setFullControlEnabled(on),
       getFullControlState: () => ({
         enabled: fullControl.enabled,
-        frozenCount: fullControl.frozen.size,
+        phase: fullControl.phase,
+        gravityFlipped: fullControl.gravityFlipped,
+        gravityTurns: fullControl.gravityTurns,
+        cursorHijackUsed: fullControl.cursorHijackUsed,
         cheatCooldown: fullControl.cheatCooldown,
-        brainwashCooldown: fullControl.brainwashCooldown,
         lastCheat: fullControl.lastCheat,
         utActive: utState.active,
         utPhase: utState.phase,
       }),
       triggerFullControlCheatForTest: (kind) => {
         const wColor = getWisteriaColor();
-        if (kind === 'freeze') return freezePlayerPieces();
-        if (kind === 'brainwash') return brainwashPlayerPiece(wColor);
+        if (kind === 'sudoPromote') return sudoPromoteCheat(wColor);
+        if (kind === 'ctrlZ') {
+          if (!fullControl.capturedByPlayer.length) fullControl.capturedByPlayer.push(wColor === 'b' ? 'n' : 'N');
+          return ctrlZReviveCheat(wColor);
+        }
+        if (kind === 'gravityFlip') return gravityFlipCheat();
         if (kind === 'moveAnywhere') return moveAnywhereCheat(wColor);
         return false;
       },
