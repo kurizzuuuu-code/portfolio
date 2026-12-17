@@ -9089,6 +9089,727 @@ body.is-kurizu-operator .profile-card__avatar img {
   .files-preview { position: absolute; right: 0; top: 82px; bottom: 28px; z-index: 5; }
 }
 
+/* ============================================================
+   KINITOPET-STYLE WISTERIA BUDDY WIZARD, CRT CAM & POPUPS
+   ============================================================ */
+.kinito-window {
+  width: min(520px, 92vw) !important;
+  max-height: min(560px, 84vh) !important;
+  background: #170d26 !important;
+  color: #f8fafc;
+}
+.kinito-body {
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background: radial-gradient(circle at top right, rgba(244, 114, 182, 0.14), transparent 55%), #150b24;
+  overflow-y: auto;
+}
+.kinito-hero {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(244, 114, 182, 0.45);
+  background: rgba(34, 14, 58, 0.78);
+}
+.kinito-hero img {
+  width: 66px;
+  height: 66px;
+  object-fit: contain;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 2px solid #f472b6;
+  flex-shrink: 0;
+}
+.kinito-hero__title {
+  font-size: 16px;
+  font-weight: 800;
+  color: #fbcfe8;
+  margin-bottom: 4px;
+}
+.kinito-hero__text {
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: #e9d5ff;
+}
+.kinito-input {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 2px solid #a855f7;
+  background: #0d0717;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  outline: none;
+}
+.kinito-input:focus {
+  border-color: #f472b6;
+  box-shadow: 0 0 0 3px rgba(244, 114, 182, 0.25);
+}
+.kinito-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.kinito-swatch {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  border: 2.5px solid rgba(255, 255, 255, 0.35);
+  cursor: pointer;
+  transition: transform 0.14s, border-color 0.14s, box-shadow 0.14s;
+}
+.kinito-swatch:hover { transform: scale(1.1); }
+.kinito-swatch.is-picked {
+  border-color: #ffffff;
+  box-shadow: 0 0 0 3px #fde047;
+  transform: scale(1.1);
+}
+.kinito-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+  position: relative;
+  min-height: 42px;
+}
+.kinito-btn {
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 2px solid #1e0936;
+  background: linear-gradient(135deg, #f472b6, #a855f7);
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 13px;
+  cursor: pointer;
+  box-shadow: 0 3px 0 #1e0936;
+  transition: transform 0.14s ease, filter 0.14s ease;
+}
+.kinito-btn:hover { filter: brightness(1.1); transform: translateY(-1px); }
+.kinito-btn--ghost {
+  background: #271a3d;
+  color: #e9d5ff;
+  border-color: #5b21b6;
+}
+.kinito-note {
+  font-size: 11.5px;
+  color: #a1a1aa;
+  text-align: center;
+}
+
+/* Retro CRT Webcam Frame */
+.kinito-crt {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 3px solid #f472b6;
+  background: #09060f;
+  box-shadow: 0 0 24px rgba(244, 114, 182, 0.35), inset 0 0 24px rgba(0, 0, 0, 0.85);
+}
+.kinito-crt video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1);
+  filter: contrast(1.12) saturate(1.18) hue-rotate(-8deg);
+}
+.kinito-crt__scanlines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.04) 0px,
+    rgba(255, 255, 255, 0.04) 1px,
+    rgba(0, 0, 0, 0.22) 2px,
+    rgba(0, 0, 0, 0.22) 4px
+  );
+}
+.kinito-crt__rec {
+  position: absolute;
+  top: 8px;
+  left: 10px;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.72);
+  color: #f472b6;
+  font: 700 10.5px Consolas, monospace;
+  letter-spacing: 0.06em;
+}
+.kinito-crt__peek {
+  position: absolute;
+  right: 8px;
+  bottom: 0;
+  width: 82px;
+  height: auto;
+  pointer-events: none;
+  filter: drop-shadow(0 0 8px rgba(244, 114, 182, 0.8));
+}
+.kinito-crt__static {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: repeating-radial-gradient(circle at 50% 50%, #1c102b 0, #0b0714 4px, #160c24 8px);
+  color: #f9a8d4;
+  font: 700 13px Consolas, monospace;
+  text-align: center;
+  padding: 16px;
+}
+
+/* Personalized "Your Room" World Window */
+.kinito-world-window {
+  width: min(560px, 92vw) !important;
+  max-height: min(470px, 80vh) !important;
+  background: #140b24 !important;
+}
+.kinito-world__body {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.kinito-room-stage {
+  position: relative;
+  height: 215px;
+  border-radius: 12px;
+  border: 2px solid rgba(255, 255, 255, 0.28);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding-bottom: 14px;
+  background: linear-gradient(180deg, var(--kinito-fav, #a855f7) 0%, #180c2e 72%, #2a144a 100%);
+}
+.kinito-room-stage.is-glitch {
+  filter: hue-rotate(140deg) contrast(1.35);
+  animation: kinitoRoomShake 0.28s linear infinite;
+}
+@keyframes kinitoRoomShake {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(-3px, 2px); }
+  50% { transform: translate(3px, -2px); }
+  75% { transform: translate(-2px, -1px); }
+  100% { transform: translate(0, 0); }
+}
+.kinito-room-sign {
+  position: absolute;
+  top: 14px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(15, 7, 28, 0.82);
+  border: 1.5px solid #fff;
+  color: #fff;
+  font-weight: 800;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+}
+.kinito-room-wisteria {
+  width: 112px;
+  height: 112px;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.65));
+}
+
+/* Floating Retro UAC & Cascading Error Popups */
+.kinito-popup-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  pointer-events: none;
+}
+.kinito-uac {
+  position: fixed;
+  width: min(350px, 88vw);
+  border-radius: 10px;
+  border: 2px solid #f472b6;
+  background: #140a22;
+  color: #f8fafc;
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.78), 0 0 22px rgba(244, 114, 182, 0.35);
+  pointer-events: auto;
+  overflow: hidden;
+  animation: kinitoPopIn 0.2s cubic-bezier(0.22, 1.35, 0.36, 1);
+}
+.kinito-uac.is-error {
+  border-color: #ef4444;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.85), 0 0 24px rgba(239, 68, 68, 0.55);
+}
+.kinito-uac__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 11px;
+  background: linear-gradient(90deg, #4c1d95, #be185d);
+  font: 700 11.5px Consolas, monospace;
+  color: #fff;
+}
+.kinito-uac.is-error .kinito-uac__bar {
+  background: linear-gradient(90deg, #991b1b, #dc2626);
+}
+.kinito-uac__body {
+  padding: 13px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.kinito-uac__btns {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+@keyframes kinitoPopIn {
+  from { opacity: 0; transform: scale(0.86) translateY(8px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* ---- KinitoPET Psychological Horror Mode Overlay & Glitch Effects ---- */
+.kinito-horror-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 92;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+.kinito-horror-veil.is-active { opacity: 1; }
+.kinito-horror-veil__static {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.03) 0px,
+    rgba(0, 0, 0, 0.32) 2px,
+    rgba(0, 0, 0, 0.55) 4px
+  );
+  animation: kinitoStaticFlicker 0.16s steps(2) infinite;
+}
+.kinito-horror-veil__vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, rgba(0, 0, 0, 0.08) 28%, rgba(40, 0, 12, 0.72) 78%, rgba(0, 0, 0, 0.96) 100%);
+}
+.kinito-horror-veil__flash {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: clamp(22px, 4.4vw, 48px);
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  color: #ef4444;
+  text-shadow: 0 0 24px rgba(239, 68, 68, 0.95), -3px 0 #ffffff, 3px 0 #000000;
+  text-align: center;
+  padding: 20px;
+  opacity: 0;
+  transition: opacity 0.08s linear;
+}
+.kinito-horror-veil__flash.is-show {
+  opacity: 1;
+  background: rgba(5, 0, 2, 0.88);
+}
+@keyframes kinitoStaticFlicker {
+  0% { opacity: 0.72; transform: translateY(0); }
+  50% { opacity: 0.95; transform: translateY(1px); }
+  100% { opacity: 0.78; transform: translateY(-1px); }
+}
+
+body.is-kinito-horror .os-desktop {
+  filter: contrast(1.22) saturate(0.45) brightness(0.62);
+  transition: filter 0.45s ease;
+}
+body.is-kinito-horror.is-kinito-shake {
+  animation: kinitoDesktopShake 0.22s linear infinite;
+}
+@keyframes kinitoDesktopShake {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(-4px, 2px); }
+  50% { transform: translate(4px, -3px); }
+  75% { transform: translate(-3px, -2px); }
+  100% { transform: translate(0, 0); }
+}
+
+/* Uncanny Dark / Corrupted CRT & Haunted Room States */
+.kinito-crt.is-cursed {
+  border-color: #ef4444 !important;
+  box-shadow: 0 0 32px rgba(239, 68, 68, 0.78), inset 0 0 36px rgba(0, 0, 0, 0.95) !important;
+}
+.kinito-crt.is-cursed video {
+  filter: grayscale(1) contrast(1.75) brightness(0.75) sepia(0.35) hue-rotate(-45deg) !important;
+}
+.kinito-crt__eyes {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 38px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.kinito-crt.is-cursed .kinito-crt__eyes { opacity: 0.92; }
+.kinito-eye {
+  width: 34px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2px solid #ef4444;
+  box-shadow: 0 0 18px #ef4444;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.kinito-eye::after {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #09090b;
+}
+
+.kinito-room-stage.is-haunted {
+  background: radial-gradient(circle at 50% 42%, #450a0a 0%, #090205 72%, #000000 100%) !important;
+  border-color: #ef4444 !important;
+  box-shadow: inset 0 0 42px rgba(220, 38, 38, 0.55);
+}
+.kinito-room-stage.is-haunted .kinito-room-sign {
+  border-color: #ef4444;
+  color: #ef4444;
+  background: #000;
+}
+.kinito-room-stage.is-haunted .kinito-room-wisteria {
+  filter: brightness(0.15) contrast(2.4) drop-shadow(0 0 16px #ef4444);
+  transform: scale(1.14);
+}
+.kinito-uac.is-creepy {
+  border-color: #dc2626;
+  background: #08040a;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.92), 0 0 28px rgba(220, 38, 38, 0.55);
+}
+.kinito-uac.is-creepy .kinito-uac__bar {
+  background: linear-gradient(90deg, #18040a, #7f1d1d);
+  color: #fecaca;
+}
+
+/* ---- Interactive KinitoPET Speech & Input Bubble right on top of Wisteria Pet ---- */
+.pet-kinito {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  right: 0;
+  width: min(290px, 82vw);
+  padding: 11px 12px;
+  border-radius: 12px;
+  border: 2px solid #f472b6;
+  background: rgba(18, 8, 30, 0.96);
+  color: #f8fafc;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.8), 0 0 18px rgba(244, 114, 182, 0.42);
+  pointer-events: auto;
+  z-index: 96;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  animation: kinitoPopIn 0.2s cubic-bezier(0.22, 1.35, 0.36, 1);
+}
+.pet-kinito[hidden] { display: none !important; }
+.pet.has-kinito-prompt .pet__bubble { display: none !important; }
+.pet-kinito.is-creepy {
+  border-color: #ef4444;
+  background: rgba(10, 2, 6, 0.98);
+  box-shadow: 0 16px 42px rgba(0, 0, 0, 0.92), 0 0 24px rgba(239, 68, 68, 0.6);
+}
+.pet-kinito::after {
+  content: "";
+  position: absolute;
+  bottom: -9px;
+  right: 34px;
+  width: 14px;
+  height: 14px;
+  background: inherit;
+  border-right: 2px solid inherit;
+  border-bottom: 2px solid inherit;
+  transform: rotate(45deg);
+}
+.pet-kinito__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font: 700 10.5px Consolas, monospace;
+  color: #f472b6;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.pet-kinito.is-creepy .pet-kinito__head { color: #ef4444; }
+.pet-kinito__x {
+  background: none;
+  border: none;
+  color: #a1a1aa;
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 3px;
+}
+.pet-kinito__x:hover { color: #fff; }
+.pet-kinito__q {
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.38;
+  color: #f8fafc;
+}
+.pet-kinito.is-creepy .pet-kinito__q { color: #fecaca; font-family: Consolas, monospace; }
+.pet-kinito__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.pet-kinito__form {
+  display: flex;
+  gap: 6px;
+  width: 100%;
+}
+.pet-kinito__inp {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 9px;
+  border-radius: 7px;
+  border: 1.5px solid #a855f7;
+  background: #090412;
+  color: #fff;
+  font-size: 12.5px;
+  outline: none;
+}
+.pet-kinito__inp:focus { border-color: #f472b6; }
+.pet-kinito.is-creepy .pet-kinito__inp { border-color: #ef4444; }
+.pet-kinito__btn {
+  padding: 6px 11px;
+  border-radius: 7px;
+  border: 1.5px solid #1e0936;
+  background: linear-gradient(135deg, #f472b6, #9333ea);
+  color: #fff;
+  font-weight: 800;
+  font-size: 12px;
+  cursor: pointer;
+  transition: transform 0.12s, filter 0.12s;
+}
+.pet-kinito__btn:hover { filter: brightness(1.12); transform: translateY(-1px); }
+.pet-kinito__btn--ghost {
+  background: #231538;
+  border-color: #5b21b6;
+  color: #e9d5ff;
+}
+.pet-kinito.is-creepy .pet-kinito__btn:not(.pet-kinito__btn--ghost) {
+  background: linear-gradient(135deg, #dc2626, #7f1d1d);
+}
+
+/* ---- Real Windows CMD, Desktop Search Engine, Fake Cursor & Full Blackout Stare ---- */
+.kinito-trace-cmd {
+  position: fixed;
+  left: 50%;
+  top: 46%;
+  transform: translate(-50%, -50%);
+  width: min(640px, 94vw);
+  height: min(360px, 68vh);
+  z-index: 98;
+  display: flex;
+  flex-direction: column;
+  background: #0c0c0c;
+  border: 1px solid #3f3f46;
+  border-radius: 0;
+  box-shadow: 0 18px 54px rgba(0, 0, 0, 0.72);
+  overflow: hidden;
+}
+.kinito-trace-cmd[hidden] { display: none !important; }
+.kinito-trace-cmd__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 30px;
+  padding: 0 0 0 10px;
+  background: #ffffff;
+  color: #111111;
+  font: 400 12px/1 "Segoe UI", system-ui, sans-serif;
+  user-select: none;
+}
+.kcmd-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.kcmd-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 14px;
+  background: #0c0c0c;
+  color: #ffffff;
+  font: 700 8px Consolas, monospace;
+}
+.kcmd-close {
+  width: 42px;
+  height: 30px;
+  border: none;
+  background: transparent;
+  color: #111111;
+  font-size: 16px;
+  cursor: pointer;
+}
+.kcmd-close:hover { background: #e81123; color: #ffffff; }
+.kinito-trace-cmd__log {
+  flex: 1;
+  padding: 10px 12px;
+  overflow-y: auto;
+  font: 400 13.5px/1.45 Consolas, "Lucida Console", "Courier New", monospace;
+  color: #cccccc;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* Desktop Search Engine Window */
+.kinito-search-window {
+  width: min(680px, 92vw) !important;
+  height: min(460px, 76vh) !important;
+  background: #ffffff !important;
+  color: #1f2937;
+}
+.ksearch-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: #f8fafc;
+  border-bottom: 1px solid #e2e8f0;
+}
+.ksearch-logo {
+  font: 800 16px "Segoe UI", system-ui, sans-serif;
+  color: #6d28d9;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.ksearch-logo span { color: #ec4899; }
+.ksearch-input {
+  flex: 1;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1.5px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  font: 500 13.5px "Segoe UI", system-ui, sans-serif;
+  outline: none;
+}
+.ksearch-go {
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: none;
+  background: #6d28d9;
+  color: #fff;
+  font: 600 12.5px "Segoe UI", system-ui, sans-serif;
+  cursor: pointer;
+}
+.ksearch-body {
+  flex: 1;
+  padding: 14px 16px;
+  overflow-y: auto;
+  background: #ffffff;
+}
+.ksearch-tabs {
+  display: flex;
+  gap: 14px;
+  font: 600 12.5px "Segoe UI", system-ui, sans-serif;
+  color: #64748b;
+  border-bottom: 1px solid #e2e8f0;
+  padding-bottom: 8px;
+  margin-bottom: 12px;
+}
+.ksearch-tabs .is-on { color: #6d28d9; border-bottom: 2px solid #6d28d9; padding-bottom: 6px; margin-bottom: -9px; }
+.ksearch-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+.ksearch-card {
+  border-radius: 10px;
+  border: 2px solid #e2e8f0;
+  overflow: hidden;
+  background: #f8fafc;
+  transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+}
+.ksearch-card.is-picked {
+  border-color: #ec4899;
+  box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.28);
+  transform: scale(1.03);
+}
+.ksearch-card__img {
+  width: 100%;
+  height: 122px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f1f5f9;
+  overflow: hidden;
+}
+.ksearch-card__img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.ksearch-card__img svg { width: 92px; height: 92px; }
+.ksearch-card__cap {
+  padding: 6px 8px;
+  font: 600 11.5px "Segoe UI", system-ui, sans-serif;
+  color: #334155;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Fake Hijack Cursor & Full-Screen Pitch-Black Stare / Finale Blackout */
+.kinito-hijack-cursor {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  z-index: 9990;
+  pointer-events: none;
+  transition: left 0.72s cubic-bezier(0.22, 1, 0.36, 1), top 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
+}
+.kinito-hijack-cursor[hidden] { display: none !important; }
+
+.kinito-blackout {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: #000000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+}
+.kinito-blackout[hidden] { display: none !important; }
+.kinito-blackout__stare {
+  width: min(460px, 84vw);
+  height: auto;
+  max-height: 86vh;
+  object-fit: contain;
+  user-select: none;
+}
+
 
 
 

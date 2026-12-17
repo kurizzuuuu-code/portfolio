@@ -22,7 +22,7 @@
   <meta name="twitter:image:alt" content="kurizu.exe — a purple pixel portfolio with a chibi mascot">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/fonts.css">
-  <link rel="stylesheet" href="css/style.css?v=interactive35">
+  <link rel="stylesheet" href="css/style.css?v=interactive41">
 </head>
 <body class="is-desktop-os">
   <a class="skip-link" href="#main">skip to content</a>
@@ -164,7 +164,7 @@
             </div>
             <div class="now-playing__meta">
               <span class="now-playing__label">now playing</span>
-              <strong data-track-title>8-bit chill kurizu</strong>
+              <strong data-track-title>kurizu main theme</strong>
               <span class="now-playing__eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
             </div>
             <div class="now-playing__buttons">
@@ -1033,7 +1033,7 @@
     <div class="dropship-win__toolbar">
       <span class="dropship-win__url"><svg class="icon"><use href="#i-sparkle"/></svg>kurizu://apps/wigglypaint</span>
       <div class="dropship-win__actions">
-        <a class="btn btn--small btn--primary" href="wigglypaint/index.html?v=4" target="_blank" rel="noopener"><svg class="icon"><use href="#i-external"/></svg>open in new tab</a>
+        <a class="btn btn--small btn--primary" href="wigglypaint/index.html?v=7" target="_blank" rel="noopener"><svg class="icon"><use href="#i-external"/></svg>open in new tab</a>
       </div>
     </div>
     <div class="dropship-win__frame">
@@ -1135,6 +1135,62 @@
     </div>
   </div>
 
+  <!-- ============ KinitoPET-Style Wisteria Buddy Setup Wizard & CRT Cam Window ============ -->
+  <div class="window kinito-window" id="kinitoWindow" aria-label="Wisteria Buddy Setup Wizard">
+    <div class="window__bar">
+      <span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="window__title"><svg class="icon"><use href="#i-heart"/></svg>wisteria_buddy.exe</span>
+      <span class="window__badge">BEST FRIEND WIZARD v1.0</span>
+    </div>
+    <div class="kinito-body" id="kinitoBody"></div>
+  </div>
+
+  <!-- ============ KinitoPET-Style "Your Room" Personalized World Window ============ -->
+  <div class="window kinito-world-window" id="kinitoWorldWindow" aria-label="Wisteria's World — Your Room">
+    <div class="window__bar">
+      <span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="window__title"><svg class="icon"><use href="#i-sparkle"/></svg><span id="kinitoWorldTitle">your_room.exe</span></span>
+      <span class="window__badge">MADE JUST FOR YOU ♡</span>
+    </div>
+    <div class="kinito-world__body" id="kinitoWorldBody"></div>
+  </div>
+
+  <!-- ============ KinitoPET-Style Floating Retro UAC & Error Popup Layer ============ -->
+  <div class="kinito-popup-layer" id="kinitoPopupLayer" aria-live="polite"></div>
+
+  <!-- ============ Desktop Google Search Window (used by Wisteria to search your favorite animal) ============ -->
+  <div class="window kinito-search-window" id="kinitoSearchWindow" aria-label="Google — Web Search">
+    <div class="window__bar">
+      <span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="window__title"><svg class="icon"><use href="#i-globe"/></svg>Google — Chrome</span>
+    </div>
+    <div class="ksearch-bar">
+      <span class="ksearch-logo" aria-label="Google"><b style="color:#4285F4">G</b><b style="color:#EA4335">o</b><b style="color:#FBBC05">o</b><b style="color:#4285F4">g</b><b style="color:#34A853">l</b><b style="color:#EA4335">e</b></span>
+      <input type="text" class="ksearch-input" id="kinitoSearchInput" readonly placeholder="Search Google or type a URL">
+      <button type="button" class="ksearch-go" id="kinitoSearchGo">Search</button>
+    </div>
+    <div class="ksearch-body" id="kinitoSearchBody"></div>
+  </div>
+
+  <!-- ============ Realistic Windows CMD Popup ============ -->
+  <div class="kinito-trace-cmd" id="kinitoTraceCmd" hidden role="dialog" aria-label="Command Prompt">
+    <div class="kinito-trace-cmd__bar">
+      <span class="kcmd-title"><span class="kcmd-ico">C:\</span> C:\WINDOWS\system32\cmd.exe</span>
+      <button type="button" class="kcmd-close" id="kinitoTraceClose" aria-label="Close">×</button>
+    </div>
+    <div class="kinito-trace-cmd__log" id="kinitoTraceLog" role="log" aria-live="polite"></div>
+  </div>
+
+  <!-- ============ Wisteria Fake Cursor Hijack & Blackout Stare / Finale Layer ============ -->
+  <div class="kinito-hijack-cursor" id="kinitoHijackCursor" hidden aria-hidden="true">
+    <svg width="24" height="28" viewBox="0 0 24 28" fill="none">
+      <path d="M2 2l16 11.5-7 1.4 3.6 8.2-3 1.3-3.6-8.1L2 21.5V2z" fill="#ffffff" stroke="#000000" stroke-width="2" stroke-linejoin="round"/>
+    </svg>
+  </div>
+  <div class="kinito-blackout" id="kinitoBlackout" hidden aria-hidden="true">
+    <img class="kinito-blackout__stare" id="kinitoStareImg" src="assets/kinito/stare_wisteria.webp" alt="" hidden>
+  </div>
+
   <!-- Hidden Dangling Black Lightbulb (hidden per user request; launch OMORI via Terminal or File Explorer!) -->
   <button type="button" id="omoriSecretBulb" class="omori-secret-bulb" hidden aria-hidden="true" tabindex="-1">
     <span class="omori-secret-bulb__cord"></span>
@@ -1227,6 +1283,14 @@
   <div class="pet" id="pet" aria-hidden="true">
     <div class="pet__stage">
       <div class="pet__bubble" id="petBubble" role="status" aria-live="polite"></div>
+      <div class="pet-kinito" id="petKinitoPrompt" hidden>
+        <div class="pet-kinito__head">
+          <span id="petKinitoTag">wisteria.pet</span>
+          <button type="button" class="pet-kinito__x" id="petKinitoClose" aria-label="Dismiss">×</button>
+        </div>
+        <div class="pet-kinito__q" id="petKinitoQ"></div>
+        <div class="pet-kinito__controls" id="petKinitoControls"></div>
+      </div>
       <div class="pet__hud" id="petHud" aria-label="Wisteria happiness and snacks">
         <span class="pet__meter" title="Wisteria's happiness">
           <svg class="icon"><use href="#i-heart"/></svg>
@@ -1411,8 +1475,8 @@
   <script src="slider.js"></script>
   <script src="tooltip.js"></script>
   <script src="button.js"></script>
-  <script src="js/site.config.js?v=interactive27"></script>
-  <script src="js/main.js?v=interactive117"></script>
+  <script src="js/site.config.js?v=interactive28"></script>
+  <script src="js/main.js?v=interactive128"></script></script></script>
   <script src="game/three.min.js"></script>
   <script src="game/GLTFLoader.js"></script>
   <script src="game/player_model_data.js?v=14"></script>

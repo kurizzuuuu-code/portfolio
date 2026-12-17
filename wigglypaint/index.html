@@ -1289,6 +1289,255 @@
     renderDisplay();
     requestAnimationFrame(loop);
 
+    /* ---- Wisteria KinitoPET Takeover: Live Animated Wobbling Horror Handwriting! ---- */
+    const HORROR_GLYPHS = {
+      A: [[[0,1],[.5,0],[1,1]], [[.2,.65],[.8,.65]]],
+      B: [[[0,0],[0,1]], [[0,0],[.75,0],[.9,.25],[.7,.5],[0,.5]], [[0,.5],[.8,.5],[.95,.75],[.75,1],[0,1]]],
+      C: [[[1,.15],[.7,0],[.2,0],[0,.3],[0,.7],[.2,1],[.7,1],[1,.85]]],
+      D: [[[0,0],[0,1]], [[0,0],[.65,0],[1,.3],[1,.7],[.65,1],[0,1]]],
+      E: [[[1,0],[0,0],[0,1],[1,1]], [[0,.5],[.75,.5]]],
+      F: [[[1,0],[0,0],[0,1]], [[0,.5],[.75,.5]]],
+      G: [[[1,.15],[.7,0],[.2,0],[0,.3],[0,.7],[.2,1],[.8,1],[1,.75],[1,.55],[.55,.55]]],
+      H: [[[0,0],[0,1]], [[1,0],[1,1]], [[0,.5],[1,.5]]],
+      I: [[[0,0],[1,0]], [[.5,0],[.5,1]], [[0,1],[1,1]]],
+      J: [[[0,0],[1,0]], [[.7,0],[.7,.8],[.45,1],[.15,.95],[0,.75]]],
+      K: [[[0,0],[0,1]], [[1,0],[0,.5],[1,1]]],
+      L: [[[0,0],[0,1],[1,1]]],
+      M: [[[0,1],[0,0],[.5,.55],[1,0],[1,1]]],
+      N: [[[0,1],[0,0],[1,1],[1,0]]],
+      O: [[[.5,0],[.9,.2],[1,.5],[.9,.8],[.5,1],[.1,.8],[0,.5],[.1,.2],[.5,0]]],
+      P: [[[0,1],[0,0],[.75,0],[1,.22],[.75,.5],[0,.5]]],
+      Q: [[[.5,0],[.9,.2],[1,.5],[.9,.8],[.5,1],[.1,.8],[0,.5],[.1,.2],[.5,0]], [[.65,.7],[1,1]]],
+      R: [[[0,1],[0,0],[.75,0],[1,.22],[.75,.5],[0,.5]], [[.55,.5],[1,1]]],
+      S: [[[1,.15],[.75,0],[.25,0],[0,.2],[.2,.45],[.8,.55],[1,.8],[.75,1],[.2,1],[0,.85]]],
+      T: [[[0,0],[1,0]], [[.5,0],[.5,1]]],
+      U: [[[0,0],[0,.78],[.25,1],[.75,1],[1,.78],[1,0]]],
+      V: [[[0,0],[.5,1],[1,0]]],
+      W: [[[0,0],[.25,1],[.5,.45],[.75,1],[1,0]]],
+      X: [[[0,0],[1,1]], [[1,0],[0,1]]],
+      Y: [[[0,0],[.5,.5],[1,0]], [[.5,.5],[.5,1]]],
+      Z: [[[0,0],[1,0],[0,1],[1,1]]],
+      '?': [[[.1,.22],[.35,0],[.75,0],[.95,.22],[.75,.48],[.5,.58],[.5,.75]], [[.5,.92],[.5,1]]],
+      '!': [[[.5,0],[.5,.72]], [[.5,.9],[.5,1]]],
+      '.': [[[.45,.9],[.55,1]]],
+      ',': [[[.5,.85],[.38,1.08]]],
+      '-': [[[.15,.5],[.85,.5]]],
+      '/': [[[1,0],[0,1]]],
+      '0': [[[.5,0],[.9,.2],[1,.5],[.9,.8],[.5,1],[.1,.8],[0,.5],[.1,.2],[.5,0]]],
+      '1': [[[.25,.2],[.5,0],[.5,1]], [[.2,1],[.8,1]]],
+      '2': [[[.1,.2],[.4,0],[.8,0],[.95,.25],[.8,.5],[.1,1],[1,1]]],
+      '3': [[[.1,.15],[.5,0],[.9,.2],[.6,.5],[.95,.75],[.6,1],[.1,.88]]],
+      '4': [[[.75,1],[.75,0],[.05,.65],[1,.65]]],
+      '5': [[[.9,0],[.15,0],[.1,.45],[.75,.45],[.95,.72],[.65,1],[.1,.9]]],
+      '6': [[[.85,.1],[.45,0],[.1,.3],[.05,.75],[.45,1],[.9,.8],[.85,.52],[.45,.45],[.1,.6]]],
+      '7': [[[.05,0],[.95,0],[.35,1]]],
+      '8': [[[.5,.5],[.15,.25],[.5,0],[.85,.25],[.5,.5],[.1,.78],[.5,1],[.9,.78],[.5,.5]]],
+      '9': [[[.9,.4],[.5,.52],[.1,.35],[.15,.1],[.55,0],[.9,.22],[.9,.78],[.5,1],[.15,.9]]],
+    };
+
+    let horrorDrawRunId = 0;
+    function clearAllFramesTo(bgCol) {
+      for (let i = 0; i < NUM_FRAMES; i++) {
+        fCtxs[i].fillStyle = bgCol;
+        fCtxs[i].fillRect(0, 0, W, H);
+      }
+      renderDisplay();
+    }
+
+    function startWisteriaHorrorDraw(opts = {}) {
+      const runId = ++horrorDrawRunId;
+      const lines = opts.lines || ['ARE YOU ALONE?'];
+      const bgCol = opts.bg || '#ffffff';
+      const strokeCol = opts.color || '#111111';
+      const speedMs = opts.speedMs || 55;
+      const tag = opts.tag || 'text';
+      clearAllFramesTo(bgCol);
+
+      const segQueue = [];
+      const cleanLines = (Array.isArray(lines) ? lines : [String(lines)])
+        .map((l) => String(l || '').toUpperCase().trim())
+        .filter(Boolean);
+      const lineCount = cleanLines.length;
+      const lineH = Math.min(76, Math.floor((H - 64) / Math.max(1, lineCount)));
+      const startY = Math.round((H - lineCount * lineH) / 2) + 8;
+
+      cleanLines.forEach((txt, li) => {
+        const chars = txt.split('');
+        const cw = Math.min(30, Math.max(11, Math.floor((W - 54) / Math.max(1, chars.length) * 0.76)));
+        const gap = Math.max(4, Math.round(cw * 0.32));
+        const totalW = chars.length * cw + Math.max(0, chars.length - 1) * gap;
+        let cx = Math.round((W - totalW) / 2);
+        const cy = startY + li * lineH;
+        const ch = Math.round(lineH * 0.62);
+
+        for (const c of chars) {
+          const glyph = HORROR_GLYPHS[c];
+          if (glyph) {
+            for (const poly of glyph) {
+              for (let k = 0; k < poly.length - 1; k++) {
+                segQueue.push({
+                  x1: cx + poly[k][0] * cw,
+                  y1: cy + poly[k][1] * ch,
+                  x2: cx + poly[k + 1][0] * cw,
+                  y2: cy + poly[k + 1][1] * ch,
+                  col: strokeCol,
+                });
+              }
+            }
+          }
+          cx += cw + gap;
+        }
+      });
+
+      let idx = 0;
+      const timer = setInterval(() => {
+        if (runId !== horrorDrawRunId) { clearInterval(timer); return; }
+        if (idx >= segQueue.length) {
+          clearInterval(timer);
+          try { window.parent?.postMessage({ type: 'wisteria-horror-draw-done', tag }, '*'); } catch (_) {}
+          return;
+        }
+        const seg = segQueue[idx++];
+        for (let f = 0; f < NUM_FRAMES; f++) {
+          const ctx = fCtxs[f];
+          ctx.save();
+          ctx.strokeStyle = seg.col;
+          ctx.lineWidth = 4.6 + (f === 1 ? 0.6 : 0);
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.beginPath();
+          ctx.moveTo(seg.x1 + (Math.random() - 0.5) * 3.4, seg.y1 + (Math.random() - 0.5) * 3.4);
+          ctx.lineTo(seg.x2 + (Math.random() - 0.5) * 3.4, seg.y2 + (Math.random() - 0.5) * 3.4);
+          ctx.stroke();
+          ctx.restore();
+        }
+        renderDisplay();
+      }, speedMs);
+    }
+
+    function startWisteriaDrawAnimal(animalName = 'cat', tag = 'animal') {
+      const runId = ++horrorDrawRunId;
+      clearAllFramesTo('#ffffff');
+      const a = String(animalName || 'cat').toLowerCase();
+      const cx = W / 2, cy = H / 2 - 12;
+      const strokes = [];
+      const addPoly = (pts, col = '#2e1065', lw = 5) => {
+        for (let i = 0; i < pts.length - 1; i++) {
+          strokes.push({ x1: pts[i][0], y1: pts[i][1], x2: pts[i + 1][0], y2: pts[i + 1][1], col, lw });
+        }
+      };
+      const addCircle = (x0, y0, rx, ry, steps = 16, col = '#2e1065', lw = 5) => {
+        const pts = [];
+        for (let i = 0; i <= steps; i++) {
+          const ang = (i / steps) * Math.PI * 2;
+          pts.push([x0 + Math.cos(ang) * rx, y0 + Math.sin(ang) * ry]);
+        }
+        addPoly(pts, col, lw);
+      };
+
+      // Ears based on animal type!
+      if (/bunny|rabbit|hare/.test(a)) {
+        addPoly([[cx - 42, cy - 45], [cx - 56, cy - 135], [cx - 20, cy - 132], [cx - 12, cy - 52]], '#ec4899', 5);
+        addPoly([[cx + 42, cy - 45], [cx + 56, cy - 135], [cx + 20, cy - 132], [cx + 12, cy - 52]], '#ec4899', 5);
+      } else if (/dog|puppy|corgi|shiba|husky|wolf/.test(a)) {
+        addPoly([[cx - 62, cy - 35], [cx - 95, cy + 20], [cx - 65, cy + 32], [cx - 48, cy - 15]], '#92400e', 5);
+        addPoly([[cx + 62, cy - 35], [cx + 95, cy + 20], [cx + 65, cy + 32], [cx + 48, cy - 15]], '#92400e', 5);
+      } else if (/bear|panda|koala|hamster|mouse/.test(a)) {
+        addCircle(cx - 56, cy - 54, 24, 24, 12, '#3b0764', 5);
+        addCircle(cx + 56, cy - 54, 24, 24, 12, '#3b0764', 5);
+      } else {
+        // Pointy cute cat / fox / critter ears
+        addPoly([[cx - 64, cy - 30], [cx - 72, cy - 98], [cx - 18, cy - 60]], '#7e22ce', 5);
+        addPoly([[cx + 64, cy - 30], [cx + 72, cy - 98], [cx + 18, cy - 60]], '#7e22ce', 5);
+      }
+      // Cute round head + cheeks + eyes + smile + whiskers
+      addCircle(cx, cy, 74, 62, 20, '#1e0936', 5);
+      addCircle(cx - 28, cy - 8, 7, 9, 10, '#111111', 5);
+      addCircle(cx + 28, cy - 8, 7, 9, 10, '#111111', 5);
+      addPoly([[cx - 12, cy + 16], [cx, cy + 26], [cx + 12, cy + 16]], '#ec4899', 4.5);
+      addPoly([[cx - 56, cy + 8], [cx - 92, cy + 4]], '#6b21a8', 3.5);
+      addPoly([[cx - 56, cy + 20], [cx - 90, cy + 24]], '#6b21a8', 3.5);
+      addPoly([[cx + 56, cy + 8], [cx + 92, cy + 4]], '#6b21a8', 3.5);
+      addPoly([[cx + 56, cy + 20], [cx + 90, cy + 24]], '#6b21a8', 3.5);
+
+      let idx = 0;
+      const timer = setInterval(() => {
+        if (runId !== horrorDrawRunId) { clearInterval(timer); return; }
+        if (idx >= strokes.length) {
+          clearInterval(timer);
+          try { window.parent?.postMessage({ type: 'wisteria-horror-draw-done', tag }, '*'); } catch (_) {}
+          return;
+        }
+        const s = strokes[idx++];
+        for (let f = 0; f < NUM_FRAMES; f++) {
+          const ctx = fCtxs[f];
+          ctx.save();
+          ctx.strokeStyle = s.col;
+          ctx.lineWidth = s.lw;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(s.x1 + (Math.random() - 0.5) * 3.2, s.y1 + (Math.random() - 0.5) * 3.2);
+          ctx.lineTo(s.x2 + (Math.random() - 0.5) * 3.2, s.y2 + (Math.random() - 0.5) * 3.2);
+          ctx.stroke();
+          ctx.restore();
+        }
+        renderDisplay();
+      }, 45);
+    }
+
+    function startWisteriaDrawImage(src, tag = 'image') {
+      const runId = ++horrorDrawRunId;
+      clearAllFramesTo('#ffffff');
+      const img = new Image();
+      if (/^https?:/i.test(src)) img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        if (runId !== horrorDrawRunId) return;
+        const scale = Math.min((W - 24) / img.width, (H - 24) / img.height);
+        const dw = Math.round(img.width * scale);
+        const dh = Math.round(img.height * scale);
+        const dx = Math.round((W - dw) / 2);
+        const dy = Math.round((H - dh) / 2);
+        const bands = 28;
+        let b = 0;
+        const timer = setInterval(() => {
+          if (runId !== horrorDrawRunId) { clearInterval(timer); return; }
+          if (b >= bands) {
+            clearInterval(timer);
+            try { window.parent?.postMessage({ type: 'wisteria-horror-draw-done', tag }, '*'); } catch (_) {}
+            return;
+          }
+          const sy0 = Math.floor((b / bands) * img.height);
+          const sy1 = Math.floor(((b + 1) / bands) * img.height);
+          const sh = Math.max(1, sy1 - sy0);
+          const py0 = dy + Math.floor((b / bands) * dh);
+          const ph = Math.max(1, Math.ceil(dh / bands) + 1);
+          for (let f = 0; f < NUM_FRAMES; f++) {
+            const ox = f === 0 ? 0 : (f === 1 ? -1.4 : 1.4);
+            const oy = f === 0 ? 0 : (f === 1 ? 1.0 : -1.0);
+            fCtxs[f].drawImage(img, 0, sy0, img.width, sh, dx + ox, py0 + oy, dw, ph);
+          }
+          b++;
+          renderDisplay();
+        }, 70);
+      };
+      img.onerror = () => {
+        try { window.parent?.postMessage({ type: 'wisteria-horror-draw-done', tag }, '*'); } catch (_) {}
+      };
+      img.src = src;
+    }
+
+    window.addEventListener('message', (ev) => {
+      const d = ev.data;
+      if (!d) return;
+      if (d.type === 'wisteria-horror-draw') {
+        startWisteriaHorrorDraw(d);
+      } else if (d.type === 'wisteria-draw-animal') {
+        startWisteriaDrawAnimal(d.animal, d.tag || 'animal');
+      } else if (d.type === 'wisteria-draw-image' && d.src) {
+        startWisteriaDrawImage(d.src, d.tag || 'image');
+      }
+    });
+
     window.WigglyPaint = {
       getState: () => ({
         tool: state.tool,

@@ -3446,6 +3446,16 @@
         <rect x="15" y="25" width="18" height="3" rx="1.5" fill="#1e0936" opacity="0.35"/>
       </svg>`,
     },
+    "win-kinito": {
+      bg: "linear-gradient(145deg, #f472b6, #7e22ce)",
+      svg: `<svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <circle cx="24" cy="26" r="14" fill="#c084fc" stroke="#1e0936" stroke-width="2.4"/>
+        <path d="M12 18 10 8l9 5M36 18l2-10-9 5" fill="#c084fc" stroke="#1e0936" stroke-width="2.4" stroke-linejoin="round"/>
+        <circle cx="19" cy="25" r="2.6" fill="#1e0936"/>
+        <circle cx="29" cy="25" r="2.6" fill="#1e0936"/>
+        <path d="M20 31c2 2 6 2 8 0" stroke="#1e0936" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>`,
+    },
   };
 
   function getCustomAppIcon(id) {
@@ -3832,7 +3842,7 @@
     } else if (id === "wiggly") {
       const frame = $("#wigglyIframe");
       if (frame && (!frame.getAttribute("src") || frame.getAttribute("src") === "about:blank")) {
-        frame.src = "wigglypaint/index.html?windowed=1&v=4";
+        frame.src = "wigglypaint/index.html?windowed=1&v=7";
       }
     } else if (id === "omori") {
       // Stop desktop background music when entering OMORI (it has its own BGM!)
@@ -3852,6 +3862,16 @@
       }, 40);
     } else if (id === "files") {
       if (typeof window.__renderKurizuFiles === "function") window.__renderKurizuFiles();
+    } else if (id === "kinito") {
+      // Instead of opening a separate wizard window, start the KinitoPET interview right on top of the desktop pet!
+      const kw = $("#kinitoWindow");
+      if (kw) kw.classList.add("is-closed");
+      updateTaskbarTray();
+      syncPetGameWindowState();
+      if (typeof window.__startPetKinitoInterview === "function") window.__startPetKinitoInterview(0);
+      return;
+    } else if (id === "kinitoWorld") {
+      if (typeof window.__renderKinitoWorld === "function") window.__renderKinitoWorld();
     }
     syncPetGameWindowState();
   }
@@ -3910,6 +3930,7 @@
     desktopIconOffsets.clear();
     clearChessEggEffects();
     stopOmoriAudio(true);
+    if (typeof window.__stopKinitoCam === "function") window.__stopKinitoCam();
     focusDesktopWindow("profile");
     playSfx("pop");
     toast("desktop reset to clean workspace ✨");
@@ -4037,6 +4058,9 @@
       { id: "omori", sel: "#omoriWindow", title: "whitespace.exe", startOpen: false },
       { id: "terminal", sel: "#terminalWindow", title: "terminal.sh", startOpen: false },
       { id: "files", sel: "#filesWindow", title: "explorer.exe", startOpen: false },
+      { id: "kinito", sel: "#kinitoWindow", title: "wisteria_buddy.exe", startOpen: false },
+      { id: "kinitoWorld", sel: "#kinitoWorldWindow", title: "your_room.exe", startOpen: false },
+      { id: "kinitoSearch", sel: "#kinitoSearchWindow", title: "kurizu_search.exe", startOpen: false },
       { id: "app", sel: "#appWindow", title: "case_study.exe", startOpen: false },
       { id: "launchpad", sel: "#desktopLaunchpad", title: "my_apps.dir", startOpen: false },
     ];
@@ -4133,11 +4157,19 @@
           syncPetGameWindowState();
           if (spec.id === "kurizu3d") window.setTimeout(() => window.dispatchEvent(new Event("resize")), 60);
         } else if (act === "close") {
+          if (typeof window.__interceptKinitoWindowClose === "function" && window.__interceptKinitoWindowClose(spec.id)) {
+            return;
+          }
+          if (spec.id === "kinitoWorld" && typeof window.__interceptKinitoWorldClose === "function" && window.__interceptKinitoWorldClose()) {
+            return;
+          }
           win.classList.remove("is-maximized", "is-minimized", "is-focused");
           document.body.classList.toggle("has-maximized-window", !!$(".window.is-maximized"));
           win.classList.add("is-closed");
           if (spec.id === "chess") clearChessEggEffects();
           if (spec.id === "omori") stopOmoriAudio(true);
+          if (spec.id === "kinito" && typeof window.__stopKinitoCam === "function") window.__stopKinitoCam();
+          if (spec.id === "wiggly" && typeof window.__onWigglyClosed === "function") window.__onWigglyClosed();
           playSfx("pop");
           updateTaskbarTray();
           syncPetGameWindowState();
@@ -4232,10 +4264,15 @@
         const id = closeBtn.dataset.taskbarClose;
         const info = managedWindows.get(id);
         if (info) {
+          if (typeof window.__interceptKinitoWindowClose === "function" && window.__interceptKinitoWindowClose(id)) {
+            return;
+          }
           info.el.classList.remove("is-maximized", "is-minimized", "is-focused");
           info.el.classList.add("is-closed");
           if (id === "chess") clearChessEggEffects();
           if (id === "omori") stopOmoriAudio(true);
+          if (id === "kinito" && typeof window.__stopKinitoCam === "function") window.__stopKinitoCam();
+          if (id === "wiggly" && typeof window.__onWigglyClosed === "function") window.__onWigglyClosed();
           playSfx("pop");
           updateTaskbarTray();
         }
@@ -7733,7 +7770,12 @@
       launchpad:  { win: "launchpad",  label: "my_apps.dir" },
       files:      { win: "files",      label: "explorer.exe" },
       explorer:   { win: "files",      label: "explorer.exe" },
-      terminal:   { win: "terminal",   label: "terminal.sh" },
+      terminal:       { win: "terminal",   label: "terminal.sh" },
+      wisteriabuddy:  { win: "kinito",     label: "wisteria_buddy.exe" },
+      wisteria_buddy: { win: "kinito",     label: "wisteria_buddy.exe" },
+      kinito:         { win: "kinito",     label: "wisteria_buddy.exe" },
+      buddy:          { win: "kinito",     label: "wisteria_buddy.exe" },
+      room:           { win: "kinitoWorld",label: "your_room.exe" },
     };
 
     const VFS = {
@@ -8024,6 +8066,17 @@
         if (sub === "pause" || sub === "stop") { try { pause(); } catch (_) {} termPrint("[music] paused desktop BGM.", "lt-ok"); }
         else if (sub === "next") { $("#musicNext")?.click(); termPrint("[music] skipped to next track.", "lt-ok"); }
         else { try { play(); } catch (_) {} termPrint("[music] playing desktop BGM.", "lt-ok"); }
+      } else if (cmd === "rm" || cmd === "del" || cmd === "delete" || cmd === "uninstall") {
+        const joined = args.join(" ").toLowerCase();
+        if (joined.includes("wisteria") || joined.includes("buddy") || joined.includes("pet")) {
+          termPrint(`rm: cannot remove 'wisteria.exe': ACCESS DENIED — YOU CAN'T DELETE YOUR BEST FRIEND ♡`, "lt-err");
+          if (typeof window.__triggerWisteriaDeleteMeltdown === "function") window.__triggerWisteriaDeleteMeltdown();
+        } else {
+          termPrint(`rm: read-only virtual filesystem (nice try!)`, "lt-muted");
+        }
+      } else if (cmd === "sorry") {
+        if (typeof window.__clearKinitoPopups === "function") window.__clearKinitoPopups();
+        termPrint(`[wisteria] hehe~ apology accepted!! best friends again ♡`, "lt-ok");
       } else if (cmd === "exit") {
         const win = $("#terminalWindow");
         if (win) {
@@ -8245,7 +8298,869 @@
     filesPreviewClose?.addEventListener("click", () => { if (filesPreview) filesPreview.hidden = true; });
 
     window.__renderKurizuFiles = renderFilesExplorer;
+    window.__addVfsDesktopNote = (fileName, content) => {
+      try {
+        VFS["/"].children.Users.children.KURIZU.children.Desktop.children[fileName] = {
+          type: "file",
+          size: "1 KB",
+          content,
+        };
+        renderFilesExplorer();
+      } catch (_) {}
+    };
     renderFilesExplorer();
+  })();
+
+  /* ============================================================
+     KINITOPET-STYLE WISTERIA BUDDY (WIZARD, CRT CAM, UAC, ROOM,
+     TAB SPY, FILE DROP, DELETE MELTDOWN & AMBIENT SCHEDULER)
+     ============================================================ */
+  (() => {
+    const kinitoBody = $("#kinitoBody");
+    const kinitoWorldBody = $("#kinitoWorldBody");
+    const kinitoWorldTitle = $("#kinitoWorldTitle");
+    const popupLayer = $("#kinitoPopupLayer");
+    const hijackCursorEl = $("#kinitoHijackCursor");
+    const blackoutEl = $("#kinitoBlackout");
+    const stareImgEl = $("#kinitoStareImg");
+    const searchInputEl = $("#kinitoSearchInput");
+    const searchBodyEl = $("#kinitoSearchBody");
+    const origDocTitle = document.title;
+
+    /* ---- Synthesized Web Audio SFX: Gritty Static + Realistic Mild Right-Ear Knocking ---- */
+    let kAudioCtx = null;
+    function getKAudio() {
+      try {
+        if (!kAudioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) kAudioCtx = new AC();
+        }
+        if (kAudioCtx && kAudioCtx.state === "suspended") kAudioCtx.resume().catch(() => {});
+        return kAudioCtx;
+      } catch (_) { return null; }
+    }
+    function setHorrorDrone() {}
+    function setHorrorAtmosphere() {}
+    function triggerHorrorFlash() {}
+
+    function playHorrorStatic(dur = 2.9, vol = 0.14) {
+      const ac = getKAudio();
+      if (!ac) return;
+      try {
+        const buf = ac.createBuffer(1, Math.floor(ac.sampleRate * dur), ac.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1);
+        const src = ac.createBufferSource();
+        src.buffer = buf;
+        const bp = ac.createBiquadFilter();
+        bp.type = "bandpass";
+        bp.frequency.value = 1850;
+        bp.Q.value = 0.7;
+        const g = ac.createGain();
+        g.gain.setValueAtTime(vol, ac.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.002, ac.currentTime + dur);
+        src.connect(bp); bp.connect(g); g.connect(ac.destination);
+        src.start();
+      } catch (_) {}
+    }
+
+    // Mild, realistic wooden door knocking panned strictly to the RIGHT ear!
+    function playRightEarKnocking() {
+      const ac = getKAudio();
+      if (!ac) return;
+      const knockTimes = [0.0, 0.34, 0.68];
+      knockTimes.forEach((offset, idx) => {
+        try {
+          const t0 = ac.currentTime + offset;
+          // Wood thud body (resonant low-mid pitch drop)
+          const osc = ac.createOscillator();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(165 - idx * 6, t0);
+          osc.frequency.exponentialRampToValueAtTime(58, t0 + 0.085);
+          const oscG = ac.createGain();
+          oscG.gain.setValueAtTime(0.0001, t0);
+          oscG.gain.linearRampToValueAtTime(0.16, t0 + 0.004);
+          oscG.gain.exponentialRampToValueAtTime(0.0008, t0 + 0.11);
+
+          // Crisp knuckle tap transient
+          const nLen = Math.floor(ac.sampleRate * 0.045);
+          const nBuf = ac.createBuffer(1, nLen, ac.sampleRate);
+          const nData = nBuf.getChannelData(0);
+          for (let i = 0; i < nLen; i++) nData[i] = (Math.random() * 2 - 1) * Math.exp(-i / (nLen * 0.25));
+          const nSrc = ac.createBufferSource();
+          nSrc.buffer = nBuf;
+          const nFilt = ac.createBiquadFilter();
+          nFilt.type = "bandpass";
+          nFilt.frequency.value = 540;
+          nFilt.Q.value = 2.4;
+          const nG = ac.createGain();
+          nG.gain.setValueAtTime(0.13, t0);
+          nG.gain.exponentialRampToValueAtTime(0.001, t0 + 0.045);
+
+          // Pan mildly & unmistakably to the RIGHT ear (0.94)
+          const panner = ac.createStereoPanner ? ac.createStereoPanner() : null;
+          if (panner) {
+            panner.pan.setValueAtTime(0.94, t0);
+            osc.connect(oscG); oscG.connect(panner);
+            nSrc.connect(nFilt); nFilt.connect(nG); nG.connect(panner);
+            panner.connect(ac.destination);
+          } else {
+            osc.connect(oscG); oscG.connect(ac.destination);
+            nSrc.connect(nFilt); nFilt.connect(nG); nG.connect(ac.destination);
+          }
+          osc.start(t0); osc.stop(t0 + 0.12);
+          nSrc.start(t0);
+        } catch (_) {}
+      });
+    }
+
+    const KNOWN_ANIMALS = new Set([
+      "cat","cats","kitten","kitty","dog","dogs","puppy","pup","shiba","corgi","husky","poodle","bulldog","beagle",
+      "fox","foxes","wolf","wolves","bunny","rabbit","rabbits","hare","hamster","guinea pig","mouse","mice","rat","rats",
+      "bird","birds","owl","duck","ducks","chicken","parrot","crow","raven","eagle","hawk","pigeon","swan","penguin","penguins",
+      "bear","bears","panda","pandas","koala","sloth","otter","seal","walrus","lion","tiger","cheetah","leopard","jaguar","panther",
+      "elephant","giraffe","zebra","hippo","rhino","monkey","ape","gorilla","chimp","deer","moose","elk","horse","pony","unicorn",
+      "cow","pig","sheep","goat","llama","alpaca","camel","kangaroo","raccoon","squirrel","hedgehog","ferret","badger","skunk","bat",
+      "frog","toad","turtle","tortoise","lizard","gecko","iguana","chameleon","snake","crocodile","alligator","axolotl","salamander",
+      "fish","goldfish","shark","whale","dolphin","orca","octopus","squid","crab","lobster","shrimp","jellyfish","starfish","seahorse",
+      "bee","butterfly","moth","ladybug","ant","spider","dragonfly","dragon","dinosaur","trex","capybara","red panda","meerkat","flamingo"
+    ]);
+    function isRealAnimal(str) {
+      const clean = String(str || "").trim().toLowerCase().replace(/[^a-z\s]/g, "").trim();
+      if (!clean || clean.length < 2) return false;
+      if (KNOWN_ANIMALS.has(clean)) return true;
+      return clean.split(/\s+/).some((w) => KNOWN_ANIMALS.has(w));
+    }
+
+    const kinito = {
+      name: localStorage.getItem("wisteria_kinito_name") || "Friend",
+      food: localStorage.getItem("wisteria_kinito_food") || "",
+      animal: localStorage.getItem("wisteria_kinito_animal") || "",
+      season: localStorage.getItem("wisteria_kinito_season") || "",
+      anime: localStorage.getItem("wisteria_kinito_anime") || "",
+      met: localStorage.getItem("wisteria_kinito_met") === "1",
+      step: 0,
+      sequenceActive: false,
+      stareActive: false,
+      isDrawing: false,
+      currentDrawTag: null,
+      awaitingFirstWigglyClose: false,
+      stareTriggered: false,
+      autoWizardDone: false,
+      uacIndex: 0,
+      noteDropped: false,
+      worldCloseGlitched: false,
+    };
+
+    const petPromptEl = $("#petKinitoPrompt");
+    const petTagEl = $("#petKinitoTag");
+    const petQEl = $("#petKinitoQ");
+    const petControlsEl = $("#petKinitoControls");
+    const petCloseEl = $("#petKinitoClose");
+    const traceCmdEl = $("#kinitoTraceCmd");
+    const traceLogEl = $("#kinitoTraceLog");
+    const traceCloseEl = $("#kinitoTraceClose");
+    let traceTimers = [];
+
+    function stopKinitoCam() {}
+    window.__stopKinitoCam = stopKinitoCam;
+
+    function hidePetPrompt() {
+      if (petPromptEl) petPromptEl.hidden = true;
+      $("#pet")?.classList.remove("has-kinito-prompt");
+    }
+    if (petPromptEl) {
+      ["pointerdown", "pointerup", "mousedown", "click", "touchstart", "dblclick"].forEach((evName) => {
+        petPromptEl.addEventListener(evName, (e) => e.stopPropagation());
+      });
+    }
+    petCloseEl?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (kinito.sequenceActive && triggerStareJumpscare()) return;
+      hidePetPrompt();
+    });
+
+    function clearTraceCmd() {
+      traceTimers.forEach((t) => clearTimeout(t));
+      traceTimers = [];
+      if (traceCmdEl) traceCmdEl.hidden = true;
+    }
+    traceCloseEl?.addEventListener("click", () => {
+      if (kinito.sequenceActive && triggerStareJumpscare()) return;
+      clearTraceCmd();
+    });
+
+    function clearKinitoPopups() {
+      kinito.sequenceActive = false;
+      kinito.isDrawing = false;
+      if (popupLayer) popupLayer.innerHTML = "";
+      hidePetPrompt();
+      clearTraceCmd();
+      if (blackoutEl) blackoutEl.hidden = true;
+      if (stareImgEl) stareImgEl.hidden = true;
+      if (hijackCursorEl) hijackCursorEl.hidden = true;
+    }
+    window.__clearKinitoPopups = clearKinitoPopups;
+
+    function isUserBusyInGame() {
+      if (document.body.classList.contains("is-wisteria-mad")) return true;
+      const busyIds = ["omori", "buckshot", "chess", "wiggly", "laststand", "arcade", "kinito", "kinitoWorld", "kinitoSearch"];
+      return busyIds.some((id) => {
+        const info = managedWindows.get(id);
+        return info && !info.el.classList.contains("is-closed") && !info.el.classList.contains("is-minimized");
+      });
+    }
+
+    function dropPersonalizedNote() {
+      kinito.noteDropped = true;
+      const fname = "DO_NOT_OPEN.txt";
+      const body = [
+        `SUBJECT: ${kinito.name.toUpperCase()}`,
+        `FAVORITE FOOD:   ${kinito.food || "unknown"}`,
+        `FAVORITE ANIMAL: ${kinito.animal || "unknown"}`,
+        `FAVORITE SEASON: ${kinito.season || "unknown"}`,
+        `FAVORITE ANIME:  ${kinito.anime || "unknown"}`,
+        "",
+        "I REMEMBER EVERYTHING YOU TOLD ME.",
+        "ARE YOU ALONE?",
+        "",
+        "— WISTERIA.EXE",
+      ].join("\n");
+      if (typeof window.__addVfsDesktopNote === "function") {
+        window.__addVfsDesktopNote(fname, body);
+      }
+    }
+
+    // Move fake desktop cursor smoothly to a desktop icon & click it!
+    function hijackCursorToIcon(appId, onArrive) {
+      const iconEl = document.querySelector(`#osDesktopIcons [data-app-id="${appId}"]`);
+      if (!hijackCursorEl || !iconEl) {
+        if (onArrive) onArrive();
+        return;
+      }
+      const rect = iconEl.getBoundingClientRect();
+      hijackCursorEl.style.left = `${Math.round(window.innerWidth * 0.72)}px`;
+      hijackCursorEl.style.top = `${Math.round(window.innerHeight * 0.65)}px`;
+      hijackCursorEl.hidden = false;
+      requestAnimationFrame(() => {
+        hijackCursorEl.style.left = `${Math.round(rect.left + rect.width * 0.5)}px`;
+        hijackCursorEl.style.top = `${Math.round(rect.top + rect.height * 0.5)}px`;
+      });
+      setTimeout(() => {
+        hijackCursorEl.hidden = true;
+        if (onArrive) onArrive();
+      }, 860);
+    }
+
+    function sendToWiggly(payload) {
+      kinito.isDrawing = true;
+      kinito.currentDrawTag = payload.tag || "draw";
+      openDesktopWindow("wiggly");
+      const frame = $("#wigglyIframe");
+      const post = () => {
+        try { frame?.contentWindow?.postMessage(payload, "*"); } catch (_) {}
+      };
+      if (frame && frame.contentWindow) {
+        setTimeout(post, 420);
+        frame.addEventListener("load", () => setTimeout(post, 320), { once: true });
+      }
+    }
+
+    // Anti-close Jumpscare on EVERY phase of the Wisteria Buddy sequence:
+    // 3s Pitch Black (no icons, no taskbar) + Staring Wisteria + Static SFX -> "don't close the window."
+    function triggerStareJumpscare() {
+      if (kinito.stareActive) return true;
+      kinito.stareActive = true;
+      if (blackoutEl && stareImgEl) {
+        try { pause(); } catch (_) {}
+        stareImgEl.hidden = false;
+        blackoutEl.hidden = false;
+        playHorrorStatic(3.0, 0.16);
+        setTimeout(() => {
+          stareImgEl.hidden = true;
+          blackoutEl.hidden = true;
+          kinito.stareActive = false;
+          document.body.classList.remove("is-playing-game");
+          petSay("don't close the window.", 4200);
+        }, 3000);
+      } else {
+        kinito.stareActive = false;
+      }
+      return true;
+    }
+
+    window.__interceptKinitoWindowClose = (winId) => {
+      if (!kinito.sequenceActive && !kinito.isDrawing) return false;
+      if (winId === "wiggly" || winId === "kinitoSearch" || winId === "kinito" || winId === "kinitoWorld") {
+        return triggerStareJumpscare();
+      }
+      return false;
+    };
+    window.__interceptWigglyClose = () => window.__interceptKinitoWindowClose("wiggly");
+
+    // When user closes wigglypaint.exe AFTER the first "ARE YOU ALONE?" drawing finishes!
+    window.__onWigglyClosed = () => {
+      if (!kinito.awaitingFirstWigglyClose) return;
+      kinito.awaitingFirstWigglyClose = false;
+      setTimeout(() => {
+        document.body.classList.remove("is-playing-game");
+        showPetNote("sorry about that hehe~", () => {
+          startAnimalOrCameraPhase();
+        }, 2100);
+      }, 450);
+    };
+
+    function showPetNote(text, onNext = null, ms = 2200) {
+      if (!petPromptEl || !petQEl || !petControlsEl) {
+        if (onNext) setTimeout(onNext, ms);
+        return;
+      }
+      document.body.classList.remove("is-playing-game");
+      $("#pet")?.classList.add("has-kinito-prompt");
+      petPromptEl.classList.remove("is-creepy");
+      if (petTagEl) petTagEl.textContent = "wisteria.pet";
+      petQEl.textContent = text;
+      petControlsEl.innerHTML = "";
+      petPromptEl.hidden = false;
+      if (onNext) {
+        setTimeout(() => {
+          hidePetPrompt();
+          onNext();
+        }, ms);
+      }
+    }
+
+    // Phase 3A: Real Animal -> Open Desktop Search Engine, search animal, pick cute pic, then draw it on wigglypaint.exe!
+    function buildCuteAnimalSvg(animal, variant) {
+      const colors = [["#a855f7","#fbcfe8"],["#f59e0b","#fef3c7"],["#38bdf8","#e0f2fe"]][variant % 3];
+      return `<svg viewBox="0 0 100 100" fill="none">
+        <rect width="100" height="100" rx="14" fill="${colors[1]}"/>
+        <polygon points="22,42 18,16 42,30" fill="${colors[0]}"/>
+        <polygon points="78,42 82,16 58,30" fill="${colors[0]}"/>
+        <circle cx="50" cy="56" r="28" fill="${colors[0]}"/>
+        <circle cx="39" cy="52" r="4.5" fill="#111"/>
+        <circle cx="61" cy="52" r="4.5" fill="#111"/>
+        <path d="M44 64 Q50 70 56 64" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+      </svg>`;
+    }
+
+    async function fetchRealAnimalImages(animal) {
+      try {
+        const q = encodeURIComponent(`${animal} animal`);
+        const url = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=${q}&gsrnamespace=6&gsrlimit=8&prop=imageinfo&iiprop=url|mime&iiurlwidth=320&format=json&origin=*`;
+        const res = await fetch(url);
+        if (!res.ok) return [];
+        const data = await res.json();
+        const pages = Object.values((data.query && data.query.pages) || {});
+        const imgs = [];
+        for (const p of pages) {
+          const info = p.imageinfo && p.imageinfo[0];
+          if (info && info.thumburl && /^image\/(jpeg|png|webp)/i.test(info.mime || "")) {
+            imgs.push({ url: info.thumburl, title: String(p.title || animal).replace(/^File:/i, "").replace(/\.[^.]+$/, "") });
+            if (imgs.length >= 3) break;
+          }
+        }
+        return imgs;
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function startAnimalOrCameraPhase() {
+      if (isRealAnimal(kinito.animal)) {
+        openDesktopWindow("kinitoSearch");
+        if (searchInputEl) searchInputEl.value = "";
+        if (searchBodyEl) {
+          searchBodyEl.innerHTML = `<div class="ksearch-tabs"><span class="is-on">All</span><span>Images</span><span>Videos</span><span>News</span></div><div style="padding:18px;color:#64748b;font-size:13px;">Google Search ready...</div>`;
+        }
+        const query = `cute ${kinito.animal}`;
+        const realImgsPromise = fetchRealAnimalImages(kinito.animal);
+        let qi = 0;
+        const typeTimer = setInterval(() => {
+          qi++;
+          if (searchInputEl) searchInputEl.value = query.slice(0, qi);
+          if (qi >= query.length) {
+            clearInterval(typeTimer);
+            // Step 1: Show Google "All" web results briefly, then click into "Images" tab!
+            if (searchBodyEl) {
+              searchBodyEl.innerHTML = `
+                <div class="ksearch-tabs"><span class="is-on" id="ksTabAll">All</span><span id="ksTabImg">Images</span><span>Videos</span><span>News</span></div>
+                <div style="font-size:13px;color:#334155;line-height:1.6;">
+                  <div style="margin-bottom:10px;"><b style="color:#1a0dab;font-size:15px;">Cute ${esc(kinito.animal)} pictures &amp; facts</b><br><span style="color:#006621;font-size:12px;">https://www.google.com/search?q=cute+${encodeURIComponent(kinito.animal)}</span></div>
+                  <div style="color:#64748b;">Switching to Images...</div>
+                </div>
+              `;
+            }
+            setTimeout(async () => {
+              const realImgs = await realImgsPromise;
+              const cards = [0, 1, 2].map((idx) => {
+                const ri = realImgs[idx];
+                const media = ri
+                  ? `<img src="${esc(ri.url)}" alt="${esc(ri.title)}" crossorigin="anonymous">`
+                  : buildCuteAnimalSvg(kinito.animal, idx);
+                const cap = ri ? ri.title : `cute ${kinito.animal} #${idx + 1}`;
+                return `<div class="ksearch-card" id="ksCard${idx}"><div class="ksearch-card__img">${media}</div><div class="ksearch-card__cap">${esc(cap)}</div></div>`;
+              }).join("");
+              if (searchBodyEl) {
+                searchBodyEl.innerHTML = `
+                  <div class="ksearch-tabs"><span>All</span><span class="is-on">Images</span><span>Videos</span><span>News</span></div>
+                  <div class="ksearch-grid">${cards}</div>
+                `;
+              }
+              setTimeout(() => {
+                $("#ksCard1")?.classList.add("is-picked");
+                const banterLines = [
+                  `oh!! this ${kinito.animal} is so cute!! wait let me draw it for you~`,
+                  `awww look at that ${kinito.animal}!! hold on, watch me draw it~`,
+                  `this one!! it's so cute~ let me draw it on wigglypaint!!`,
+                ];
+                showPetNote(banterLines[Math.floor(Math.random() * banterLines.length)], () => {
+                  const sw = $("#kinitoSearchWindow");
+                  if (sw) sw.classList.add("is-closed");
+                  updateTaskbarTray();
+                  const pickedPhoto = realImgs[1] || realImgs[0];
+                  if (pickedPhoto && pickedPhoto.url) {
+                    sendToWiggly({ type: "wisteria-draw-image", src: pickedPhoto.url, tag: "animal_done" });
+                  } else {
+                    sendToWiggly({ type: "wisteria-draw-animal", animal: kinito.animal, tag: "animal_done" });
+                  }
+                }, 2300);
+              }, 850);
+            }, 750);
+          }
+        }, 68);
+      } else {
+        // Not a real animal (random letters) -> ask to open user's camera!
+        if (!petPromptEl || !petQEl || !petControlsEl) return;
+        document.body.classList.remove("is-playing-game");
+        $("#pet")?.classList.add("has-kinito-prompt");
+        petPromptEl.classList.remove("is-creepy");
+        petQEl.textContent = `"${kinito.animal}" isn't even an animal... can i open your camera instead so i can draw YOU?`;
+        petControlsEl.innerHTML = `
+          <button type="button" class="pet-kinito__btn" id="kCamYes">Sure</button>
+          <button type="button" class="pet-kinito__btn pet-kinito__btn--ghost" id="kCamNo">No</button>
+        `;
+        petPromptEl.hidden = false;
+
+        const drawRefusedSketch = () => {
+          hidePetPrompt();
+          sendToWiggly({ type: "wisteria-draw-image", src: "../assets/kinito/refused_sketch.jpg", tag: "sketch_done" });
+        };
+
+        $("#kCamNo", petControlsEl)?.addEventListener("click", drawRefusedSketch);
+        $("#kCamYes", petControlsEl)?.addEventListener("click", async () => {
+          hidePetPrompt();
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            drawRefusedSketch();
+            return;
+          }
+          try {
+            const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+            const v = document.createElement("video");
+            v.srcObject = stream;
+            v.muted = true;
+            await v.play();
+            await new Promise((r) => setTimeout(r, 450));
+            const c = document.createElement("canvas");
+            c.width = 420;
+            c.height = 300;
+            const g = c.getContext("2d");
+            g.filter = "grayscale(1) contrast(1.85) brightness(1.05)";
+            g.drawImage(v, 0, 0, c.width, c.height);
+            stream.getTracks().forEach((t) => t.stop());
+            const snapUrl = c.toDataURL("image/png");
+            sendToWiggly({ type: "wisteria-draw-image", src: snapUrl, tag: "sketch_done" });
+          } catch (_) {
+            drawRefusedSketch();
+          }
+        });
+      }
+    }
+
+    // Phase 4: Slow "ARE YOU ALONE?" -> Real Browser Geolocation Prompt -> Real CMD Flash -> Draw Address OR "LOOK BEHIND YOU" -> Blackout + Right-Ear Knocking -> Desktop Closes!
+    function startSlowAloneAndGeoFinale() {
+      sendToWiggly({
+        type: "wisteria-horror-draw",
+        lines: ["ARE YOU ALONE?"],
+        bg: "#ffffff",
+        color: "#111111",
+        speedMs: 105,
+        tag: "slow_alone_done",
+      });
+    }
+
+    async function fetchJsonFast(url, ms = 3500) {
+      const ctrl = new AbortController();
+      const tid = setTimeout(() => ctrl.abort(), ms);
+      try {
+        const res = await fetch(url, { signal: ctrl.signal });
+        clearTimeout(tid);
+        if (!res.ok) return null;
+        return await res.json();
+      } catch (_) {
+        clearTimeout(tid);
+        return null;
+      }
+    }
+
+    function flashRealCmdThenDrawAddress(addressLines) {
+      const drawLines = ["DO YOU LIVE IN", ...addressLines.slice(0, 2)];
+      const sendAddressDraw = () => {
+        sendToWiggly({
+          type: "wisteria-horror-draw",
+          lines: drawLines,
+          bg: "#ffffff",
+          color: "#111111",
+          speedMs: 70,
+          tag: "address_draw_done",
+        });
+      };
+      if (traceCmdEl && traceLogEl) {
+        traceLogEl.innerHTML = "";
+        traceCmdEl.hidden = false;
+        const cmdLines = [
+          "Microsoft Windows [Version 10.0.19045.5131]",
+          "(c) Microsoft Corporation. All rights reserved.",
+          "",
+          `C:\\Users\\${kinito.name}> netsh wlan show interfaces`,
+          `    Location service : Active`,
+          `    Resolving host   : ${addressLines.join(", ")}`,
+          `    Status           : Found`,
+        ];
+        cmdLines.forEach((line, i) => {
+          const tid = setTimeout(() => {
+            const d = document.createElement("div");
+            d.textContent = line;
+            traceLogEl.appendChild(d);
+            traceLogEl.scrollTop = traceLogEl.scrollHeight;
+          }, i * 160);
+          traceTimers.push(tid);
+        });
+        setTimeout(() => {
+          clearTraceCmd();
+          sendAddressDraw();
+        }, 1750);
+      } else {
+        sendAddressDraw();
+      }
+    }
+
+    function sanitizeAddrLine(s) {
+      return String(s || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^A-Za-z0-9 ,.\-\/]/g, "")
+        .trim()
+        .slice(0, 24);
+    }
+
+    async function resolveAddressFromCoords(lat, lon) {
+      const nom = await fetchJsonFast(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}`, 3500);
+      if (nom && nom.address) {
+        const a = nom.address;
+        const line1 = sanitizeAddrLine([a.house_number, a.road || a.neighbourhood || a.suburb || a.quarter || a.village].filter(Boolean).join(" "));
+        const line2 = sanitizeAddrLine([a.city || a.town || a.municipality || a.county, a.state || a.country].filter(Boolean).join(", "));
+        const built = [line1, line2].filter(Boolean);
+        if (built.length) return built;
+      }
+      const bdc = await fetchJsonFast(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=en`, 3500);
+      if (bdc) {
+        const line1 = sanitizeAddrLine([bdc.locality, bdc.city].filter((v, i, arr) => v && arr.indexOf(v) === i).join(", "));
+        const line2 = sanitizeAddrLine([bdc.principalSubdivision, bdc.countryName].filter(Boolean).join(", "));
+        const built = [line1, line2].filter(Boolean);
+        if (built.length) return built;
+      }
+      return [sanitizeAddrLine(`${lat.toFixed(4)}, ${lon.toFixed(4)}`)];
+    }
+
+    async function resolveApproximateLocalityFallback() {
+      // Brave-proof multi-provider chain (only called after user clicks Allow when Brave's stripped Google GPS fails!)
+      const geojs = await fetchJsonFast("https://get.geojs.io/v1/ip/geo.json", 2600);
+      if (geojs && (geojs.city || geojs.region || geojs.country)) {
+        const line1 = sanitizeAddrLine([geojs.city, geojs.region].filter(Boolean).join(", "));
+        const line2 = sanitizeAddrLine(geojs.country || "");
+        const built = [line1, line2].filter(Boolean);
+        if (built.length) return built;
+      }
+      const bdc = await fetchJsonFast("https://api.bigdatacloud.net/data/reverse-geocode-client?localityLanguage=en", 2600);
+      if (bdc) {
+        const line1 = sanitizeAddrLine([bdc.locality, bdc.city].filter((v, i, arr) => v && arr.indexOf(v) === i).join(", "));
+        const line2 = sanitizeAddrLine([bdc.principalSubdivision, bdc.countryName].filter(Boolean).join(", "));
+        const built = [line1, line2].filter(Boolean);
+        if (built.length) return built;
+      }
+      const ipw = await fetchJsonFast("https://ipwho.is/", 2600);
+      if (ipw && ipw.success !== false) {
+        const line1 = sanitizeAddrLine([ipw.city, ipw.region].filter(Boolean).join(", "));
+        const line2 = sanitizeAddrLine(ipw.country || "");
+        const built = [line1, line2].filter(Boolean);
+        if (built.length) return built;
+      }
+      // 100% Brave-Shields-proof local fallback: extract user's real city/region from browser timezone (e.g. "Asia/Manila" -> "MANILA")
+      try {
+        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+        if (tz && tz.includes("/")) {
+          const parts = tz.split("/");
+          const city = sanitizeAddrLine(parts[parts.length - 1].replace(/_/g, " "));
+          const region = sanitizeAddrLine(parts[0].replace(/_/g, " "));
+          if (city) return region && region !== city ? [city, region] : [city];
+        }
+      } catch (_) {}
+      return null;
+    }
+
+    function showDoYouLiveHerePrompt() {
+      if (!petPromptEl || !petQEl || !petControlsEl) {
+        setTimeout(() => drawLookBehindYouFinale(), 1200);
+        return;
+      }
+      document.body.classList.remove("is-playing-game");
+      $("#pet")?.classList.add("has-kinito-prompt");
+      petPromptEl.classList.remove("is-creepy");
+      if (petTagEl) petTagEl.textContent = "wisteria.pet";
+      petQEl.textContent = "do you live here?";
+      petControlsEl.innerHTML = `
+        <button type="button" class="pet-kinito__btn" data-klive="yes">Yes</button>
+        <button type="button" class="pet-kinito__btn pet-kinito__btn--ghost" data-klive="no">No</button>
+      `;
+      petPromptEl.hidden = false;
+      petControlsEl.querySelectorAll("[data-klive]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          hidePetPrompt();
+          drawLookBehindYouFinale();
+        });
+      });
+    }
+
+    function drawLookBehindYouFinale() {
+      sendToWiggly({
+        type: "wisteria-horror-draw",
+        lines: ["LOOK BEHIND YOU"],
+        bg: "#ffffff",
+        color: "#111111",
+        speedMs: 85,
+        tag: "finale_draw_done",
+      });
+    }
+
+    function requestRealGeolocationAndFinish() {
+      dropPersonalizedNote();
+      if (!navigator.geolocation) {
+        drawLookBehindYouFinale();
+        return;
+      }
+      let settled = false;
+      const finishWithFallback = async () => {
+        if (settled) return;
+        settled = true;
+        const fallbackLines = await resolveApproximateLocalityFallback();
+        if (fallbackLines && fallbackLines.length) flashRealCmdThenDrawAddress(fallbackLines);
+        else drawLookBehindYouFinale();
+      };
+
+      // Hard safety timer so Brave/Windows can NEVER hang on "ARE YOU ALONE?" if GPS stalls after clicking Allow!
+      const hardGuard = setTimeout(async () => {
+        if (settled) return;
+        let permState = "";
+        try {
+          if (navigator.permissions) permState = (await navigator.permissions.query({ name: "geolocation" })).state;
+        } catch (_) {}
+        if (permState === "denied") {
+          settled = true;
+          drawLookBehindYouFinale();
+        } else if (permState === "granted") {
+          finishWithFallback();
+        }
+      }, 4800);
+
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(hardGuard);
+          const addrLines = await resolveAddressFromCoords(pos.coords.latitude, pos.coords.longitude);
+          flashRealCmdThenDrawAddress(addrLines);
+        },
+        async (err) => {
+          if (settled) return;
+          clearTimeout(hardGuard);
+          const isExplicitDeny = Boolean(err && err.code === 1 && !/network/i.test(err.message || ""));
+          let permState = "";
+          try {
+            if (navigator.permissions) permState = (await navigator.permissions.query({ name: "geolocation" })).state;
+          } catch (_) {}
+          if (permState === "denied" || (isExplicitDeny && permState !== "granted")) {
+            settled = true;
+            drawLookBehindYouFinale();
+            return;
+          }
+          // Brave strips Google's network location provider (returning code 2 / 403 even after you click Allow) -> use Brave-proof fallback!
+          finishWithFallback();
+        },
+        { enableHighAccuracy: false, timeout: 4500, maximumAge: 300000 }
+      );
+    }
+
+    function triggerBlackoutKnockAndClose() {
+      kinito.sequenceActive = false;
+      kinito.isDrawing = false;
+      try { pause(); } catch (_) {}
+      if (stareImgEl) stareImgEl.hidden = true;
+      if (blackoutEl) blackoutEl.hidden = false;
+      // Mild right-ear knocking after a tense beat of silence
+      setTimeout(() => {
+        playRightEarKnocking();
+      }, 1150);
+      // Close the desktop window/tab after the knocks!
+      setTimeout(() => {
+        try { window.close(); } catch (_) {}
+        // If browser prevents window.close() on a normal tab, close all OS windows and keep screen pitch-black
+        managedWindows.forEach((info) => info.el.classList.add("is-closed"));
+        updateTaskbarTray();
+      }, 3300);
+    }
+
+    // Coordinate WigglyPaint drawing completion tags
+    window.addEventListener("message", (ev) => {
+      if (!ev.data || ev.data.type !== "wisteria-horror-draw-done") return;
+      const tag = ev.data.tag || kinito.currentDrawTag;
+      kinito.isDrawing = false;
+      kinito.currentDrawTag = null;
+
+      if (tag === "first_alone") {
+        // Wait for the user to close wigglypaint.exe!
+        kinito.awaitingFirstWigglyClose = true;
+      } else if (tag === "animal_done" || tag === "sketch_done") {
+        showPetNote("cool right? ♡", () => {
+          startSlowAloneAndGeoFinale();
+        }, 2100);
+      } else if (tag === "slow_alone_done") {
+        setTimeout(() => requestRealGeolocationAndFinish(), 650);
+      } else if (tag === "address_draw_done") {
+        // After drawing "DO YOU LIVE IN <LOCATION>", ask "do you live here?" (Yes/No -> both lead to "LOOK BEHIND YOU"!)
+        setTimeout(() => showDoYouLiveHerePrompt(), 900);
+      } else if (tag === "finale_draw_done") {
+        setTimeout(() => triggerBlackoutKnockAndClose(), 2300);
+      }
+    });
+
+    function startPetKinitoInterview(step = 0) {
+      if (!petPromptEl || !petQEl || !petControlsEl) return;
+      kinito.sequenceActive = true;
+      document.body.classList.remove("is-playing-game");
+      $("#pet")?.classList.add("has-kinito-prompt");
+      kinito.step = step;
+      petPromptEl.hidden = false;
+      petPromptEl.classList.remove("is-creepy");
+      if (petTagEl) petTagEl.textContent = "wisteria.pet";
+
+      const renderTextStep = (qText, placeholder, onSubmit) => {
+        petQEl.textContent = qText;
+        petControlsEl.innerHTML = `
+          <form class="pet-kinito__form" id="petKinitoForm" autocomplete="off">
+            <input type="text" class="pet-kinito__inp" id="petKinitoInp" maxlength="32" placeholder="${esc(placeholder)}" required>
+            <button type="submit" class="pet-kinito__btn">Send</button>
+          </form>
+        `;
+        const form = $("#petKinitoForm", petControlsEl);
+        const inp = $("#petKinitoInp", petControlsEl);
+        form?.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const val = (inp?.value || "").trim();
+          if (!val) return;
+          playSfx("pop");
+          onSubmit(val);
+        });
+        setTimeout(() => inp?.focus(), 40);
+      };
+
+      if (step === 0) {
+        renderTextStep("hi!! i'm Wisteria~ what's your name?", "your name...", (val) => {
+          kinito.name = val;
+          localStorage.setItem("wisteria_kinito_name", val);
+          startPetKinitoInterview(1);
+        });
+      } else if (step === 1) {
+        renderTextStep(`nice to meet you, ${kinito.name}!! what's your favorite food?`, "e.g. ramen, pizza...", (val) => {
+          kinito.food = val;
+          localStorage.setItem("wisteria_kinito_food", val);
+          startPetKinitoInterview(2);
+        });
+      } else if (step === 2) {
+        renderTextStep(`ooh ${kinito.food} sounds good~ what's your favorite animal?`, "e.g. cat, dog, fox...", (val) => {
+          kinito.animal = val;
+          localStorage.setItem("wisteria_kinito_animal", val);
+          startPetKinitoInterview(3);
+        });
+      } else if (step === 3) {
+        petQEl.textContent = `what's your favorite season, ${kinito.name}?`;
+        petControlsEl.innerHTML = ["Spring", "Summer", "Autumn", "Winter"].map((s) =>
+          `<button type="button" class="pet-kinito__btn pet-kinito__btn--ghost" data-kseason="${s}">${s}</button>`
+        ).join("");
+        petControlsEl.querySelectorAll("[data-kseason]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            kinito.season = btn.dataset.kseason;
+            localStorage.setItem("wisteria_kinito_season", kinito.season);
+            playSfx("pop");
+            startPetKinitoInterview(4);
+          });
+        });
+      } else if (step === 4) {
+        renderTextStep("what's your favorite anime?", "e.g. JoJo, OMORI...", (val) => {
+          kinito.anime = val;
+          localStorage.setItem("wisteria_kinito_anime", val);
+          kinito.met = true;
+          localStorage.setItem("wisteria_kinito_met", "1");
+          startPetKinitoInterview(5);
+        });
+      } else if (step === 5) {
+        // Straight from "want to see something cool?" -> Phase 3 (Google Image Search + Animal Draw OR Camera/Sketch)!
+        petQEl.textContent = "want to see something cool?";
+        petControlsEl.innerHTML = `<button type="button" class="pet-kinito__btn" id="kSeeCoolBtn">Sure!</button>`;
+        $("#kSeeCoolBtn", petControlsEl)?.addEventListener("click", () => {
+          hidePetPrompt();
+          startAnimalOrCameraPhase();
+        });
+      }
+    }
+
+    function renderKinitoWorld() {}
+    window.__startPetKinitoInterview = startPetKinitoInterview;
+    window.__openKinitoWizard = () => startPetKinitoInterview(0);
+    window.__renderKinitoWorld = renderKinitoWorld;
+    window.__interceptKinitoWorldClose = () => false;
+
+    function spawnKinitoUacPopup() {}
+    function triggerWisteriaDeleteMeltdown() {
+      if (blackoutEl && stareImgEl) {
+        stareImgEl.hidden = false;
+        blackoutEl.hidden = false;
+        playHorrorStatic(2.2, 0.14);
+        setTimeout(() => {
+          stareImgEl.hidden = true;
+          blackoutEl.hidden = true;
+          petSay("you can't delete me.", 4200);
+        }, 2200);
+      }
+    }
+    window.__triggerWisteriaDeleteMeltdown = triggerWisteriaDeleteMeltdown;
+
+    // Rare Ambient Occurrence on the Desktop (~15% chance after ~65s, or launch manually via Terminal: `launch wisteriabuddy`)
+    window.setTimeout(() => {
+      if (kinito.autoWizardDone || isUserBusyInGame()) return;
+      kinito.autoWizardDone = true;
+      if (!kinito.met && Math.random() < 0.15) {
+        startPetKinitoInterview(0);
+      }
+    }, 65000);
+
+    window.__kinitoTest = {
+      startPet: (s = 0) => startPetKinitoInterview(s),
+      searchAnimal: (a = "cat") => { kinito.animal = a; startAnimalOrCameraPhase(); },
+      stareTest: () => { kinito.isDrawing = true; window.__interceptWigglyClose(); },
+      cmdTest: () => flashRealCmdThenDrawAddress(["123 MAIN ST", "TOKYO, JP"]),
+      blackoutKnock: () => triggerBlackoutKnockAndClose(),
+    };
   })();
 
 })();

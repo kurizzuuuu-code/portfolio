@@ -64,8 +64,13 @@ window.KURIZU = {
      browser allows it), then shuffle / repeat take over. */
   music: [
     {
+      title: "kurizu main theme",
+      note: "main theme · upbeat chiptune",
+      src: "assets/music/kurizu-main-theme.mp3",
+    },
+    {
       title: "8-bit chill kurizu",
-      note: "main theme · chill chiptune",
+      note: "chill chiptune",
       src: "assets/music/8-bit chill kurizu.mp3",
     },
     {
