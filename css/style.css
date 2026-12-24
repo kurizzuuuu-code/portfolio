@@ -655,7 +655,6 @@ body.is-sound [data-sound-toggle] .icon--active { display: block; }
   min-width: 0;
   background: none;
   border: 0;
-  outline: 0;
   font-size: 12.5px;
   font-weight: 600;
   color: var(--ink);
@@ -1889,7 +1888,8 @@ body.is-sound .now-playing__eq i:nth-child(4) { animation-delay: -0.6s; }
   margin-bottom: 7px;
 }
 .chip-list { display: flex; flex-wrap: wrap; gap: 5px; }
-.chip-list li {
+.chip-list li { display: contents; }
+.chip-list button[data-skill] {
   padding: 3px 8px;
   font-family: var(--font-pixel);
   font-size: 7px;
@@ -1902,10 +1902,13 @@ body.is-sound .now-playing__eq i:nth-child(4) { animation-delay: -0.6s; }
   box-shadow: 0 2px 0 rgba(47, 10, 68, 0.75);
   transition: transform 0.14s, background 0.14s;
 }
-.chip-list li:hover { transform: translateY(-2px); background: var(--lime); }
-.chip-list li:nth-child(4n + 2) { background: #ffd9ef; }
-.chip-list li:nth-child(4n + 3) { background: #e2c9fb; }
-.chip-list li:nth-child(4n + 4) { background: #d4f6ff; }
+.chip-list button[data-skill]:hover,
+.chip-list button[data-skill].is-active { transform: translateY(-2px); background: var(--lime); }
+.chip-list li:nth-child(4n + 2) button[data-skill] { background: #ffd9ef; }
+.chip-list li:nth-child(4n + 3) button[data-skill] { background: #e2c9fb; }
+.chip-list li:nth-child(4n + 4) button[data-skill] { background: #d4f6ff; }
+.chip-list li:nth-child(n) button[data-skill]:hover,
+.chip-list li:nth-child(n) button[data-skill].is-active { background: var(--lime); }
 
 .about-stats {
   display: grid;
@@ -4858,11 +4861,19 @@ body.pet-chat-open #helpTooltip {
 }
 
 /* Interactive hero browser tabs & toolbar */
-button.browser__tab {
-  cursor: var(--cursor-heart);
+.browser__tab {
   transition: background 0.14s, opacity 0.14s, transform 0.12s;
 }
-button.browser__tab:hover:not(.is-active) {
+.browser__tab-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  font: inherit;
+  color: inherit;
+  cursor: var(--cursor-heart);
+}
+.browser__tab:hover:not(.is-active) {
   opacity: 0.9;
   background: #e2caf9;
 }
@@ -5095,7 +5106,6 @@ button.browser__tab-plus:hover {
   min-width: 0;
   background: transparent;
   border: 0;
-  outline: none;
   font-family: var(--font-pixel);
   font-size: 8px;
   color: var(--lime);
@@ -6960,7 +6970,6 @@ body.is-resizing-win iframe {
   min-width: 0;
   border: 0;
   background: transparent;
-  outline: none;
   padding: 0;
   font: inherit;
   color: inherit;
@@ -7715,7 +7724,6 @@ body.is-wisteria-mad .pet__bubble {
   min-width: 0;
   background: transparent;
   border: 0;
-  outline: none;
   color: #f9fafb;
   font-family: inherit;
   font-size: 13px;
@@ -8804,7 +8812,6 @@ body.is-kurizu-operator .profile-card__avatar img {
   min-width: 0;
   background: transparent;
   border: none;
-  outline: none;
   color: #f8fafc;
   font: inherit;
   caret-color: #4ade80;
@@ -9710,7 +9717,6 @@ body.is-kinito-horror.is-kinito-shake {
   background: #ffffff;
   color: #0f172a;
   font: 500 13.5px "Segoe UI", system-ui, sans-serif;
-  outline: none;
 }
 .ksearch-go {
   padding: 7px 14px;
@@ -9784,12 +9790,39 @@ body.is-kinito-horror.is-kinito-shake {
   position: fixed;
   left: 50%;
   top: 50%;
-  z-index: 9990;
+  z-index: 99965;
   pointer-events: none;
-  transition: left 0.72s cubic-bezier(0.22, 1, 0.36, 1), top 0.72s cubic-bezier(0.22, 1, 0.36, 1);
-  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
+  margin-left: -13px;
+  margin-top: -3px;
+  will-change: left, top, transform, opacity;
+  transition: opacity 0.22s ease;
+  filter: drop-shadow(0 4px 8px rgba(59, 7, 100, 0.55)) drop-shadow(0 0 10px rgba(244, 114, 182, 0.65));
+}
+.kinito-hijack-cursor.is-clicking {
+  transform: scale(0.8) rotate(-10deg) !important;
+  transition: transform 0.12s ease, opacity 0.22s ease;
 }
 .kinito-hijack-cursor[hidden] { display: none !important; }
+.kinito-click-ripple {
+  position: fixed;
+  z-index: 99964;
+  width: 34px;
+  height: 34px;
+  margin-left: -17px;
+  margin-top: -17px;
+  border-radius: 50%;
+  border: 3px solid #f472b6;
+  box-shadow: 0 0 14px rgba(244, 114, 182, 0.8);
+  pointer-events: none;
+  animation: kinitoRipple 0.42s ease-out forwards;
+}
+@keyframes kinitoRipple {
+  0%   { transform: scale(0.35); opacity: 1; }
+  100% { transform: scale(1.85); opacity: 0; }
+}
+.pet.is-buddy-left .pet__stage {
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
 
 .kinito-blackout {
   position: fixed;
@@ -9808,6 +9841,842 @@ body.is-kinito-horror.is-kinito-shake {
   max-height: 86vh;
   object-fit: contain;
   user-select: none;
+}
+
+/* ============================================================
+   AUTHENTIC 1988 PHOSPHOR-PINK CRT BIOS BOOT SCREEN (KURIZU.OS)
+   ============================================================ */
+.os-boot {
+  position: fixed;
+  inset: 0;
+  z-index: 999999;
+  background: radial-gradient(ellipse at 50% 45%, #24071a 0%, #12030d 58%, #060104 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+  cursor: pointer;
+  user-select: none;
+  overflow: hidden;
+  opacity: 1;
+  transition: opacity 0.4s ease;
+}
+/* CRT scanlines + phosphor curvature vignette */
+.os-boot::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 102, 196, 0.05) 0px,
+    rgba(255, 102, 196, 0.05) 1px,
+    rgba(0, 0, 0, 0.42) 2px,
+    rgba(0, 0, 0, 0.42) 4px
+  );
+}
+.os-boot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 6;
+  background: radial-gradient(ellipse at center, transparent 48%, rgba(0, 0, 0, 0.52) 82%, rgba(0, 0, 0, 0.92) 100%);
+  box-shadow: inset 0 0 90px rgba(0, 0, 0, 0.9);
+}
+.os-boot__sweep {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 18vh;
+  z-index: 4;
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent, rgba(255, 102, 196, 0.075), transparent);
+  animation: osCrtSweep 4.2s linear infinite;
+}
+@keyframes osCrtSweep {
+  0% { top: -20vh; }
+  100% { top: 110vh; }
+}
+.os-boot.is-done {
+  opacity: 0;
+  pointer-events: none;
+}
+.os-boot[hidden] {
+  display: none !important;
+}
+.os-boot__press {
+  position: relative;
+  z-index: 3;
+  text-align: center;
+  font-family: "Courier New", Consolas, "Lucida Console", monospace;
+  font-weight: 700;
+  color: #ff66c4;
+  text-shadow: 0 0 8px rgba(255, 102, 196, 0.92), 0 0 22px rgba(235, 40, 155, 0.58);
+  animation: osCrtFlicker 0.14s infinite alternate;
+  padding: 20px;
+}
+.os-boot__press[hidden] {
+  display: none !important;
+}
+.os-boot__press-ver {
+  font-size: clamp(12px, 1.4vw, 15px);
+  letter-spacing: 0.14em;
+  opacity: 0.78;
+  margin-bottom: 14px;
+}
+.os-boot__press-line {
+  font-size: clamp(15px, 2.1vw, 22px);
+  letter-spacing: 0.06em;
+}
+.os-boot__crt[hidden] {
+  display: none !important;
+}
+.os-boot__crt {
+  position: relative;
+  z-index: 3;
+  width: min(920px, 94vw);
+  font-family: "Courier New", Consolas, "Lucida Console", monospace;
+  font-size: clamp(13px, 1.65vw, 17px);
+  font-weight: 700;
+  line-height: 1.45;
+  letter-spacing: 0.04em;
+  color: #ff66c4;
+  text-shadow: 0 0 7px rgba(255, 102, 196, 0.92), 0 0 20px rgba(235, 40, 155, 0.58);
+  animation: osCrtFlicker 0.14s infinite alternate;
+}
+@keyframes osCrtFlicker {
+  0% { opacity: 0.97; }
+  100% { opacity: 1; }
+}
+.os-boot__top {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px 28px;
+  margin-bottom: 32px;
+}
+.os-boot__left {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+.os-boot__sp {
+  margin-top: 12px;
+}
+.os-boot__blocks {
+  margin-top: 3px;
+  font-size: clamp(14px, 1.85vw, 18px);
+  letter-spacing: 0.1em;
+}
+.os-boot__logo {
+  margin: 0;
+  flex-shrink: 0;
+  font-family: "Courier New", Consolas, monospace;
+  font-size: clamp(9px, 1.18vw, 13.5px);
+  font-weight: 700;
+  line-height: 1.16;
+  color: #ff66c4;
+  text-shadow: 0 0 9px rgba(255, 102, 196, 0.96), 0 0 24px rgba(235, 40, 155, 0.62);
+}
+@media (max-width: 740px) {
+  .os-boot__top { flex-wrap: wrap; }
+}
+.os-boot__table-wrap {
+  width: min(620px, 100%);
+  margin: 0 auto;
+}
+.os-boot__thead {
+  display: grid;
+  grid-template-columns: 1.45fr 1.1fr 0.7fr;
+  padding: 0 0 6px;
+  color: rgba(255, 130, 208, 0.76);
+  font-size: 0.92em;
+}
+.os-boot__thead span {
+  padding: 0 14px;
+}
+.os-boot__tbody {
+  min-height: 168px;
+  border: 1.5px solid rgba(255, 102, 196, 0.65);
+  box-shadow: 0 0 16px rgba(255, 102, 196, 0.2), inset 0 0 12px rgba(255, 102, 196, 0.09);
+}
+.os-boot__row {
+  display: grid;
+  grid-template-columns: 1.45fr 1.1fr 0.7fr;
+  border-bottom: 1px solid rgba(255, 102, 196, 0.34);
+}
+.os-boot__row span {
+  padding: 4px 14px;
+  border-right: 1px solid rgba(255, 102, 196, 0.34);
+}
+.os-boot__row span:last-child { border-right: none; }
+.os-boot__row:last-child { border-bottom: none; }
+.os-boot__row[hidden] { display: none; }
+.os-boot__ready {
+  margin-top: 20px;
+  text-align: center;
+  font-size: 1em;
+}
+.os-boot__ready[hidden] { display: none; }
+.os-boot__cursor {
+  display: inline-block;
+  animation: osBootBlink 0.7s steps(1) infinite;
+}
+@keyframes osBootBlink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+/* BIOS CRT collapse before TV turn-on */
+.os-boot.is-tv-collapse .os-boot__crt {
+  animation: osBiosCollapse 0.18s cubic-bezier(0.55, 0.05, 0.68, 0.53) forwards;
+}
+@keyframes osBiosCollapse {
+  0% { transform: scale(1, 1); filter: brightness(1.1); opacity: 1; }
+  55% { transform: scale(1.06, 0.015); filter: brightness(3.2); opacity: 1; }
+  100% { transform: scale(0.08, 0.005); filter: brightness(4); opacity: 0; }
+}
+
+/* ============================================================
+   CLASSIC CRT TV TURN-ON TRANSITION (POST-BOOT)
+   ============================================================ */
+.crt-tv-on {
+  position: fixed;
+  inset: 0;
+  z-index: 999998;
+  pointer-events: none;
+  overflow: hidden;
+}
+.crt-tv-on[hidden] {
+  display: none !important;
+}
+.crt-tv-on__shutter {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50.5%;
+  background: #000000;
+  will-change: transform;
+}
+.crt-tv-on__shutter--top {
+  top: 0;
+  transform: translateY(0);
+}
+.crt-tv-on__shutter--bot {
+  bottom: 0;
+  transform: translateY(0);
+}
+.crt-tv-on.is-active .crt-tv-on__shutter--top {
+  animation: crtShutterTop 0.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.crt-tv-on.is-active .crt-tv-on__shutter--bot {
+  animation: crtShutterBot 0.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes crtShutterTop {
+  0%, 32% { transform: translateY(0); }
+  100% { transform: translateY(-102%); }
+}
+@keyframes crtShutterBot {
+  0%, 32% { transform: translateY(0); }
+  100% { transform: translateY(102%); }
+}
+.crt-tv-on__beam {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 6px;
+  margin-top: -3px;
+  background: #ffffff;
+  box-shadow:
+    0 0 12px 4px #ffffff,
+    0 0 36px 10px rgba(255, 175, 228, 0.92),
+    0 0 80px 22px rgba(255, 85, 185, 0.58);
+  opacity: 0;
+  transform: scaleX(0.02) scaleY(0.5);
+  will-change: transform, opacity;
+}
+.crt-tv-on.is-active .crt-tv-on__beam {
+  animation: crtTvBeam 0.78s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes crtTvBeam {
+  0%   { opacity: 0; transform: scaleX(0.01) scaleY(0.6); }
+  10%  { opacity: 1; transform: scaleX(0.04) scaleY(1.2); }
+  28%  { opacity: 1; transform: scaleX(1.02) scaleY(1.1); }
+  48%  { opacity: 0.95; transform: scaleX(1.04) scaleY(42); }
+  78%  { opacity: 0.25; transform: scaleX(1.05) scaleY(180); }
+  100% { opacity: 0; transform: scaleX(1.05) scaleY(220); }
+}
+.crt-tv-on__flash {
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      rgba(255, 255, 255, 0.14) 0px,
+      rgba(255, 255, 255, 0.14) 1px,
+      rgba(0, 0, 0, 0.16) 2px,
+      rgba(0, 0, 0, 0.16) 4px
+    ),
+    radial-gradient(ellipse at center, rgba(255, 255, 255, 0.92) 0%, rgba(255, 195, 232, 0.48) 55%, rgba(0, 0, 0, 0) 100%);
+  opacity: 0;
+  will-change: opacity;
+}
+.crt-tv-on.is-active .crt-tv-on__flash {
+  animation: crtTvFlash 0.85s ease-out forwards;
+}
+@keyframes crtTvFlash {
+  0%, 28% { opacity: 0; }
+  40%     { opacity: 0.92; }
+  65%     { opacity: 0.34; }
+  100%    { opacity: 0; }
+}
+body.is-tv-warmup .desktop-os,
+body.is-tv-warmup .desktop-wallpaper {
+  animation: crtDesktopWarmup 0.65s ease-out forwards;
+}
+@keyframes crtDesktopWarmup {
+  0%   { filter: brightness(2.1) contrast(1.45) saturate(0.4); }
+  45%  { filter: brightness(1.28) contrast(1.12) saturate(1.15); }
+  100% { filter: brightness(1) contrast(1) saturate(1); }
+}
+
+/* ============================================================
+   CRT PHOSPHOR-PINK WELCOME SCREEN
+   ============================================================ */
+.os-welcome {
+  position: fixed;
+  inset: 0;
+  z-index: 999997;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  cursor: pointer;
+  user-select: none;
+  background: radial-gradient(ellipse at 50% 45%, #200617 0%, #10020b 58%, #050104 100%);
+  opacity: 1;
+  transition: opacity 0.45s ease;
+}
+.os-welcome::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 48%, rgba(0, 0, 0, 0.54) 82%, rgba(0, 0, 0, 0.92) 100%);
+  box-shadow: inset 0 0 90px rgba(0, 0, 0, 0.9);
+}
+.os-welcome.is-done {
+  opacity: 0;
+  pointer-events: none;
+}
+.os-welcome[hidden] {
+  display: none !important;
+}
+/* CRT scanlines matching the BIOS boot screen */
+.os-welcome__scanlines {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 102, 196, 0.05) 0px,
+    rgba(255, 102, 196, 0.05) 1px,
+    rgba(0, 0, 0, 0.42) 2px,
+    rgba(0, 0, 0, 0.42) 4px
+  );
+}
+.os-welcome__center {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 20px 32px;
+  animation: osCrtFlicker 0.14s infinite alternate;
+}
+/* Phosphor-pink CRT circular dot spinner */
+.os-welcome__spinner {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  animation: osWelcomeSpin 1.35s linear infinite;
+}
+.os-welcome__spinner span {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 50%;
+  background: #ff66c4;
+  box-shadow: 0 0 10px rgba(255, 102, 196, 0.95);
+}
+.os-welcome__spinner span:nth-child(1) { transform: rotate(0deg)   translateY(-15px); opacity: 1; }
+.os-welcome__spinner span:nth-child(2) { transform: rotate(45deg)  translateY(-15px); opacity: 0.82; }
+.os-welcome__spinner span:nth-child(3) { transform: rotate(90deg)  translateY(-15px); opacity: 0.65; }
+.os-welcome__spinner span:nth-child(4) { transform: rotate(135deg) translateY(-15px); opacity: 0.48; }
+.os-welcome__spinner span:nth-child(5) { transform: rotate(180deg) translateY(-15px); opacity: 0.32; }
+.os-welcome__spinner span:nth-child(6) { transform: rotate(225deg) translateY(-15px); opacity: 0.18; }
+@keyframes osWelcomeSpin {
+  0%   { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+.os-welcome__text {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.os-welcome__title {
+  font-family: "Courier New", Consolas, "Lucida Console", monospace;
+  font-size: clamp(36px, 5.2vw, 56px);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: 0.06em;
+  color: #ff66c4;
+  text-shadow: 0 0 10px rgba(255, 102, 196, 0.92), 0 0 26px rgba(235, 40, 155, 0.58);
+}
+.os-welcome__sub {
+  font-family: "Courier New", Consolas, "Lucida Console", monospace;
+  font-size: clamp(13px, 1.5vw, 16px);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: rgba(255, 130, 208, 0.9);
+  text-shadow: 0 0 7px rgba(255, 102, 196, 0.8);
+}
+.os-welcome__brand {
+  position: absolute;
+  right: 28px;
+  bottom: 22px;
+  z-index: 4;
+  font-family: "Courier New", Consolas, "Lucida Console", monospace;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: rgba(255, 130, 208, 0.8);
+  text-shadow: 0 0 8px rgba(255, 102, 196, 0.72);
+}
+/* Keep explicit CRT boot / TV turn-on / Welcome animations running even if OS reduced-motion is enabled */
+@media (prefers-reduced-motion: reduce) {
+  .os-boot__sweep { animation-duration: 4.2s !important; animation-iteration-count: infinite !important; }
+  .os-boot__cursor { animation-duration: 0.7s !important; animation-iteration-count: infinite !important; }
+  .os-boot.is-tv-collapse .os-boot__crt { animation-duration: 0.18s !important; }
+  .crt-tv-on.is-active .crt-tv-on__shutter--top,
+  .crt-tv-on.is-active .crt-tv-on__shutter--bot { animation-duration: 0.72s !important; }
+  .crt-tv-on.is-active .crt-tv-on__beam { animation-duration: 0.78s !important; }
+  .crt-tv-on.is-active .crt-tv-on__flash { animation-duration: 0.85s !important; }
+  .os-welcome__spinner { animation-duration: 1.35s !important; animation-iteration-count: infinite !important; }
+  .os-welcome { transition-duration: 0.45s !important; }
+}
+
+/* ============================================================
+   3D ROOM SIMULATOR OVERLAY (STEP AWAY FROM PC)
+   ============================================================ */
+.room-sim {
+  position: fixed;
+  inset: 0;
+  z-index: 99980;
+  background: #06030c;
+  opacity: 0;
+  transition: opacity 0.32s ease;
+  user-select: none;
+  overflow: hidden;
+}
+.room-sim.is-open {
+  opacity: 1;
+}
+.room-sim.is-closing {
+  opacity: 0;
+  pointer-events: none;
+}
+.room-sim[hidden] {
+  display: none !important;
+}
+.room-sim__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+.room-sim__canvas:active {
+  cursor: grabbing;
+}
+.room-sim.is-monitor-hover .room-sim__canvas {
+  cursor: pointer;
+}
+/* Live KURIZU.OS desktop stage — normal flow on desktop, 3D-projected onto the monitor when inside the room! */
+#kurizuDesktopStage {
+  display: contents;
+}
+body.is-in-3d-room #kurizuDesktopStage {
+  display: block;
+  position: fixed !important;
+  left: 0;
+  top: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 99985;
+  overflow: hidden;
+  transform-origin: 0 0;
+  pointer-events: none;
+  background: #2b0c49;
+  box-shadow: 0 0 28px rgba(255, 102, 196, 0.35);
+}
+body.is-in-3d-room.is-monitor-hover #kurizuDesktopStage {
+  box-shadow: 0 0 0 5px #ff66c4, 0 0 38px rgba(255, 102, 196, 0.85);
+}
+.room-sim-hud-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 99992;
+  pointer-events: none;
+  user-select: none;
+}
+.room-sim-hud-layer[hidden] {
+  display: none !important;
+}
+.room-sim__loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(16, 6, 26, 0.92);
+  color: #ff66c4;
+  font-family: "Courier New", Consolas, monospace;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-shadow: 0 0 12px rgba(255, 102, 196, 0.75);
+  z-index: 4;
+}
+.room-sim__loading[hidden] {
+  display: none !important;
+}
+.room-sim__hover-hint {
+  position: absolute;
+  top: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(24, 8, 38, 0.88);
+  border: 2px solid #ff66c4;
+  color: #fff2fb;
+  font-family: "Courier New", Consolas, monospace;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  box-shadow: 0 0 20px rgba(255, 102, 196, 0.45);
+  pointer-events: none;
+}
+.room-sim__hover-hint[hidden] {
+  display: none !important;
+}
+.room-sim__hud {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  bottom: 18px;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  pointer-events: none;
+}
+.room-sim__controls {
+  padding: 7px 14px;
+  border-radius: 10px;
+  background: rgba(18, 7, 30, 0.78);
+  border: 1.5px solid rgba(255, 130, 208, 0.42);
+  color: rgba(255, 232, 248, 0.9);
+  font-family: "Courier New", Consolas, monospace;
+  font-size: 12px;
+  backdrop-filter: blur(6px);
+}
+.room-sim__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: auto;
+}
+.room-sim__btn {
+  padding: 8px 15px;
+  border-radius: 10px;
+  border: 2px solid rgba(255, 130, 208, 0.55);
+  background: rgba(24, 9, 40, 0.86);
+  color: #ffe8f8;
+  font-family: "Courier New", Consolas, monospace;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+}
+.room-sim__btn:hover {
+  transform: translateY(-1px);
+  background: rgba(46, 16, 72, 0.94);
+  box-shadow: 0 0 14px rgba(255, 102, 196, 0.35);
+}
+.room-sim__btn--primary {
+  background: linear-gradient(135deg, #ff5cc8 0%, #c83df0 100%);
+  border-color: #ffd1f0;
+  color: #ffffff;
+  box-shadow: 0 0 16px rgba(255, 92, 200, 0.45);
+}
+.room-sim__btn--primary:hover {
+  background: linear-gradient(135deg, #ff70cf 0%, #d452ff 100%);
+  box-shadow: 0 0 22px rgba(255, 92, 200, 0.65);
+}
+.taskbar__app--room {
+  border: 1.5px solid rgba(255, 102, 196, 0.55) !important;
+  background: rgba(255, 92, 200, 0.14) !important;
+  color: #ffd8f2 !important;
+}
+.taskbar__app--room .icon {
+  color: #ff66c4 !important;
+}
+.taskbar__app--room:hover {
+  background: rgba(255, 92, 200, 0.28) !important;
+  border-color: #ff66c4 !important;
+}
+
+/* ============================================================
+   WISTERIA BUDDY v2: MULTIPLYING AD POPUP, DOWNLOAD & GLITCH
+   ============================================================ */
+.wb-ad-popup {
+  position: fixed;
+  z-index: 99950;
+  width: min(330px, 88vw);
+  background: #ece9d8;
+  border: 3px solid #0054e3;
+  border-radius: 6px 6px 2px 2px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55), 0 0 0 1px #001c6b;
+  font-family: "Segoe UI", Tahoma, sans-serif;
+  color: #111;
+  user-select: none;
+  animation: wbPopIn 0.16s cubic-bezier(0.2, 1.3, 0.4, 1);
+}
+@keyframes wbPopIn {
+  0%   { transform: scale(0.75); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.wb-ad-popup__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 8px;
+  background: linear-gradient(180deg, #0b5ef0 0%, #0046c7 50%, #0039a6 100%);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+.wb-ad-popup__close {
+  width: 21px;
+  height: 21px;
+  border: 1px solid #fff;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #ef5a4a 0%, #c82517 100%);
+  color: #fff;
+  font-weight: 700;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+}
+.wb-ad-popup__body {
+  padding: 14px 14px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: linear-gradient(180deg, #fff5fc 0%, #f5e6ff 100%);
+}
+.wb-ad-popup__hero {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.wb-ad-popup__img {
+  width: 62px;
+  height: 62px;
+  border-radius: 10px;
+  border: 2px solid #a855f7;
+  background: #fff;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+.wb-ad-popup__title {
+  font-size: 14px;
+  font-weight: 800;
+  color: #6b21a8;
+  line-height: 1.2;
+}
+.wb-ad-popup__desc {
+  font-size: 11.5px;
+  color: #4c1d95;
+  margin-top: 3px;
+  line-height: 1.35;
+}
+.wb-ad-popup__foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 4px;
+}
+.wb-ad-popup__ok {
+  padding: 6px 20px;
+  border: 2px solid #2e1065;
+  border-radius: 5px;
+  background: linear-gradient(180deg, #ff70cf 0%, #d946ef 100%);
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 2px 0 #2e1065;
+}
+.wb-ad-popup__ok:hover { filter: brightness(1.08); }
+
+.wb-download-win {
+  position: fixed;
+  left: 50%;
+  top: 46%;
+  transform: translate(-50%, -50%);
+  z-index: 99955;
+  width: min(390px, 90vw);
+  background: #ece9d8;
+  border: 3px solid #0054e3;
+  border-radius: 6px 6px 2px 2px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+  font-family: "Segoe UI", Tahoma, sans-serif;
+  color: #111;
+}
+.wb-download-win__body {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.wb-download-win__status {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #222;
+}
+.wb-download-win__track {
+  height: 18px;
+  background: #fff;
+  border: 1.5px solid #7f9db9;
+  border-radius: 3px;
+  overflow: hidden;
+  padding: 2px;
+}
+.wb-download-win__fill {
+  height: 100%;
+  width: 0%;
+  background: repeating-linear-gradient(90deg, #22c55e 0 10px, #16a34a 10px 13px);
+  transition: width 0.14s linear;
+}
+.wb-download-win__meta {
+  font-size: 11px;
+  color: #555;
+  display: flex;
+  justify-content: space-between;
+}
+
+/* Desktop Pet Glitch + Vanish Animation */
+.pet.is-kinito-glitch {
+  animation: wbPetGlitch 0.11s steps(2) infinite !important;
+  filter: drop-shadow(-4px 0 0 #ff2a85) drop-shadow(4px 0 0 #00f0ff) contrast(1.8) saturate(1.8);
+}
+.pet.is-kinito-vanished {
+  opacity: 0 !important;
+  pointer-events: none;
+}
+@keyframes wbPetGlitch {
+  0%   { transform: translate(-4px, 2px) skewX(6deg); }
+  50%  { transform: translate(5px, -3px) skewX(-8deg); }
+  100% { transform: translate(-2px, 1px) skewX(3deg); }
+}
+
+/* 3D Room Wisteria Jumpscare Kill Screen */
+.room-sim__horror-fx {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 26%, rgba(14, 0, 12, 0.72) 72%, rgba(0, 0, 0, 0.96) 100%);
+  animation: roomHorrorVignette 3s ease-in forwards;
+}
+.room-sim__horror-fx[hidden] {
+  display: none !important;
+}
+.room-sim__horror-fx::before {
+  content: "";
+  position: absolute;
+  inset: -6%;
+  opacity: 0.28;
+  background-image:
+    repeating-linear-gradient(
+      to bottom,
+      rgba(255, 255, 255, 0.14) 0px,
+      rgba(0, 0, 0, 0.35) 1px,
+      transparent 2px,
+      transparent 4px
+    ),
+    repeating-radial-gradient(
+      circle at 20% 35%,
+      rgba(255, 255, 255, 0.18) 0px,
+      rgba(0, 0, 0, 0.22) 1px,
+      transparent 2px
+    );
+  background-size: 100% 4px, 7px 7px;
+  mix-blend-mode: overlay;
+  animation: roomHorrorStatic 0.06s steps(2) infinite;
+}
+@keyframes roomHorrorVignette {
+  0%   { opacity: 0.35; }
+  100% { opacity: 1; }
+}
+@keyframes roomHorrorStatic {
+  0%   { transform: translate(0, 0); opacity: 0.24; }
+  33%  { transform: translate(-2%, 1.5%); opacity: 0.38; }
+  66%  { transform: translate(1.8%, -1.5%); opacity: 0.3; }
+  100% { transform: translate(-1%, 1%); opacity: 0.42; }
+}
+.room-sim__kill-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 999999;
+  background: #000000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+}
+.room-sim__kill-screen[hidden] {
+  display: none !important;
+}
+.room-sim__kill-text {
+  font-family: "Courier New", Consolas, monospace;
+  font-size: clamp(24px, 4.5vw, 48px);
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  color: #ff1a4b;
+  text-shadow: 0 0 18px rgba(255, 26, 75, 0.9), -3px 0 0 rgba(255, 255, 255, 0.35);
+  animation: wbKillFlicker 0.09s steps(2) infinite;
+}
+@keyframes wbKillFlicker {
+  0%   { opacity: 0.92; transform: translate(0, 0); }
+  50%  { opacity: 1; transform: translate(-2px, 1px); }
+  100% { opacity: 0.85; transform: translate(2px, -1px); }
 }
 
 

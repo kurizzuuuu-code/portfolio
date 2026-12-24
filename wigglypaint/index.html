@@ -1535,6 +1535,21 @@
         startWisteriaDrawAnimal(d.animal, d.tag || 'animal');
       } else if (d.type === 'wisteria-draw-image' && d.src) {
         startWisteriaDrawImage(d.src, d.tag || 'image');
+      } else if (d.type === 'wisteria-clear') {
+        for (let f = 0; f < NUM_FRAMES; f++) {
+          fCtxs[f].fillStyle = '#ffffff';
+          fCtxs[f].fillRect(0, 0, W, H);
+        }
+        curBg = '#ffffff';
+        state.strokeCount = 0;
+      } else if (d.type === 'wisteria-check-drawn') {
+        try {
+          window.parent?.postMessage({
+            type: 'wisteria-drawn-status',
+            drawn: (state.strokeCount || 0) > 0,
+            strokeCount: state.strokeCount || 0
+          }, '*');
+        } catch (_) {}
       }
     });
 

@@ -77,7 +77,9 @@
     return audioCtx;
   }
 
+  const IS_ROOM_MIRROR = window.location.search.indexOf("room_mirror=1") !== -1;
   function playSfx(kind = "click", force = false) {
+    if (IS_ROOM_MIRROR) return;
     if (!sfxEnabled && !force) return;
     const ctx = getAudioCtx();
     if (!ctx) return;
@@ -406,8 +408,10 @@
       button.setAttribute("aria-pressed", String(active));
     });
 
-    $$("#toolkitChips li[data-skill]").forEach((chip) => {
-      chip.classList.toggle("is-active", state.skill !== "" && chip.dataset.skill === state.skill);
+    $$("#toolkitChips button[data-skill]").forEach((chip) => {
+      const active = state.skill !== "" && chip.dataset.skill === state.skill;
+      chip.classList.toggle("is-active", active);
+      chip.setAttribute("aria-pressed", String(active));
     });
 
     const category = config.categories.find((item) => item.id === categoryId);
@@ -640,8 +644,8 @@
                   <span>commenting as kurizu</span>
                 </div>
               </div>
-              <input type="text" id="caseReviewName" class="case-reviews__input" placeholder="your name (optional)" maxlength="24" autocomplete="nickname">
-              <textarea id="caseReviewText" class="case-reviews__textarea" placeholder="leave a comment or feedback on ${esc(project.title)}..." maxlength="400" rows="3"></textarea>
+              <input type="text" id="caseReviewName" class="case-reviews__input" aria-label="Your name (optional)" placeholder="your name (optional)" maxlength="24" autocomplete="nickname">
+              <textarea id="caseReviewText" class="case-reviews__textarea" aria-label="Comment or feedback on ${esc(project.title)}" placeholder="leave a comment or feedback on ${esc(project.title)}..." maxlength="400" rows="3"></textarea>
             </div>
             <div class="case-reviews__actions">
               <span class="case-reviews__char" id="caseReviewChar">0 / 400</span>
@@ -1264,7 +1268,7 @@
     });
 
     $("#toolkitChips")?.addEventListener("click", (event) => {
-      const chip = event.target.closest("li[data-skill]");
+      const chip = event.target.closest("button[data-skill]");
       if (!chip) return;
       const skill = chip.dataset.skill;
       state.skill = state.skill === skill ? "" : skill;
@@ -1609,6 +1613,15 @@
      ============================================================ */
   const musicTracks = Array.isArray(config.music) ? config.music : [];
   const player = new Audio();
+  if (window.location.protocol !== "file:") {
+    player.crossOrigin = "anonymous";
+  }
+  window.__kurizuBgAudio = player;
+  if (IS_ROOM_MIRROR) {
+    player.muted = true;
+    player.volume = 0;
+    player.play = () => Promise.resolve();
+  }
   player.preload = "metadata";
   player.className = "bg-music";
   player.hidden = true;
@@ -1678,6 +1691,11 @@
   }
 
   function play() {
+    if (IS_ROOM_MIRROR) return;
+    // Wait until BIOS boot + Welcome screen finishes before starting desktop BGM
+    const bootVisible = document.getElementById("osBootScreen") && !document.getElementById("osBootScreen").hidden;
+    const welVisible  = document.getElementById("osWelcomeScreen") && !document.getElementById("osWelcomeScreen").hidden;
+    if (bootVisible || welVisible) return;
     if (!musicTracks.length) return;
     if (!player.getAttribute("src")) { loadTrack(trackIndex); return; }
     player.play().then(() => {
@@ -1690,6 +1708,7 @@
       armGestureStart();
     });
   }
+  window.__kurizuAutoStartDesktopBgm = play;
 
   function pause() {
     player.pause();
@@ -1950,7 +1969,7 @@
     gameBotActive = Boolean(active);
     if (gameBotToggle) {
       gameBotToggle.classList.toggle("is-active", gameBotActive);
-      gameBotToggle.textContent = gameBotActive ? "🐾 take over controls" : "🐾 let Wisteria play";
+      gameBotToggle.textContent = gameBotActive ? "take over controls" : "let Wisteria play";
     }
     if (!gameWisteriaPilot) return;
     gameWisteriaPilot.hidden = !gameBotActive;
@@ -2095,7 +2114,7 @@
       gameBotActive = data.botActive;
       if (gameBotToggle) {
         gameBotToggle.classList.toggle("is-active", gameBotActive);
-        gameBotToggle.textContent = gameBotActive ? "🐾 take over controls" : "🐾 let Wisteria play";
+        gameBotToggle.textContent = gameBotActive ? "take over controls" : "let Wisteria play";
       }
       if (!gameBotActive && data.event !== "gameover" && data.event !== "win") {
         updateGameWisteriaOverlay(false);
@@ -3191,6 +3210,8 @@
      WINDOWS-STYLE DESKTOP OS: ICONS, FLOATING WINDOWS, TASKBAR & START SEARCH
      ============================================================ */
   const APP_EXTENSIONS = {
+    drift: { file: "drift.apk", ext: ".APK", color: "#ff8ecb" },
+    kizuna: { file: "kizuna.apk", ext: ".APK", color: "#ff4fa0" },
     "free-game-claimer": { file: "free_games.crx", ext: ".CRX", color: "#ff4fa0" },
     wisp: { file: "wisp.exe", ext: ".EXE", color: "#c084fc" },
     aipet: { file: "AIPet.exe", ext: ".EXE", color: "#a855f7" },
@@ -3302,6 +3323,14 @@
         <circle cx="34.5" cy="32.5" r="4" fill="#bef264" stroke="#1e0936" stroke-width="1.8"/>
         <path d="m32.8 32.5 1.2 1.3 2.4-2.4" stroke="#1e0936" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>`,
+    },
+    drift: {
+      bg: "linear-gradient(145deg, #f3e0ff, #8b4fd0)",
+      img: "assets/images/drift-icon.png",
+    },
+    kizuna: {
+      bg: "linear-gradient(145deg, #f3e0ff, #8b4fd0)",
+      img: "assets/images/kizuna-icon.png",
     },
     "free-game-claimer": {
       bg: "linear-gradient(145deg, #f3e0ff, #b57ae8)",
@@ -5180,8 +5209,8 @@
   }
 
   function goIdle() {
-    if (petIsMad) {
-      setPetSilentStare();
+    if (petIsMad || window.__wisteriaBuddyActive) {
+      if (petIsMad) setPetSilentStare();
       return;
     }
     petToIdle();
@@ -5192,6 +5221,10 @@
   }
 
   function goWalk(dir) {
+    if (window.__wisteriaBuddyActive) {
+      petStopWalk();
+      return;
+    }
     if (isChessWindowOpen()) {
       petStopWalk();
       nudgePetOutsideChessWindow();
@@ -6786,12 +6819,12 @@
               <img src="assets/sprites/avatar-still.webp" alt="kurizu" width="26" height="26">
               <div><strong>kurizu<span>.exe</span> <span class="review-badge--op">★ admin</span></strong></div>
             </div>`
-          : `<input type="text" class="review-reply-form__input" data-reply-name placeholder="your name (optional)" maxlength="24" value="${esc(defaultReplyName)}">`;
+          : `<input type="text" class="review-reply-form__input" data-reply-name aria-label="Your name (optional)" placeholder="your name (optional)" maxlength="24" value="${esc(defaultReplyName)}">`;
 
         const replyFormHtml = openReplyForId === c.id
           ? `<form class="review-reply-form" data-reply-form="${esc(c.id)}" novalidate>
               ${replyNameSlot}
-              <textarea class="review-reply-form__textarea" data-reply-text placeholder="write a reply..." maxlength="300" rows="2"></textarea>
+              <textarea class="review-reply-form__textarea" data-reply-text aria-label="Write a reply" placeholder="write a reply..." maxlength="300" rows="2"></textarea>
               <div class="review-reply-form__actions">
                 <span class="review-reply-form__status" data-reply-status aria-live="polite"></span>
                 <button type="button" class="btn btn--small" data-reply-cancel>cancel</button>
@@ -7384,7 +7417,7 @@
       updateBadge();
 
       if (!notifications.length) {
-        listEl.innerHTML = `<p class="notif-list__empty">no active updates or fixes right now ♡${isOp ? "<br><small>use the operator broadcast box above to push one live!</small>" : ""}</p>`;
+        listEl.innerHTML = `<p class="notif-list__empty">no active updates or fixes right now ♡${isOp ? "<br><small>ready to publish an operator update.</small>" : ""}</p>`;
         return;
       }
 
@@ -7404,7 +7437,7 @@
             <div class="notif-card__foot">
               <span class="notif-card__meta">by kurizu · ${esc(formatAgo(n.createdAt))}</span>
               <div class="notif-card__actions">
-                <button type="button" class="notif-mini-btn" data-notif-replay="${esc(n.id)}" title="Replay Aura Clash cut-in">⚡ cut-in</button>
+                <button type="button" class="notif-mini-btn" data-notif-replay="${esc(n.id)}" title="Replay Aura Clash cut-in"><svg class="icon" aria-hidden="true"><use href="#i-bolt"/></svg> cut-in</button>
                 ${isOp ? `<button type="button" class="notif-mini-btn notif-mini-btn--del" data-notif-del="${esc(n.id)}" title="Delete notification (operator)">delete</button>` : ""}
               </div>
             </div>
@@ -7985,6 +8018,7 @@
         termPrint(`  <span class="lt-accent">cat &lt;file&gt;</span>     Read a text file`);
         termPrint(`  <span class="lt-accent">neofetch</span>       Display KURIZU.OS ASCII art &amp; system info`);
         termPrint(`  <span class="lt-accent">music [play|pause|next]</span>  Control desktop background music`);
+        termPrint(`  <span class="lt-accent">room</span>           Step away from your PC &amp; look around your 3D room`);
         termPrint(`  <span class="lt-accent">whoami / uname / date / echo / clear / exit</span>`);
       } else if (cmd === "clear" || cmd === "cls") {
         if (termOut) termOut.innerHTML = "";
@@ -7995,6 +8029,9 @@
         termPrint(`<span class="lt-accent">Shell:</span> bash 5.2.32`);
         termPrint(`<span class="lt-accent">DE:</span> Kurizu Retro Desktop Environment`);
         termPrint(`<span class="lt-accent">Apps:</span> Terminal, File Explorer, Buckshot, 3D Chess, WigglyPaint, ???`);
+      } else if (cmd === "room" || cmd === "stepout" || cmd === "standup") {
+        termPrint("Stepping away from desk into 3D room...", "lt-ok");
+        window.KurizuRoomSim?.enter();
       } else if (cmd === "whoami") {
         termPrint("kurizu");
       } else if (cmd === "uname") {
@@ -9020,113 +9057,938 @@
       }, 3300);
     }
 
-    // Coordinate WigglyPaint drawing completion tags
+    // Coordinate WigglyPaint drawing completion tags & stroke-count checks
+    let pendingDrawnCheck = null;
     window.addEventListener("message", (ev) => {
-      if (!ev.data || ev.data.type !== "wisteria-horror-draw-done") return;
+      if (!ev.data) return;
+      if (ev.data.type === "wisteria-drawn-status" && pendingDrawnCheck) {
+        const cb = pendingDrawnCheck;
+        pendingDrawnCheck = null;
+        cb(Boolean(ev.data.drawn));
+        return;
+      }
+      if (ev.data.type !== "wisteria-horror-draw-done") return;
       const tag = ev.data.tag || kinito.currentDrawTag;
       kinito.isDrawing = false;
       kinito.currentDrawTag = null;
 
-      if (tag === "first_alone") {
-        // Wait for the user to close wigglypaint.exe!
-        kinito.awaitingFirstWigglyClose = true;
-      } else if (tag === "animal_done" || tag === "sketch_done") {
-        showPetNote("cool right? ♡", () => {
-          startSlowAloneAndGeoFinale();
-        }, 2100);
-      } else if (tag === "slow_alone_done") {
-        setTimeout(() => requestRealGeolocationAndFinish(), 650);
+      if (tag === "v3_cat_done") {
+        // Wisteria finished drawing a cat -> ask "is it good?" (Yes = Good Ending, No = Location Search + Horror Finale!)
+        askIsCatGoodPrompt();
+      } else if (tag === "user_cam_draw_done") {
+        // After drawing the user from camera -> roast their look, then draw "ARE YOU ALONE?"
+        startRoastThenAreYouAlone();
+      } else if (tag === "v2_are_you_alone_done") {
+        showAreYouAloneYesNo();
       } else if (tag === "address_draw_done") {
-        // After drawing "DO YOU LIVE IN <LOCATION>", ask "do you live here?" (Yes/No -> both lead to "LOOK BEHIND YOU"!)
-        setTimeout(() => showDoYouLiveHerePrompt(), 900);
+        setTimeout(() => drawLookBehindYouFinale(), 1200);
       } else if (tag === "finale_draw_done") {
-        setTimeout(() => triggerBlackoutKnockAndClose(), 2300);
+        setTimeout(() => {
+          kinito.sequenceActive = false;
+          kinito.isDrawing = false;
+          hidePetPrompt();
+          releasePetFromBuddy();
+          try { pause(); } catch (_) {}
+          if (window.KurizuRoomSim?.triggerWisteriaHorror) {
+            window.KurizuRoomSim.triggerWisteriaHorror();
+          } else {
+            triggerBlackoutKnockAndClose();
+          }
+        }, 1200);
       }
     });
 
-    function startPetKinitoInterview(step = 0) {
+    // Cute/creepy per-character voice text-bleep SFX (Undertale / KinitoPET style)
+    let bleepTimer = 0;
+    function playVoiceBleep(angry = false) {
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = angry ? "sawtooth" : "triangle";
+        const base = angry ? 185 : 540;
+        const jitter = (Math.random() - 0.5) * (angry ? 40 : 120);
+        osc.frequency.setValueAtTime(base + jitter, now);
+        g.gain.setValueAtTime(angry ? 0.055 : 0.045, now);
+        g.gain.exponentialRampToValueAtTime(0.0006, now + 0.042);
+        osc.connect(g); g.connect(ctx.destination);
+        osc.start(now); osc.stop(now + 0.046);
+      } catch (_) {}
+    }
+
+    let activeAdvanceCleanup = null;
+    function clearAdvanceListener() {
+      if (activeAdvanceCleanup) {
+        activeAdvanceCleanup();
+        activeAdvanceCleanup = null;
+      }
+    }
+
+    function typePetPrompt(text, opts = {}) {
+      if (bleepTimer) { clearInterval(bleepTimer); bleepTimer = 0; }
+      clearAdvanceListener();
       if (!petPromptEl || !petQEl || !petControlsEl) return;
-      kinito.sequenceActive = true;
       document.body.classList.remove("is-playing-game");
       $("#pet")?.classList.add("has-kinito-prompt");
-      kinito.step = step;
       petPromptEl.hidden = false;
-      petPromptEl.classList.remove("is-creepy");
-      if (petTagEl) petTagEl.textContent = "wisteria.pet";
+      petPromptEl.classList.toggle("is-creepy", Boolean(opts.angry));
+      if (petTagEl) petTagEl.textContent = opts.angry ? "wisteria.exe" : "wisteria.pet";
+      petControlsEl.innerHTML = "";
+      petQEl.textContent = "";
 
-      const renderTextStep = (qText, placeholder, onSubmit) => {
-        petQEl.textContent = qText;
-        petControlsEl.innerHTML = `
-          <form class="pet-kinito__form" id="petKinitoForm" autocomplete="off">
-            <input type="text" class="pet-kinito__inp" id="petKinitoInp" maxlength="32" placeholder="${esc(placeholder)}" required>
-            <button type="submit" class="pet-kinito__btn">Send</button>
-          </form>
-        `;
-        const form = $("#petKinitoForm", petControlsEl);
-        const inp = $("#petKinitoInp", petControlsEl);
-        form?.addEventListener("submit", (e) => {
-          e.preventDefault();
-          const val = (inp?.value || "").trim();
-          if (!val) return;
-          playSfx("pop");
-          onSubmit(val);
-        });
-        setTimeout(() => inp?.focus(), 40);
+      let i = 0;
+      let finishedTyping = false;
+      const speed = opts.speed || (opts.angry ? 38 : 28);
+
+      const finishTyping = () => {
+        if (finishedTyping) return;
+        finishedTyping = true;
+        if (bleepTimer) { clearInterval(bleepTimer); bleepTimer = 0; }
+        petQEl.textContent = text;
+        if (opts.waitClick && opts.onNext) {
+          petControlsEl.innerHTML = `<div style="font-size:11px;opacity:0.75;letter-spacing:0.04em;cursor:pointer;">▼ click or press Enter</div>`;
+        } else if (opts.onDone) {
+          opts.onDone();
+        }
       };
 
-      if (step === 0) {
-        renderTextStep("hi!! i'm Wisteria~ what's your name?", "your name...", (val) => {
-          kinito.name = val;
-          localStorage.setItem("wisteria_kinito_name", val);
-          startPetKinitoInterview(1);
-        });
-      } else if (step === 1) {
-        renderTextStep(`nice to meet you, ${kinito.name}!! what's your favorite food?`, "e.g. ramen, pizza...", (val) => {
-          kinito.food = val;
-          localStorage.setItem("wisteria_kinito_food", val);
-          startPetKinitoInterview(2);
-        });
-      } else if (step === 2) {
-        renderTextStep(`ooh ${kinito.food} sounds good~ what's your favorite animal?`, "e.g. cat, dog, fox...", (val) => {
-          kinito.animal = val;
-          localStorage.setItem("wisteria_kinito_animal", val);
-          startPetKinitoInterview(3);
-        });
-      } else if (step === 3) {
-        petQEl.textContent = `what's your favorite season, ${kinito.name}?`;
-        petControlsEl.innerHTML = ["Spring", "Summer", "Autumn", "Winter"].map((s) =>
-          `<button type="button" class="pet-kinito__btn pet-kinito__btn--ghost" data-kseason="${s}">${s}</button>`
-        ).join("");
-        petControlsEl.querySelectorAll("[data-kseason]").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            kinito.season = btn.dataset.kseason;
-            localStorage.setItem("wisteria_kinito_season", kinito.season);
-            playSfx("pop");
-            startPetKinitoInterview(4);
-          });
-        });
-      } else if (step === 4) {
-        renderTextStep("what's your favorite anime?", "e.g. JoJo, OMORI...", (val) => {
-          kinito.anime = val;
-          localStorage.setItem("wisteria_kinito_anime", val);
-          kinito.met = true;
-          localStorage.setItem("wisteria_kinito_met", "1");
-          startPetKinitoInterview(5);
-        });
-      } else if (step === 5) {
-        // Straight from "want to see something cool?" -> Phase 3 (Google Image Search + Animal Draw OR Camera/Sketch)!
-        petQEl.textContent = "want to see something cool?";
-        petControlsEl.innerHTML = `<button type="button" class="pet-kinito__btn" id="kSeeCoolBtn">Sure!</button>`;
-        $("#kSeeCoolBtn", petControlsEl)?.addEventListener("click", () => {
+      bleepTimer = window.setInterval(() => {
+        i++;
+        petQEl.textContent = text.slice(0, i);
+        const ch = text[i - 1];
+        if (ch && ch !== " " && i % 2 === 1) playVoiceBleep(Boolean(opts.angry));
+        if (i >= text.length) finishTyping();
+      }, speed);
+
+      if (opts.waitClick && opts.onNext) {
+        // Click anywhere or press Enter/Space: first click finishes typing if still typing, next click advances!
+        const onAdvance = (ev) => {
+          if (ev.type === "keydown" && ev.key !== "Enter" && ev.key !== " ") return;
+          if (ev.type === "keydown") ev.preventDefault();
+          if (!finishedTyping) {
+            finishTyping();
+            return;
+          }
+          clearAdvanceListener();
+          playSfx("pop");
+          opts.onNext();
+        };
+        // Defer arming by one tick so the click that opened this line doesn't immediately skip it
+        const armTimer = window.setTimeout(() => {
+          document.addEventListener("pointerdown", onAdvance, true);
+          window.addEventListener("keydown", onAdvance, true);
+        }, 120);
+        activeAdvanceCleanup = () => {
+          clearTimeout(armTimer);
+          document.removeEventListener("pointerdown", onAdvance, true);
+          window.removeEventListener("keydown", onAdvance, true);
+        };
+      }
+    }
+
+    // ---- STAGE 1: Multiplying Ad Popup (click X -> multiplies! click OK -> Download window!) ----
+    let activeAdPopups = [];
+    function clearAllAdPopups() {
+      activeAdPopups.forEach((el) => el.remove());
+      activeAdPopups = [];
+    }
+
+    function spawnWisteriaBuddyAd(offsetX, offsetY) {
+      if (activeAdPopups.length >= 16) return;
+      const ad = document.createElement("div");
+      ad.className = "wb-ad-popup";
+      const maxX = Math.max(40, window.innerWidth - 360);
+      const maxY = Math.max(40, window.innerHeight - 230);
+      const left = offsetX != null ? offsetX : Math.floor(40 + Math.random() * (maxX - 40));
+      const top  = offsetY != null ? offsetY : Math.floor(40 + Math.random() * (maxY - 40));
+      ad.style.left = Math.max(16, Math.min(maxX, left)) + "px";
+      ad.style.top  = Math.max(16, Math.min(maxY, top)) + "px";
+
+      ad.innerHTML = `
+        <div class="wb-ad-popup__bar">
+          <span>✨ WISTERIA BUDDY — FREE DOWNLOAD!</span>
+          <button type="button" class="wb-ad-popup__close" aria-label="Close">✕</button>
+        </div>
+        <div class="wb-ad-popup__body">
+          <div class="wb-ad-popup__hero">
+            <img class="wb-ad-popup__img" src="assets/sprites/avatar-still.webp" alt="">
+            <div>
+              <div class="wb-ad-popup__title">Meet Wisteria Buddy!! ♡</div>
+              <div class="wb-ad-popup__desc">Your new interactive desktop assistant for KURIZU.OS! Opens apps, draws with you &amp; keeps you company forever!</div>
+            </div>
+          </div>
+          <div class="wb-ad-popup__foot">
+            <button type="button" class="wb-ad-popup__ok">OK</button>
+          </div>
+        </div>
+      `;
+
+      ad.querySelector(".wb-ad-popup__close")?.addEventListener("click", (e) => {
+        e.stopPropagation();
+        playSfx("error");
+        // Clicking X multiplies the ad popup!
+        spawnWisteriaBuddyAd();
+        spawnWisteriaBuddyAd();
+      });
+
+      ad.querySelector(".wb-ad-popup__ok")?.addEventListener("click", (e) => {
+        e.stopPropagation();
+        playSfx("pop");
+        clearAllAdPopups();
+        startWisteriaBuddyDownload();
+      });
+
+      document.body.appendChild(ad);
+      activeAdPopups.push(ad);
+    }
+
+    // Move Wisteria pet smoothly to the left side of the screen & prevent wandering/teleporting during Wisteria Buddy
+    function pinPetToLeftSide() {
+      window.__wisteriaBuddyActive = true;
+      stopWalk();
+      window.clearTimeout(petIdleTimer);
+      const petEl = $("#pet");
+      if (petEl) petEl.classList.add("is-buddy-left");
+      petX = 18;
+      if (petStage) {
+        petStage.style.transform = `translateX(${petX}px)`;
+      }
+      if (petImg) petImg.style.transform = "scaleX(1)";
+    }
+
+    function releasePetFromBuddy() {
+      window.__wisteriaBuddyActive = false;
+      const petEl = $("#pet");
+      if (petEl) petEl.classList.remove("is-buddy-left");
+      if (hijackCursorEl) hijackCursorEl.hidden = true;
+    }
+
+    // Wisteria's custom animated hand cursor emerging from Wisteria, slowly gliding along a natural arc to click icons & close buttons, then returning!
+    let wisteriaHandSelfClosing = false;
+    let wisteriaHandRaf = 0;
+
+    function getWisteriaHandOrigin() {
+      const el = petImg || petStage || $("#pet");
+      if (el) {
+        const r = el.getBoundingClientRect();
+        if (r && r.width > 0 && r.height > 0) {
+          return {
+            x: Math.round(r.left + r.width * 0.58),
+            y: Math.round(r.top + r.height * 0.45),
+          };
+        }
+      }
+      return { x: 96, y: Math.round(window.innerHeight - 130) };
+    }
+
+    function spawnHandRipple(x, y) {
+      const r = document.createElement("div");
+      r.className = "kinito-click-ripple";
+      r.style.left = x + "px";
+      r.style.top  = y + "px";
+      document.body.appendChild(r);
+      setTimeout(() => r.remove(), 440);
+    }
+
+    function animateHandArc(fromX, fromY, toX, toY, durationMs, opts, onArrive) {
+      if (!hijackCursorEl) {
+        if (onArrive) onArrive();
+        return;
+      }
+      if (wisteriaHandRaf) cancelAnimationFrame(wisteriaHandRaf);
+      const { emerge = false, retreat = false, arcLift = 48 } = opts || {};
+      const midX = (fromX + toX) * 0.5 + (toY - fromY) * 0.08;
+      const midY = (fromY + toY) * 0.5 - arcLift;
+      const startTime = performance.now();
+
+      const step = (now) => {
+        const rawT = Math.min(1, (now - startTime) / durationMs);
+        // Smooth ease-in-out cubic so it accelerates gently from Wisteria and slows softly onto the button
+        const t = rawT < 0.5
+          ? 4 * rawT * rawT * rawT
+          : 1 - Math.pow(-2 * rawT + 2, 3) / 2;
+
+        const inv = 1 - t;
+        const x = inv * inv * fromX + 2 * inv * t * midX + t * t * toX;
+        const y = inv * inv * fromY + 2 * inv * t * midY + t * t * toY;
+
+        // Subtle organic wrist sway while moving
+        const swayDeg = Math.sin(rawT * Math.PI * 2) * 5 * (1 - rawT * 0.5);
+        let scale = 1;
+        let opacity = 1;
+        if (emerge && rawT < 0.22) {
+          const et = rawT / 0.22;
+          scale = 0.45 + 0.55 * et;
+          opacity = et;
+        } else if (retreat && rawT > 0.72) {
+          const rt = (rawT - 0.72) / 0.28;
+          scale = 1 - 0.55 * rt;
+          opacity = 1 - rt;
+        }
+
+        hijackCursorEl.style.left = x.toFixed(1) + "px";
+        hijackCursorEl.style.top = y.toFixed(1) + "px";
+        hijackCursorEl.style.opacity = opacity.toFixed(3);
+        hijackCursorEl.style.transform = `scale(${scale.toFixed(3)}) rotate(${swayDeg.toFixed(2)}deg)`;
+
+        if (rawT < 1) {
+          wisteriaHandRaf = requestAnimationFrame(step);
+        } else {
+          wisteriaHandRaf = 0;
+          if (onArrive) onArrive();
+        }
+      };
+
+      wisteriaHandRaf = requestAnimationFrame(step);
+    }
+
+    function wisteriaHandMoveAndClick(targetEl, fallbackX, fallbackY, onClick, onFinish, opts) {
+      if (!hijackCursorEl) {
+        if (onClick) onClick();
+        if (onFinish) onFinish();
+        return;
+      }
+      const { keepVisible = false } = opts || {};
+      const rect = targetEl ? targetEl.getBoundingClientRect() : null;
+      const tx = rect && rect.width > 0 ? Math.round(rect.left + rect.width / 2) : fallbackX;
+      const ty = rect && rect.height > 0 ? Math.round(rect.top + rect.height / 2) : fallbackY;
+
+      const isAlreadyVisible = !hijackCursorEl.hidden;
+      const origin = isAlreadyVisible
+        ? {
+            x: parseFloat(hijackCursorEl.style.left) || getWisteriaHandOrigin().x,
+            y: parseFloat(hijackCursorEl.style.top) || getWisteriaHandOrigin().y,
+          }
+        : getWisteriaHandOrigin();
+
+      const dist = Math.hypot(tx - origin.x, ty - origin.y);
+      const goDuration = Math.round(Math.max(1050, Math.min(1700, 720 + dist * 1.0)));
+
+      hijackCursorEl.classList.remove("is-clicking");
+      if (!isAlreadyVisible) {
+        hijackCursorEl.style.left = origin.x + "px";
+        hijackCursorEl.style.top = origin.y + "px";
+        hijackCursorEl.style.opacity = "0";
+        hijackCursorEl.style.transform = "scale(0.45)";
+        hijackCursorEl.hidden = false;
+      }
+
+      // 1. Glide smoothly from Wisteria (or current position if continuing) to the target button/icon
+      animateHandArc(origin.x, origin.y, tx, ty, goDuration, { emerge: !isAlreadyVisible, arcLift: 46 }, () => {
+        // 2. Small aiming pause before clicking
+        setTimeout(() => {
+          hijackCursorEl.classList.add("is-clicking");
+          spawnHandRipple(tx, ty);
+          playSfx("pop");
+          setTimeout(() => {
+            hijackCursorEl.classList.remove("is-clicking");
+            if (onClick) onClick();
+            if (keepVisible) {
+              // Stay visible right here so the next action continues smoothly without returning to Wisteria
+              setTimeout(() => {
+                if (onFinish) onFinish();
+              }, 220);
+            } else {
+              // Fade away smoothly in place after opening/closing
+              setTimeout(() => {
+                hijackCursorEl.style.opacity = "0";
+                setTimeout(() => {
+                  hijackCursorEl.hidden = true;
+                  hijackCursorEl.style.opacity = "1";
+                  hijackCursorEl.style.transform = "";
+                  if (onFinish) onFinish();
+                }, 260);
+              }, 220);
+            }
+          }, 190);
+        }, 180);
+      });
+    }
+
+    function wisteriaHandOpenApp(winId, onDone, opts) {
+      const iconBtn = document.querySelector(
+        `#osDesktopIcons .desktop-icon[data-app-id="win-${winId}"], #osDesktopIcons .desktop-icon[data-app-id="${winId}"], .desktop-icon[data-app-id="win-${winId}"]`
+      );
+      wisteriaHandMoveAndClick(
+        iconBtn,
+        110,
+        180,
+        () => {
+          openDesktopWindow(winId);
+        },
+        () => {
+          if (onDone) onDone();
+        },
+        opts
+      );
+    }
+
+    function wisteriaHandCloseApp(winId, onDone, opts) {
+      const info = managedWindows.get(winId);
+      const winEl = info ? info.el : null;
+      if (!winEl || winEl.classList.contains("is-closed")) {
+        if (onDone) onDone();
+        return;
+      }
+      const closeBtn = winEl.querySelector('.win-ctrl--close, .win-close, [data-win-act="close"]');
+      wisteriaHandMoveAndClick(
+        closeBtn,
+        Math.round(window.innerWidth * 0.72),
+        110,
+        () => {
+          wisteriaHandSelfClosing = true;
+          winEl.classList.remove("is-maximized", "is-minimized", "is-focused");
+          winEl.classList.add("is-closed");
+          updateTaskbarTray();
+          syncPetGameWindowState();
+          wisteriaHandSelfClosing = false;
+        },
+        () => {
+          if (onDone) onDone();
+        },
+        opts
+      );
+    }
+
+    function startWisteriaBuddyAdSequence() {
+      kinito.sequenceActive = true;
+      pinPetToLeftSide();
+      clearAllAdPopups();
+      playSfx("pop");
+      spawnWisteriaBuddyAd(Math.floor(window.innerWidth / 2 - 165), Math.floor(window.innerHeight / 2 - 115));
+    }
+
+    // ---- STAGE 2: Download Window -> Pet Glitches -> Disappears -> Reappears ----
+    function startWisteriaBuddyDownload() {
+      const dl = document.createElement("div");
+      dl.className = "wb-download-win";
+      dl.innerHTML = `
+        <div class="wb-ad-popup__bar">
+          <span>Downloading Wisteria_Buddy_Setup.exe...</span>
+        </div>
+        <div class="wb-download-win__body">
+          <div class="wb-download-win__status" id="wbDlStatus">Connecting to kurizu.os/buddy...</div>
+          <div class="wb-download-win__track"><div class="wb-download-win__fill" id="wbDlFill"></div></div>
+          <div class="wb-download-win__meta"><span id="wbDlPct">0%</span><span>4.20 MB / 4.20 MB</span></div>
+        </div>
+      `;
+      document.body.appendChild(dl);
+
+      const fillEl = $("#wbDlFill", dl);
+      const pctEl = $("#wbDlPct", dl);
+      const statusEl = $("#wbDlStatus", dl);
+      const stages = [
+        [18, "Downloading Wisteria_Buddy_Setup.exe..."],
+        [44, "Extracting assistant_core.dll..."],
+        [72, "Hooking KURIZU.OS desktop..."],
+        [94, "Waking up Wisteria..."],
+        [100, "Installation complete!"]
+      ];
+      let pct = 0;
+      const iv = window.setInterval(() => {
+        pct = Math.min(100, pct + 7);
+        if (fillEl) fillEl.style.width = pct + "%";
+        if (pctEl) pctEl.textContent = pct + "%";
+        for (const [mark, label] of stages) {
+          if (pct >= mark && statusEl) statusEl.textContent = label;
+        }
+        if (pct >= 100) {
+          clearInterval(iv);
+          playSfx("pop");
+          setTimeout(() => {
+            dl.remove();
+            // After download completes -> screen goes black -> BIOS boot -> TV turn-on -> Welcome -> Wisteria glitches & says hi!
+            if (typeof window.__kurizuRunRebootSequence === "function") {
+              window.__kurizuRunRebootSequence(() => {
+                glitchPetThenStartIntro();
+              });
+            } else {
+              glitchPetThenStartIntro();
+            }
+          }, 420);
+        }
+      }, 130);
+    }
+
+    function glitchPetThenStartIntro() {
+      const petEl = $("#pet");
+      if (petEl) {
+        petEl.classList.add("is-kinito-glitch");
+        playHorrorStatic(0.45, 0.08);
+        setTimeout(() => {
+          petEl.classList.remove("is-kinito-glitch");
+          petEl.classList.add("is-kinito-vanished");
+        }, 520);
+        setTimeout(() => {
+          petEl.classList.remove("is-kinito-vanished");
+          petEl.classList.add("is-kinito-glitch");
+          playSfx("pop");
+        }, 1250);
+        setTimeout(() => {
+          petEl.classList.remove("is-kinito-glitch");
+          startPetKinitoInterview(0);
+        }, 1580);
+      } else {
+        startPetKinitoInterview(0);
+      }
+    }
+
+    // ---- STAGE 3: App Tour (projects.exe -> Art Gallery -> Wiggly Paint) + Stroke Check + Good/Bad Endings ----
+    function checkIfUserDrew(callback) {
+      pendingDrawnCheck = callback;
+      sendToWiggly({ type: "wisteria-check-drawn" });
+      // Fallback timeout in case iframe didn't reply
+      setTimeout(() => {
+        if (pendingDrawnCheck === callback) {
+          pendingDrawnCheck = null;
+          callback(false);
+        }
+      }, 650);
+    }
+
+    function startAppTourPhase() {
+      pinPetToLeftSide();
+      typePetPrompt("first, let me show you some apps here in KURIZU.OS!! ♡", {
+        waitClick: true,
+        onNext: () => {
           hidePetPrompt();
-          startAnimalOrCameraPhase();
+          wisteriaHandOpenApp("work", () => {
+            typePetPrompt("this is projects.exe! you can explore all of Kurizu's games, apps, and builds in here~", {
+              waitClick: true,
+              onNext: () => {
+                hidePetPrompt();
+                wisteriaHandCloseApp("work", () => {
+                  wisteriaHandOpenApp("gallery", () => {
+                    typePetPrompt("next is the Art Gallery! tons of pixel art, sketches, and sprites live in here~", {
+                      waitClick: true,
+                      onNext: () => {
+                        hidePetPrompt();
+                        wisteriaHandCloseApp("gallery", () => {
+                          wisteriaHandOpenApp("wiggly", () => {
+                            setTimeout(() => {
+                              sendToWiggly({ type: "wisteria-clear" });
+                              kinito.isDrawing = false;
+                              typePetPrompt("and this is Wiggly Paint! you can draw here — why don't you try it? you can draw me if you want hehe~", {
+                                waitClick: true,
+                                onNext: () => askAreYouDoneDrawing(false)
+                              });
+                            }, 450);
+                          });
+                        }, { keepVisible: true });
+                      }
+                    });
+                  });
+                }, { keepVisible: true });
+              }
+            });
+          });
+        }
+      });
+    }
+
+    function askAreYouDoneDrawing(waitingMore) {
+      const q = waitingMore
+        ? "take your time~ click Yes whenever you're done drawing!"
+        : "are you done?";
+      typePetPrompt(q, {
+        onDone: () => {
+          petControlsEl.innerHTML = `
+            <button type="button" class="pet-kinito__btn" id="kPaintYesBtn">Yes</button>
+            <button type="button" class="pet-kinito__btn pet-kinito__btn--ghost" id="kPaintNoBtn">No</button>
+          `;
+          $("#kPaintNoBtn", petControlsEl)?.addEventListener("click", () => {
+            playSfx("pop");
+            askAreYouDoneDrawing(true);
+          });
+          $("#kPaintYesBtn", petControlsEl)?.addEventListener("click", () => {
+            playSfx("pop");
+            checkIfUserDrew((drewSomething) => {
+              if (!drewSomething) {
+                // User didn't draw a single line!
+                typePetPrompt("you didn't even draw anything?", {
+                  angry: true,
+                  waitClick: true,
+                  onNext: () => {
+                    typePetPrompt("you think i wouldn't know?", {
+                      angry: true,
+                      waitClick: true,
+                      onNext: () => {
+                        typePetPrompt("fine. i'll show you how to do it.", {
+                          angry: true,
+                          waitClick: true,
+                          onNext: () => startCameraPermissionBranch(0)
+                        });
+                      }
+                    });
+                  }
+                });
+              } else {
+                // User drew something -> roast their drawing -> Wisteria draws a cat -> "is it good?"
+                typePetPrompt("...that doesn't look like me at all!! 💀", {
+                  waitClick: true,
+                  onNext: () => {
+                    typePetPrompt("bro did you draw this with your elbows?! let me show you how to draw~", {
+                      waitClick: true,
+                      onNext: () => {
+                        hidePetPrompt();
+                        openDesktopWindow("wiggly");
+                        sendToWiggly({ type: "wisteria-clear" });
+                        setTimeout(() => {
+                          sendToWiggly({ type: "wisteria-draw-animal", animal: "cat", tag: "v3_cat_done" });
+                        }, 320);
+                      }
+                    });
+                  }
+                });
+              }
+            });
+          });
+        }
+      });
+    }
+
+    function askIsCatGoodPrompt() {
+      typePetPrompt("ta-da!! is it good?", {
+        onDone: () => {
+          petControlsEl.innerHTML = `
+            <button type="button" class="pet-kinito__btn" id="kCatYesBtn">Yes</button>
+            <button type="button" class="pet-kinito__btn pet-kinito__btn--ghost" id="kCatNoBtn">No</button>
+          `;
+          // GOOD ENDING!
+          $("#kCatYesBtn", petControlsEl)?.addEventListener("click", () => {
+            playSfx("pop");
+            typePetPrompt("yay!! i'm so glad you like it!! ♡", {
+              waitClick: true,
+              onNext: () => {
+                typePetPrompt("that's all for now! if you ever need me, just press the question mark (?) button on the bottom left — i'll still be right here~ ♡", {
+                  waitClick: true,
+                  onNext: () => {
+                    kinito.sequenceActive = false;
+                    kinito.isDrawing = false;
+                    hidePetPrompt();
+                    releasePetFromBuddy();
+                  }
+                });
+              }
+            });
+          });
+          // BAD ENDING: asks location -> searches location on the web -> Wobble Studio "ARE YOU ALONE?" -> 3D Room Jumpscare!
+          $("#kCatNoBtn", petControlsEl)?.addEventListener("click", () => {
+            playSfx("error");
+            typePetPrompt("...no? you don't like my drawing?", {
+              angry: true,
+              waitClick: true,
+              onNext: () => {
+                typePetPrompt("okay then. let me ask you something else — can i know your location?", {
+                  angry: true,
+                  waitClick: true,
+                  onNext: () => requestLocationAndSearchWebThenAlone()
+                });
+              }
+            });
+          });
+        }
+      });
+    }
+
+    function showLocationWebSearchThenAlone(locLines) {
+      const queryText = (locLines && locLines.length) ? locLines.join(", ") : "near me";
+      openDesktopWindow("kinitoSearch");
+      if (searchInputEl) searchInputEl.value = "";
+      if (searchBodyEl) searchBodyEl.innerHTML = `<div style="padding:18px;color:#555;font-size:13px;">Searching...</div>`;
+
+      // Type the user's real location into the in-desktop search engine!
+      let ci = 0;
+      const iv = setInterval(() => {
+        ci++;
+        if (searchInputEl) searchInputEl.value = queryText.slice(0, ci);
+        playVoiceBleep(true);
+        if (ci >= queryText.length) {
+          clearInterval(iv);
+          if (searchBodyEl) {
+            searchBodyEl.innerHTML = `
+              <div style="padding:14px 16px;font-family:'Segoe UI',sans-serif;">
+                <div style="font-size:11px;color:#70757a;margin-bottom:10px;">About 1 result (0.14 seconds)</div>
+                <div style="margin-bottom:14px;">
+                  <div style="font-size:12px;color:#202124;">maps.kurizu.os › locate</div>
+                  <div style="font-size:17px;color:#1a0dab;font-weight:600;margin:2px 0;">${esc(queryText)} — Exact Location Found</div>
+                  <div style="font-size:12.5px;color:#4d5156;">Coordinates locked. Active session detected at <strong>${esc(queryText)}</strong>.</div>
+                </div>
+                <div style="padding:10px 12px;border-radius:8px;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;font-size:12px;">
+                  <strong>Wisteria.exe:</strong> found you.
+                </div>
+              </div>
+            `;
+          }
+          setTimeout(() => {
+            // Close the search window with Wisteria's hand cursor, open Wobble Studio, and go DIRECTLY to "LOOK BEHIND YOU"!
+            wisteriaHandCloseApp("kinitoSearch", () => {
+              openDesktopWindow("wiggly");
+              setTimeout(() => drawLookBehindYouFinale(), 350);
+            });
+          }, 2100);
+        }
+      }, 65);
+    }
+
+    function requestLocationAndSearchWebThenAlone() {
+      hidePetPrompt();
+      const goDirectToLookBehind = () => {
+        openDesktopWindow("wiggly");
+        setTimeout(() => drawLookBehindYouFinale(), 350);
+      };
+      if (!navigator.geolocation) {
+        goDirectToLookBehind();
+        return;
+      }
+      let settled = false;
+      const runWithFallback = async () => {
+        if (settled) return;
+        settled = true;
+        const lines = await resolveApproximateLocalityFallback();
+        showLocationWebSearchThenAlone(lines);
+      };
+      const guard = setTimeout(async () => {
+        if (settled) return;
+        let st = "";
+        try { if (navigator.permissions) st = (await navigator.permissions.query({ name: "geolocation" })).state; } catch (_) {}
+        if (st === "denied") {
+          settled = true;
+          goDirectToLookBehind();
+        } else {
+          runWithFallback();
+        }
+      }, 4800);
+
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(guard);
+          const lines = await resolveAddressFromCoords(pos.coords.latitude, pos.coords.longitude);
+          showLocationWebSearchThenAlone(lines);
+        },
+        async (err) => {
+          if (settled) return;
+          clearTimeout(guard);
+          const isExplicitDeny = Boolean(err && err.code === 1 && !/network/i.test(err.message || ""));
+          let st = "";
+          try { if (navigator.permissions) st = (await navigator.permissions.query({ name: "geolocation" })).state; } catch (_) {}
+          if (st === "denied" || (isExplicitDeny && st !== "granted")) {
+            settled = true;
+            goDirectToLookBehind();
+            return;
+          }
+          runWithFallback();
+        },
+        { enableHighAccuracy: false, timeout: 4500, maximumAge: 300000 }
+      );
+    }
+
+    function startCameraPermissionBranch(denyCount = 0) {
+      const requestCam = async () => {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          handleCamDenied(denyCount + 1);
+          return;
+        }
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 320, height: 240 } });
+          const vid = document.createElement("video");
+          vid.srcObject = stream;
+          vid.muted = true;
+          vid.playsInline = true;
+          await vid.play();
+          await new Promise((r) => setTimeout(r, 350));
+          const c = document.createElement("canvas");
+          c.width = 320;
+          c.height = 240;
+          c.getContext("2d").drawImage(vid, 0, 0, 320, 240);
+          const dataUrl = c.toDataURL("image/jpeg", 0.86);
+          stream.getTracks().forEach((tr) => tr.stop());
+
+          // User ALLOWED camera -> Wisteria draws you on Wobble Studio!
+          hidePetPrompt();
+          openDesktopWindow("wiggly");
+          sendToWiggly({ type: "wisteria-draw-image", src: dataUrl, tag: "user_cam_draw_done" });
+        } catch (_) {
+          handleCamDenied(denyCount + 1);
+        }
+      };
+
+      if (denyCount === 0) {
+        typePetPrompt("let me use your camera so i can see you and draw you!!", {
+          onDone: () => {
+            petControlsEl.innerHTML = `
+              <button type="button" class="pet-kinito__btn" id="kCamAllowBtn">Allow Camera</button>
+              <button type="button" class="pet-kinito__btn pet-kinito__btn--ghost" id="kCamDenyBtn">No</button>
+            `;
+            $("#kCamAllowBtn", petControlsEl)?.addEventListener("click", () => {
+              hidePetPrompt();
+              requestCam();
+            });
+            $("#kCamDenyBtn", petControlsEl)?.addEventListener("click", () => {
+              handleCamDenied(1);
+            });
+          }
+        });
+      } else {
+        requestCam();
+      }
+    }
+
+    function handleCamDenied(strikes) {
+      if (strikes === 1) {
+        typePetPrompt("hey... why did you say no? open the camera.", {
+          angry: true,
+          onDone: () => {
+            petControlsEl.innerHTML = `
+              <button type="button" class="pet-kinito__btn" id="kCamRetry1">Open Camera</button>
+              <button type="button" class="pet-kinito__btn pet-kinito__btn--ghost" id="kCamRefuse1">Refuse</button>
+            `;
+            $("#kCamRetry1", petControlsEl)?.addEventListener("click", () => startCameraPermissionBranch(1));
+            $("#kCamRefuse1", petControlsEl)?.addEventListener("click", () => handleCamDenied(2));
+          }
+        });
+      } else if (strikes === 2) {
+        typePetPrompt("OPEN THE CAMERA. LET ME SEE YOUR FACE.", {
+          angry: true,
+          onDone: () => {
+            petControlsEl.innerHTML = `
+              <button type="button" class="pet-kinito__btn" id="kCamRetry2">Open Camera</button>
+              <button type="button" class="pet-kinito__btn pet-kinito__btn--ghost" id="kCamRefuse2">Still No</button>
+            `;
+            $("#kCamRetry2", petControlsEl)?.addEventListener("click", () => startCameraPermissionBranch(2));
+            $("#kCamRefuse2", petControlsEl)?.addEventListener("click", () => handleCamDenied(3));
+          }
+        });
+      } else {
+        // Still denied -> Wisteria decides to see you in person -> LOOK BEHIND YOU -> 3D Room Kill!
+        typePetPrompt("fine. i'll just look at you myself.", {
+          angry: true,
+          waitClick: true,
+          onNext: () => {
+            hidePetPrompt();
+            openDesktopWindow("wiggly");
+            drawLookBehindYouFinale();
+          }
         });
       }
     }
 
+    function startRoastThenAreYouAlone() {
+      const roasts = [
+        `pfft— wait THAT'S what you look like, ${kinito.name || "bestie"}?! 😭`,
+        "bro you look like you haven't slept since 2019... kinda iconic tho ngl",
+        "anyway... hold on. i noticed something behind you."
+      ];
+      let idx = 0;
+      const nextRoast = () => {
+        if (idx >= roasts.length) {
+          hidePetPrompt();
+          openDesktopWindow("wiggly");
+          sendToWiggly({
+            type: "wisteria-horror-draw",
+            lines: ["ARE YOU ALONE?"],
+            bg: "#ffffff",
+            color: "#111111",
+            speedMs: 95,
+            tag: "v2_are_you_alone_done",
+          });
+          return;
+        }
+        const line = roasts[idx++];
+        typePetPrompt(line, {
+          angry: idx === roasts.length,
+          waitClick: true,
+          onNext: nextRoast
+        });
+      };
+      nextRoast();
+    }
+
+    function showAreYouAloneYesNo() {
+      typePetPrompt("are you alone right now?", {
+        angry: true,
+        onDone: () => {
+          petControlsEl.innerHTML = `
+            <button type="button" class="pet-kinito__btn" id="kAloneYesBtn">Yes</button>
+            <button type="button" class="pet-kinito__btn pet-kinito__btn--ghost" id="kAloneNoBtn">No</button>
+          `;
+          $("#kAloneYesBtn", petControlsEl)?.addEventListener("click", () => {
+            hidePetPrompt();
+            requestRealGeolocationAndFinish();
+          });
+          $("#kAloneNoBtn", petControlsEl)?.addEventListener("click", () => {
+            typePetPrompt("liar. i checked.", {
+              angry: true,
+              waitClick: true,
+              onNext: () => {
+                hidePetPrompt();
+                drawLookBehindYouFinale();
+              }
+            });
+          });
+        }
+      });
+    }
+
+    function startPetKinitoInterview(step = 0) {
+      if (!petPromptEl || !petQEl || !petControlsEl) return;
+      kinito.sequenceActive = true;
+      kinito.step = step;
+
+      if (step === 0) {
+        typePetPrompt("hi!! i'm wisteria! what is your name?", {
+          onDone: () => {
+            petControlsEl.innerHTML = `
+              <form class="pet-kinito__form" id="petKinitoForm" autocomplete="off">
+                <input type="text" class="pet-kinito__inp" id="petKinitoInp" maxlength="32" aria-label="What is your name?" placeholder="your name..." required>
+                <button type="submit" class="pet-kinito__btn">Send</button>
+              </form>
+            `;
+            const form = $("#petKinitoForm", petControlsEl);
+            const inp = $("#petKinitoInp", petControlsEl);
+            form?.addEventListener("submit", (e) => {
+              e.preventDefault();
+              const val = (inp?.value || "").trim();
+              if (!val) return;
+              playSfx("pop");
+              kinito.name = val;
+              localStorage.setItem("wisteria_kinito_name", val);
+              kinito.met = true;
+              localStorage.setItem("wisteria_kinito_met", "1");
+              startPetKinitoInterview(1);
+            });
+            setTimeout(() => inp?.focus(), 40);
+          }
+        });
+      } else if (step === 1) {
+        const introLines = [
+          `nice to meet you, ${kinito.name}!! ♡`,
+          "i'm your new desktop assistant! i'm here to help and guide you around KURIZU.OS~",
+          "i can open apps, draw with you, play games, and so much more!!",
+          `i'd love to get to know more about you, ${kinito.name}~`
+        ];
+        let li = 0;
+        const nextLine = () => {
+          if (li >= introLines.length) {
+            startAppTourPhase();
+            return;
+          }
+          typePetPrompt(introLines[li++], {
+            waitClick: true,
+            onNext: nextLine
+          });
+        };
+        nextLine();
+      }
+    }
+
     function renderKinitoWorld() {}
-    window.__startPetKinitoInterview = startPetKinitoInterview;
-    window.__openKinitoWizard = () => startPetKinitoInterview(0);
+    window.__startPetKinitoInterview = () => startWisteriaBuddyAdSequence();
+    window.__openKinitoWizard = () => startWisteriaBuddyAdSequence();
     window.__renderKinitoWorld = renderKinitoWorld;
     window.__interceptKinitoWorldClose = () => false;
 
@@ -9150,17 +10012,312 @@
       if (kinito.autoWizardDone || isUserBusyInGame()) return;
       kinito.autoWizardDone = true;
       if (!kinito.met && Math.random() < 0.15) {
-        startPetKinitoInterview(0);
+        startWisteriaBuddyAdSequence();
       }
     }, 65000);
 
     window.__kinitoTest = {
+      startAd: () => startWisteriaBuddyAdSequence(),
       startPet: (s = 0) => startPetKinitoInterview(s),
-      searchAnimal: (a = "cat") => { kinito.animal = a; startAnimalOrCameraPhase(); },
-      stareTest: () => { kinito.isDrawing = true; window.__interceptWigglyClose(); },
-      cmdTest: () => flashRealCmdThenDrawAddress(["123 MAIN ST", "TOKYO, JP"]),
-      blackoutKnock: () => triggerBlackoutKnockAndClose(),
+      appTour: () => startAppTourPhase(),
+      camBranch: () => startCameraPermissionBranch(0),
+      roomKill: () => window.KurizuRoomSim?.triggerWisteriaHorror?.(),
     };
+  })();
+
+  /* ============================================================
+     VINTAGE OS BIOS BOOT SEQUENCE + CRT TV TURN-ON + WELCOME
+     (Triggered automatically as a forced PC reboot after Wisteria Buddy downloads!)
+     ============================================================ */
+  (() => {
+    const bootEl = $("#osBootScreen");
+    if (!bootEl) return;
+    const crtEl = $("#osBootCrt");
+    const blocksEl = $("#osBootBlocks");
+    const memEl = $("#osBootMem");
+    const readyEl = $("#osBootReady");
+    const rows = Array.from(bootEl.querySelectorAll("[data-brow]"));
+    const tvOverlay = document.getElementById("crtTvOnOverlay");
+    const welcomeEl = document.getElementById("osWelcomeScreen");
+    const welcomeSub = document.getElementById("osWelcomeSub");
+
+    let bootCtx = null;
+    let running = false;
+    let finished = false;
+    let welcomeFinished = false;
+    let welcomeTimer = null;
+    let onRebootDone = null;
+    const timers = [];
+
+    function getBootAudio() {
+      try {
+        if (!bootCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) bootCtx = new AC();
+        }
+        if (bootCtx && bootCtx.state === "suspended") {
+          bootCtx.resume().catch(() => {});
+        }
+        return bootCtx;
+      } catch (_) { return null; }
+    }
+
+    function playCrtPowerOn() {
+      const ac = getBootAudio();
+      if (!ac || ac.state !== "running") return;
+      try {
+        const now = ac.currentTime;
+        const osc = ac.createOscillator();
+        const g = ac.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(140, now);
+        osc.frequency.exponentialRampToValueAtTime(62, now + 0.18);
+        g.gain.setValueAtTime(0.09, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+        osc.connect(g); g.connect(ac.destination);
+        osc.start(now); osc.stop(now + 0.24);
+      } catch (_) {}
+    }
+
+    function playPostBeep() {
+      const ac = getBootAudio();
+      if (!ac || ac.state !== "running") return;
+      try {
+        const now = ac.currentTime;
+        const osc = ac.createOscillator();
+        const g = ac.createGain();
+        osc.type = "square";
+        osc.frequency.setValueAtTime(920, now);
+        g.gain.setValueAtTime(0.085, now);
+        g.gain.setValueAtTime(0.085, now + 0.09);
+        g.gain.exponentialRampToValueAtTime(0.0008, now + 0.13);
+        osc.connect(g); g.connect(ac.destination);
+        osc.start(now); osc.stop(now + 0.14);
+      } catch (_) {}
+    }
+
+    function playDriveTick(freq = 210) {
+      const ac = getBootAudio();
+      if (!ac || ac.state !== "running") return;
+      try {
+        const now = ac.currentTime;
+        const osc = ac.createOscillator();
+        const g = ac.createGain();
+        osc.type = "square";
+        osc.frequency.setValueAtTime(freq, now);
+        osc.frequency.exponentialRampToValueAtTime(75, now + 0.032);
+        g.gain.setValueAtTime(0.065, now);
+        g.gain.exponentialRampToValueAtTime(0.0008, now + 0.038);
+        osc.connect(g); g.connect(ac.destination);
+        osc.start(now); osc.stop(now + 0.042);
+      } catch (_) {}
+    }
+
+    function playRetroStartupChime() {
+      const ac = getBootAudio();
+      if (!ac || ac.state !== "running") return;
+      try {
+        const now = ac.currentTime;
+        const notes = [622.25, 783.99, 932.33, 1174.66, 1244.51];
+        notes.forEach((hz, i) => {
+          const t0 = now + i * 0.075;
+          const osc = ac.createOscillator();
+          const g = ac.createGain();
+          osc.type = i >= 3 ? "sine" : "triangle";
+          osc.frequency.setValueAtTime(hz, t0);
+          g.gain.setValueAtTime(0.0001, t0);
+          g.gain.linearRampToValueAtTime(0.085, t0 + 0.015);
+          g.gain.exponentialRampToValueAtTime(0.0008, t0 + 0.72);
+          osc.connect(g); g.connect(ac.destination);
+          osc.start(t0); osc.stop(t0 + 0.75);
+        });
+      } catch (_) {}
+    }
+
+    function playTvTurnOnSfx() {
+      const ac = getBootAudio();
+      if (!ac || ac.state !== "running") return;
+      try {
+        const now = ac.currentTime;
+        const bufLen = Math.floor(ac.sampleRate * 0.18);
+        const buf = ac.createBuffer(1, bufLen, ac.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < bufLen; i++) {
+          const env = Math.exp(-i / (ac.sampleRate * 0.042));
+          data[i] = (Math.random() * 2 - 1) * env;
+        }
+        const noise = ac.createBufferSource();
+        noise.buffer = buf;
+        const bp = ac.createBiquadFilter();
+        bp.type = "bandpass";
+        bp.frequency.setValueAtTime(1600, now);
+        bp.Q.value = 1.4;
+        const ng = ac.createGain();
+        ng.gain.setValueAtTime(0.11, now);
+        ng.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        noise.connect(bp); bp.connect(ng); ng.connect(ac.destination);
+        noise.start(now);
+
+        const sub = ac.createOscillator();
+        const sg = ac.createGain();
+        sub.type = "sine";
+        sub.frequency.setValueAtTime(115, now + 0.04);
+        sub.frequency.exponentialRampToValueAtTime(42, now + 0.28);
+        sg.gain.setValueAtTime(0.12, now + 0.04);
+        sg.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+        sub.connect(sg); sg.connect(ac.destination);
+        sub.start(now + 0.04); sub.stop(now + 0.32);
+
+        const whine = ac.createOscillator();
+        const wg = ac.createGain();
+        whine.type = "sine";
+        whine.frequency.setValueAtTime(4200, now + 0.08);
+        whine.frequency.exponentialRampToValueAtTime(11800, now + 0.24);
+        wg.gain.setValueAtTime(0.0001, now + 0.08);
+        wg.gain.linearRampToValueAtTime(0.022, now + 0.16);
+        wg.gain.exponentialRampToValueAtTime(0.0004, now + 0.72);
+        whine.connect(wg); wg.connect(ac.destination);
+        whine.start(now + 0.08); whine.stop(now + 0.74);
+      } catch (_) {}
+    }
+
+    function setBlocks(filled) {
+      if (!blocksEl) return;
+      const total = 12;
+      const n = Math.max(0, Math.min(total, filled));
+      blocksEl.textContent = "■".repeat(n) + "□".repeat(total - n);
+    }
+
+    function finishWelcome() {
+      if (welcomeFinished) return;
+      welcomeFinished = true;
+      if (welcomeTimer) clearTimeout(welcomeTimer);
+      const cb = onRebootDone;
+      onRebootDone = null;
+      running = false;
+      if (welcomeEl) {
+        welcomeEl.classList.add("is-done");
+        setTimeout(() => {
+          welcomeEl.hidden = true;
+          if (cb) cb();
+        }, 480);
+      } else if (cb) {
+        cb();
+      }
+    }
+
+    welcomeEl?.addEventListener("click", () => { if (running) finishWelcome(); });
+
+    function finishBoot() {
+      if (finished) return;
+      finished = true;
+      timers.forEach((t) => clearTimeout(t));
+      timers.length = 0;
+
+      bootEl.classList.add("is-tv-collapse");
+      if (tvOverlay) {
+        tvOverlay.hidden = false;
+        tvOverlay.classList.remove("is-active");
+      }
+      if (welcomeEl) {
+        welcomeEl.hidden = false;
+        welcomeEl.classList.remove("is-done");
+        if (welcomeSub) welcomeSub.textContent = "Loading your personal settings...";
+      }
+
+      setTimeout(() => {
+        bootEl.hidden = true;
+        if (tvOverlay) {
+          void tvOverlay.offsetWidth;
+          tvOverlay.classList.add("is-active");
+        }
+        document.body.classList.add("is-tv-warmup");
+        playTvTurnOnSfx();
+      }, 170);
+
+      setTimeout(() => {
+        if (tvOverlay) {
+          tvOverlay.classList.remove("is-active");
+          tvOverlay.hidden = true;
+        }
+        document.body.classList.remove("is-tv-warmup");
+        if (welcomeSub) welcomeSub.textContent = "Preparing your desktop...";
+      }, 1050);
+
+      welcomeTimer = setTimeout(() => {
+        finishWelcome();
+      }, 2550);
+    }
+
+    bootEl.addEventListener("click", () => { if (running && !finished) finishBoot(); });
+    window.addEventListener("keydown", (e) => {
+      if (!running) return;
+      if (e.key === "Escape" || e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        if (!finished) finishBoot();
+        else finishWelcome();
+      }
+    });
+
+    function runRebootSequence(onComplete) {
+      if (running) return;
+      running = true;
+      finished = false;
+      welcomeFinished = false;
+      onRebootDone = onComplete || null;
+      timers.forEach((t) => clearTimeout(t));
+      timers.length = 0;
+
+      // Audio is already unlocked from clicking OK on Wisteria Buddy!
+      const ac = getBootAudio();
+      if (ac && ac.state === "suspended") ac.resume().catch(() => {});
+
+      bootEl.classList.remove("is-done", "is-tv-collapse");
+      if (memEl) memEl.textContent = "0";
+      setBlocks(0);
+      rows.forEach((r) => { r.hidden = true; });
+      if (readyEl) readyEl.hidden = true;
+      if (crtEl) crtEl.hidden = true;
+
+      // Step 1: Sudden pitch-black reboot cut (pauses desktop BGM)
+      try { pause(); } catch (_) {}
+      bootEl.style.background = "#000000";
+      bootEl.hidden = false;
+
+      // Step 2: 550ms pitch black -> full phosphor-pink CRT BIOS boot + SFX -> TV turn-on -> Welcome -> Wisteria glitches!
+      timers.push(setTimeout(() => {
+        bootEl.style.background = "";
+        if (crtEl) crtEl.hidden = false;
+        playCrtPowerOn();
+        setTimeout(playPostBeep, 100);
+        let mem = 0;
+        const memStep = setInterval(() => {
+          mem = Math.min(65553, mem + 8192);
+          if (memEl) memEl.textContent = String(mem);
+          playDriveTick(240 + (mem / 65553) * 140);
+          if (mem >= 65553) clearInterval(memStep);
+        }, 48);
+      }, 550));
+
+      rows.forEach((row, idx) => {
+        timers.push(setTimeout(() => {
+          row.hidden = false;
+          setBlocks((idx + 1) * 2);
+          playDriveTick(180 + idx * 24);
+        }, 1020 + idx * 220));
+      });
+
+      timers.push(setTimeout(() => {
+        if (readyEl) readyEl.hidden = false;
+        playRetroStartupChime();
+      }, 2510));
+
+      timers.push(setTimeout(() => {
+        finishBoot();
+      }, 3310));
+    }
+
+    window.__kurizuRunRebootSequence = runRebootSequence;
   })();
 
 })();

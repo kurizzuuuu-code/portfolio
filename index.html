@@ -22,9 +22,67 @@
   <meta name="twitter:image:alt" content="kurizu.exe — a purple pixel portfolio with a chibi mascot">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/fonts.css">
-  <link rel="stylesheet" href="css/style.css?v=interactive41">
+  <link rel="stylesheet" href="css/style.css?v=interactive60">
 </head>
 <body class="is-desktop-os">
+  <!-- ============ Authentic 1988 Phosphor-Pink CRT BIOS Boot Screen (triggered on Wisteria Buddy reboot) ============ -->
+  <div class="os-boot" id="osBootScreen" hidden style="position:fixed;inset:0;z-index:999999;background:#0d0209;" aria-label="KURIZU.OS Terminal Boot">
+    <div class="os-boot__sweep" aria-hidden="true"></div>
+    <div class="os-boot__crt" id="osBootCrt">
+      <div class="os-boot__top">
+        <div class="os-boot__left">
+          <div>KURIZU.OS Terminal v1.02 21/12/2026</div>
+          <div>(C) Copyright Kurizusoft 2026</div>
+          <div class="os-boot__sp">MEM CHECKSUM</div>
+          <div><span id="osBootMem">0</span>K OK</div>
+          <div class="os-boot__sp">DETECTING PERIPHERALS</div>
+          <div class="os-boot__blocks" id="osBootBlocks">□□□□□□□□□□□□</div>
+        </div>
+        <pre class="os-boot__logo" aria-hidden="true"> _  _ _  _ ___  _ ___ _  _   __  __ 
+| |/ | || | _ \| |_  | || | /  \/ _|
+|   &lt;| || |   /| |/ /| || || () \__ \
+|_|\_\\__/|_|_\|_/___|\__/()\__/|___/</pre>
+      </div>
+
+      <div class="os-boot__table-wrap">
+        <div class="os-boot__thead">
+          <span>DEVICE</span><span>STATUS</span><span>PORT</span>
+        </div>
+        <div class="os-boot__tbody" id="osBootTable">
+          <div class="os-boot__row" data-brow="0" hidden><span>CRT MONITOR</span><span>CONNECTED</span><span>VGA0</span></div>
+          <div class="os-boot__row" data-brow="1" hidden><span>DID Keyboard</span><span>CONNECTED</span><span>PS/1</span></div>
+          <div class="os-boot__row" data-brow="2" hidden><span>DID Mouse</span><span>CONNECTED</span><span>PS/2</span></div>
+          <div class="os-boot__row" data-brow="3" hidden><span>WISTERIA.EXE</span><span>ON-LINE</span><span>AI0</span></div>
+          <div class="os-boot__row" data-brow="4" hidden><span>Analog SOUND</span><span>ON-LINE</span><span>ISA2</span></div>
+          <div class="os-boot__row" data-brow="5" hidden><span>HDD</span><span>ON-LINE</span><span>C:</span></div>
+        </div>
+      </div>
+
+      <div class="os-boot__ready" id="osBootReady" hidden>BOOTING KURIZU.OS<span class="os-boot__cursor">_</span></div>
+    </div>
+  </div>
+  <!-- CRT TV Turn-On Transition Overlay (plays right after BIOS boot) -->
+  <div class="crt-tv-on" id="crtTvOnOverlay" hidden aria-hidden="true">
+    <div class="crt-tv-on__shutter crt-tv-on__shutter--top"></div>
+    <div class="crt-tv-on__shutter crt-tv-on__shutter--bot"></div>
+    <div class="crt-tv-on__beam"></div>
+    <div class="crt-tv-on__flash"></div>
+  </div>
+  <!-- CRT Phosphor-Green Welcome Screen -->
+  <div class="os-welcome" id="osWelcomeScreen" hidden aria-label="KURIZU.OS Welcome">
+    <div class="os-welcome__scanlines" aria-hidden="true"></div>
+    <div class="os-welcome__center">
+      <div class="os-welcome__spinner" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <div class="os-welcome__text">
+        <div class="os-welcome__title">Welcome</div>
+        <div class="os-welcome__sub" id="osWelcomeSub">Loading your personal settings...</div>
+      </div>
+    </div>
+    <div class="os-welcome__brand">KURIZU.OS</div>
+  </div>
+  <div id="kurizuDesktopStage">
   <a class="skip-link" href="#main">skip to content</a>
 
   <!-- ============ icon sprite ============ -->
@@ -192,26 +250,34 @@
           <div class="window browser" id="heroBrowser" data-float data-draggable="browser" data-win-id="browser" data-win-title="kurizu.exe">
             <div class="browser__tabs" id="browserTabs" data-drag-handle>
               <span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-              <button type="button" class="browser__tab is-active" data-tab="home">
-                <span class="tab-favicon"><svg class="icon"><use href="#i-heart"/></svg></span>
-                <span class="browser__tab-label">kurizu.exe</span>
-                <span class="browser__tab-close" data-close-tab="home" role="button" tabindex="0" aria-label="Close kurizu.exe tab" title="Close tab">×</span>
-              </button>
-              <button type="button" class="browser__tab browser__tab--ghost" data-tab="apps">
-                <span class="tab-favicon"><svg class="icon"><use href="#i-desktop"/></svg></span>
-                <span class="browser__tab-label">my_apps.dir</span>
-                <span class="browser__tab-close" data-close-tab="apps" role="button" tabindex="0" aria-label="Close my_apps.dir tab" title="Close tab">×</span>
-              </button>
-              <button type="button" class="browser__tab browser__tab--ghost" data-tab="secret">
-                <span class="tab-favicon"><svg class="icon"><use href="#i-sparkle"/></svg></span>
-                <span class="browser__tab-label">3am_lab</span>
-                <span class="browser__tab-close" data-close-tab="secret" role="button" tabindex="0" aria-label="Close 3am_lab tab" title="Close tab">×</span>
-              </button>
-              <button type="button" class="browser__tab browser__tab--ghost" id="browserCatTab" data-tab="cat" hidden>
-                <span class="tab-favicon"><svg class="icon"><use href="#i-gamepad"/></svg></span>
-                <span class="browser__tab-label">cat.gif</span>
-                <span class="browser__tab-close" data-close-tab="cat" role="button" tabindex="0" aria-label="Close cat.gif tab" title="Close tab">×</span>
-              </button>
+              <div class="browser__tab is-active" data-tab="home">
+                <button type="button" class="browser__tab-trigger">
+                  <span class="tab-favicon"><svg class="icon"><use href="#i-heart"/></svg></span>
+                  <span class="browser__tab-label">kurizu.exe</span>
+                </button>
+                <button type="button" class="browser__tab-close" data-close-tab="home" aria-label="Close kurizu.exe tab" title="Close tab">×</button>
+              </div>
+              <div class="browser__tab browser__tab--ghost" data-tab="apps">
+                <button type="button" class="browser__tab-trigger">
+                  <span class="tab-favicon"><svg class="icon"><use href="#i-desktop"/></svg></span>
+                  <span class="browser__tab-label">my_apps.dir</span>
+                </button>
+                <button type="button" class="browser__tab-close" data-close-tab="apps" aria-label="Close my_apps.dir tab" title="Close tab">×</button>
+              </div>
+              <div class="browser__tab browser__tab--ghost" data-tab="secret">
+                <button type="button" class="browser__tab-trigger">
+                  <span class="tab-favicon"><svg class="icon"><use href="#i-sparkle"/></svg></span>
+                  <span class="browser__tab-label">3am_lab</span>
+                </button>
+                <button type="button" class="browser__tab-close" data-close-tab="secret" aria-label="Close 3am_lab tab" title="Close tab">×</button>
+              </div>
+              <div class="browser__tab browser__tab--ghost" id="browserCatTab" data-tab="cat" hidden>
+                <button type="button" class="browser__tab-trigger">
+                  <span class="tab-favicon"><svg class="icon"><use href="#i-gamepad"/></svg></span>
+                  <span class="browser__tab-label">cat.gif</span>
+                </button>
+                <button type="button" class="browser__tab-close" data-close-tab="cat" aria-label="Close cat.gif tab" title="Close tab">×</button>
+              </div>
               <button type="button" class="browser__tab-plus" id="browserPlusBtn" aria-label="Open or restore a tab" title="New / restore tab">+</button>
             </div>
             <div class="browser__toolbar">
@@ -466,15 +532,15 @@
               <div class="toolbox">
                 <p class="toolbox__label">the toolkit <span class="toolbox__hint">(click a tool to filter work)</span></p>
                 <ul class="chip-list" id="toolkitChips">
-                  <li data-skill="JavaScript">JavaScript</li><li data-skill="TypeScript">TypeScript</li><li data-skill="Python">Python</li><li data-skill="Rust">Rust</li><li data-skill="Kotlin">Kotlin</li>
-                  <li data-skill="Tauri">Tauri</li><li data-skill="Electron">Electron</li><li data-skill="PySide6">PySide6</li><li data-skill="Unity">Unity / C#</li><li data-skill="WebGL">WebGL</li><li data-skill="HTML">HTML / CSS</li><li data-skill="Figma">Figma</li>
+                  <li><button type="button" data-skill="JavaScript" aria-pressed="false">JavaScript</button></li><li><button type="button" data-skill="TypeScript" aria-pressed="false">TypeScript</button></li><li><button type="button" data-skill="Python" aria-pressed="false">Python</button></li><li><button type="button" data-skill="Rust" aria-pressed="false">Rust</button></li><li><button type="button" data-skill="Kotlin" aria-pressed="false">Kotlin</button></li>
+                  <li><button type="button" data-skill="Tauri" aria-pressed="false">Tauri</button></li><li><button type="button" data-skill="Electron" aria-pressed="false">Electron</button></li><li><button type="button" data-skill="PySide6" aria-pressed="false">PySide6</button></li><li><button type="button" data-skill="Unity" aria-pressed="false">Unity / C#</button></li><li><button type="button" data-skill="WebGL" aria-pressed="false">WebGL</button></li><li><button type="button" data-skill="HTML" aria-pressed="false">HTML / CSS</button></li><li><button type="button" data-skill="Figma" aria-pressed="false">Figma</button></li>
                 </ul>
               </div>
             </div>
           </div>
 
           <div class="about-stats">
-            <div class="stat"><strong>09</strong><span>projects built</span></div>
+            <div class="stat"><strong>12</strong><span>projects built</span></div>
             <div class="stat"><strong>05</strong><span>platforms</span></div>
             <div class="stat"><strong>04</strong><span>languages</span></div>
             <div class="stat"><strong>∞</strong><span>shades of purple</span></div>
@@ -506,7 +572,7 @@
               <span>kurizu</span><span class="breadcrumb__sep">›</span><span>work</span><span class="breadcrumb__sep">›</span><span class="breadcrumb__current" id="breadcrumbCurrent">everything</span>
             </div>
             <div class="explorer__actions">
-              <span class="result-count" id="resultCount" aria-live="polite">10 items</span>
+              <span class="result-count" id="resultCount" aria-live="polite">12 items</span>
               <div class="view-toggle" role="group" aria-label="Project view">
                 <button type="button" class="view-btn is-active" data-view="grid" aria-pressed="true" aria-label="Grid view"><svg class="icon"><use href="#i-grid"/></svg></button>
                 <button type="button" class="view-btn" data-view="list" aria-pressed="false" aria-label="List view"><svg class="icon"><use href="#i-list"/></svg></button>
@@ -520,7 +586,7 @@
               <div class="category-list" id="categoryList"></div>
               <div class="side-note">
                 <span class="side-note__heart" aria-hidden="true"><svg class="icon"><use href="#i-heart"/></svg></span>
-                <p><strong>10 projects</strong> and counting.<br>Most source lives on GitHub — the rest is on my PC, probably.</p>
+                <p><strong>12 projects</strong> and counting.<br>Most source lives on GitHub — the rest is on my PC, probably.</p>
                 <a href="https://github.com/kurizzuuuu-code" target="_blank" rel="noopener">visit github <svg class="icon"><use href="#i-arrow-ur"/></svg></a>
               </div>
             </aside>
@@ -587,7 +653,7 @@
 
               <div class="arcade__actions">
                 <button class="btn btn--primary" type="button" data-play-game><svg class="icon"><use href="#i-play"/></svg>play the game</button>
-                <button class="btn btn--ghost" type="button" data-wisteria-play><svg class="icon"><use href="#i-sparkle"/></svg>watch Wisteria play 🐾</button>
+                <button class="btn btn--ghost" type="button" data-wisteria-play><svg class="icon"><use href="#i-gamepad"/></svg>watch Wisteria play</button>
                 <a class="btn btn--ghost" href="game/index.html" target="_blank" rel="noopener"><svg class="icon"><use href="#i-external"/></svg>new tab</a>
                 <a class="btn btn--ghost" href="#kurizu3d"><svg class="icon"><use href="#i-sparkle"/></svg>inspect 3D model</a>
               </div>
@@ -867,6 +933,9 @@
     <button type="button" class="taskbar__app" id="petChatToggle" aria-expanded="false" aria-controls="petChat">
       <svg class="icon"><use href="#i-chat"/></svg><span>wisteria</span>
     </button>
+    <button type="button" class="taskbar__app taskbar__app--room" id="stepOutRoomBtn" title="Step away from PC &amp; look around your 3D room">
+      <svg class="icon"><use href="#i-desktop"/></svg><span>my room</span>
+    </button>
     <div class="taskbar__tray" id="taskbarTray" aria-label="Minimized and closed windows"></div>
     <span class="taskbar__spacer"></span>
     <button type="button" class="taskbar__sound" id="sfxToggle" aria-pressed="true" aria-label="Toggle UI sound effects" title="Toggle 8-bit UI sound effects">
@@ -934,14 +1003,14 @@
         <div class="game-wisteria" id="gameWisteriaPilot" hidden aria-live="polite">
           <img class="game-wisteria__sprite" id="gameWisteriaSprite" src="assets/sprites/pet-still.webp" alt="Wisteria playing the game">
           <div class="game-wisteria__bubble">
-            <span class="game-wisteria__tag">🐾 WISTERIA AUTO-PLAY</span>
+            <span class="game-wisteria__tag">WISTERIA AUTO-PLAY</span>
             <p id="gameWisteriaText">hold my ram coins, watch this!! ✨</p>
           </div>
         </div>
       </div>
       <div class="game-modal__foot">
         <span><b>A</b>/<b>D</b> lanes · <b>SPACE</b> jump · <b>S</b> slide · <b>B</b> auto-play · <b>P</b> pause</span>
-        <button type="button" class="text-btn game-bot-btn" id="gameBotToggle">🐾 let Wisteria play</button>
+        <button type="button" class="text-btn game-bot-btn" id="gameBotToggle">let Wisteria play</button>
         <button type="button" class="text-btn" data-close-dialog>close game <svg class="icon"><use href="#i-close"/></svg></button>
       </div>
     </div>
@@ -1013,7 +1082,7 @@
       <span class="window__badge">BUCKSHOT ROULETTE · VS WISTERIA</span>
     </div>
     <div class="dropship-win__toolbar">
-      <span class="dropship-win__url"><svg class="icon"><use href="#i-sword"/></svg><input type="text" id="buckshotUrlInput" value="kurizu://games/buckshot-roulette" spellcheck="false" autocomplete="off" aria-label="Buckshot Roulette address bar" style="background:transparent;border:none;color:inherit;font:inherit;letter-spacing:inherit;outline:none;width:270px;max-width:52vw;padding:0;margin:0;" /></span>
+      <span class="dropship-win__url"><svg class="icon"><use href="#i-sword"/></svg><input type="text" id="buckshotUrlInput" value="kurizu://games/buckshot-roulette" spellcheck="false" autocomplete="off" aria-label="Buckshot Roulette address bar" style="background:transparent;border:none;color:inherit;font:inherit;letter-spacing:inherit;width:270px;max-width:52vw;padding:0;margin:0;" /></span>
       <div class="dropship-win__actions">
         <a class="btn btn--small btn--primary" href="buckshot/index.html?v=30" target="_blank" rel="noopener"><svg class="icon"><use href="#i-external"/></svg>open in new tab</a>
       </div>
@@ -1033,7 +1102,7 @@
     <div class="dropship-win__toolbar">
       <span class="dropship-win__url"><svg class="icon"><use href="#i-sparkle"/></svg>kurizu://apps/wigglypaint</span>
       <div class="dropship-win__actions">
-        <a class="btn btn--small btn--primary" href="wigglypaint/index.html?v=7" target="_blank" rel="noopener"><svg class="icon"><use href="#i-external"/></svg>open in new tab</a>
+        <a class="btn btn--small btn--primary" href="wigglypaint/index.html?v=9" target="_blank" rel="noopener"><svg class="icon"><use href="#i-external"/></svg>open in new tab</a>
       </div>
     </div>
     <div class="dropship-win__frame">
@@ -1166,7 +1235,7 @@
     </div>
     <div class="ksearch-bar">
       <span class="ksearch-logo" aria-label="Google"><b style="color:#4285F4">G</b><b style="color:#EA4335">o</b><b style="color:#FBBC05">o</b><b style="color:#4285F4">g</b><b style="color:#34A853">l</b><b style="color:#EA4335">e</b></span>
-      <input type="text" class="ksearch-input" id="kinitoSearchInput" readonly placeholder="Search Google or type a URL">
+      <input type="text" class="ksearch-input" id="kinitoSearchInput" readonly aria-label="Search Google or type a URL" placeholder="Search Google or type a URL">
       <button type="button" class="ksearch-go" id="kinitoSearchGo">Search</button>
     </div>
     <div class="ksearch-body" id="kinitoSearchBody"></div>
@@ -1183,8 +1252,11 @@
 
   <!-- ============ Wisteria Fake Cursor Hijack & Blackout Stare / Finale Layer ============ -->
   <div class="kinito-hijack-cursor" id="kinitoHijackCursor" hidden aria-hidden="true">
-    <svg width="24" height="28" viewBox="0 0 24 28" fill="none">
-      <path d="M2 2l16 11.5-7 1.4 3.6 8.2-3 1.3-3.6-8.1L2 21.5V2z" fill="#ffffff" stroke="#000000" stroke-width="2" stroke-linejoin="round"/>
+    <svg width="34" height="38" viewBox="0 0 34 38" fill="none">
+      <!-- Wisteria's cute lavender/pink pointing hand cursor -->
+      <path d="M13 3c-1.8 0-3 1.3-3 3v11.5L7.6 15.2c-1.3-1.2-3.3-1.1-4.3.2-.9 1.2-.7 2.9.4 4l6.8 8.3c1.6 2 3.8 3.3 6.5 3.3h5.2c4.3 0 7.8-3.5 7.8-7.8v-6.7c0-1.7-1.3-3-3-3-.7 0-1.4.3-1.9.7-.4-1.3-1.6-2.2-3-2.2-.8 0-1.6.3-2.1.9-.5-1.2-1.7-2-3.1-2-.4 0-.7.1-1 .2V6c0-1.7-1.2-3-2.9-3z" fill="#fff5fc" stroke="#3b0764" stroke-width="2.4" stroke-linejoin="round"/>
+      <rect x="11" y="29" width="14" height="6" rx="2.5" fill="#f472b6" stroke="#3b0764" stroke-width="2.2"/>
+      <circle cx="18" cy="32" r="1.4" fill="#fff5fc"/>
     </svg>
   </div>
   <div class="kinito-blackout" id="kinitoBlackout" hidden aria-hidden="true">
@@ -1321,15 +1393,15 @@
       <div class="pet-chat__log" id="petChatLog" role="log" aria-live="polite"></div>
       <div class="pet-chat__chips" id="petChatChips" aria-label="Quick questions for Wisteria">
         <button type="button" class="pet-chip" data-pet-ask="who are you">who are you?</button>
-        <button type="button" class="pet-chip" data-pet-ask="play into the forest">play forest run 🎮</button>
-        <button type="button" class="pet-chip" data-pet-ask="play chess">play chess ♟️</button>
-        <button type="button" class="pet-chip" data-pet-ask="play buckshot roulette">buckshot 🎯</button>
+        <button type="button" class="pet-chip" data-pet-ask="play into the forest"><svg class="icon" aria-hidden="true"><use href="#i-gamepad"/></svg> play forest run</button>
+        <button type="button" class="pet-chip" data-pet-ask="play chess"><svg class="icon" aria-hidden="true"><use href="#i-chess"/></svg> play chess</button>
+        <button type="button" class="pet-chip" data-pet-ask="play buckshot roulette"><svg class="icon" aria-hidden="true"><use href="#i-sword"/></svg> buckshot</button>
         <button type="button" class="pet-chip" data-pet-ask="tell me about AIPet">AIPet</button>
         <button type="button" class="pet-chip" data-pet-ask="pixify">pixify</button>
         <button type="button" class="pet-chip" data-pet-ask="wobble studio">wobble</button>
         <button type="button" class="pet-chip" data-pet-ask="malfoy.exe">malfoy.exe</button>
         <button type="button" class="pet-chip" data-pet-ask="bounce">do a flip!</button>
-        <button type="button" class="pet-chip" data-pet-ask="feed">give snack 🍪</button>
+        <button type="button" class="pet-chip" data-pet-ask="feed"><svg class="icon" aria-hidden="true"><use href="#i-cookie"/></svg> give snack</button>
       </div>
       <form class="pet-chat__form" id="petChatForm">
         <input id="petChatInput" type="text" autocomplete="off" maxlength="140" placeholder="ask wisteria anything..." aria-label="Message Wisteria">
@@ -1463,6 +1535,7 @@
   <noscript>
     <div class="noscript">This little desktop needs JavaScript for the project grid, search and case studies. The links and copy still work without it.</div>
   </noscript>
+  </div><!-- /#kurizuDesktopStage -->
 
   <script type="module" src="aura-clash-ui/toast/toast.js"></script>
   <script>
@@ -1475,8 +1548,29 @@
   <script src="slider.js"></script>
   <script src="tooltip.js"></script>
   <script src="button.js"></script>
-  <script src="js/site.config.js?v=interactive28"></script>
-  <script src="js/main.js?v=interactive128"></script></script></script>
+  <script src="js/site.config.js?v=interactive29"></script>
+  <!-- ============ 3D Room Simulator Overlay (Step Away from PC) ============ -->
+  <div class="room-sim" id="roomSimOverlay" hidden aria-label="Kurizu 3D Room Simulator">
+    <canvas class="room-sim__canvas" id="roomSimCanvas"></canvas>
+    <div class="room-sim__horror-fx" id="roomSimHorrorFx" hidden aria-hidden="true"></div>
+    <div class="room-sim__loading" id="roomSimLoading">Loading your 3D room...</div>
+  </div>
+  <div class="room-sim-hud-layer" id="roomSimHudLayer" hidden>
+    <div class="room-sim__hover-hint" id="roomSimHoverHint" hidden>Click PC Monitor to use KURIZU.OS</div>
+    <div class="room-sim__hud">
+      <div class="room-sim__controls">Seated in chair &bull; Drag to look around 360&deg; &bull; Scroll to zoom &bull; Click PC to return</div>
+      <div class="room-sim__actions">
+        <button type="button" class="room-sim__btn" id="roomSimResetBtn" title="Center view on monitor">Center View</button>
+        <button type="button" class="room-sim__btn room-sim__btn--primary" id="roomSimBackBtn" title="Return to KURIZU.OS PC (Esc)">Back to PC</button>
+      </div>
+    </div>
+  </div>
+  <div class="room-sim__kill-screen" id="roomSimKillScreen" hidden aria-hidden="true">
+    <div class="room-sim__kill-text">WISTERIA FOUND YOU</div>
+  </div>
+
+  <script src="js/main.js?v=interactive148"></script>
+  <script src="js/room-sim.js?v=interactive31"></script>
   <script src="game/three.min.js"></script>
   <script src="game/GLTFLoader.js"></script>
   <script src="game/player_model_data.js?v=14"></script>

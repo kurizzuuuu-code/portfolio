@@ -1,0 +1,3137 @@
+{
+  "version": 1,
+  "targets": [
+    "index.html",
+    "css/style.css",
+    "js/main.js",
+    "js/site.config.js"
+  ],
+  "items": [
+    {
+      "kind": "file",
+      "value": "index.html",
+      "file": "index.html",
+      "line": 1
+    },
+    {
+      "kind": "link",
+      "value": "assets/favicon.svg",
+      "line": 23,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "css/fonts.css",
+      "line": 24,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "css/style.css?v=interactive41",
+      "line": 25,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#main",
+      "line": 28,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-heart",
+      "line": 125,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-star",
+      "line": 126,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-sparkle",
+      "line": 127,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-heart",
+      "line": 128,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-star",
+      "line": 129,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-sparkle",
+      "line": 130,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-heart",
+      "line": 131,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-star",
+      "line": 132,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-heart",
+      "line": 143,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-heart",
+      "line": 144,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-heart",
+      "line": 145,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-star",
+      "line": 146,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-star",
+      "line": 147,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-sparkle",
+      "line": 148,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-heart",
+      "line": 163,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-prev",
+      "line": 171,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-play",
+      "line": 173,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-pause",
+      "line": 174,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-next",
+      "line": 176,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-shuffle",
+      "line": 179,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-repeat",
+      "line": 180,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-volume",
+      "line": 182,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-heart",
+      "line": 196,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-desktop",
+      "line": 201,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-sparkle",
+      "line": 206,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-gamepad",
+      "line": 211,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-arrow-l",
+      "line": 219,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-arrow-r",
+      "line": 220,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-refresh",
+      "line": 221,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-lock",
+      "line": 223,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-star",
+      "line": 224,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-menu",
+      "line": 224,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#work",
+      "line": 236,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-folder",
+      "line": 236,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#media",
+      "line": 237,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-play",
+      "line": 237,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-cookie",
+      "line": 258,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-terminal",
+      "line": 259,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-sparkle",
+      "line": 260,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-gamepad",
+      "line": 261,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-bolt",
+      "line": 262,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-refresh",
+      "line": 263,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-heart",
+      "line": 276,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-refresh",
+      "line": 287,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-sparkle",
+      "line": 294,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-desktop",
+      "line": 310,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-sparkle",
+      "line": 328,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-check",
+      "line": 340,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#",
+      "line": 345,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-globe",
+      "line": 346,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-copy",
+      "line": 349,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#contact",
+      "line": 352,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-heart",
+      "line": 352,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "https://ko-fi.com/kurizudev",
+      "line": 354,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-kofi",
+      "line": 354,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#media",
+      "line": 359,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-play",
+      "line": 363,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-chevron",
+      "line": 376,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-star",
+      "line": 382,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-star",
+      "line": 383,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-star",
+      "line": 384,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-star",
+      "line": 385,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-star",
+      "line": 386,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-star",
+      "line": 387,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-star",
+      "line": 388,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-star",
+      "line": 389,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-star",
+      "line": 390,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-star",
+      "line": 391,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-star",
+      "line": 392,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-star",
+      "line": 393,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-folder",
+      "line": 412,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-heart",
+      "line": 428,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-globe",
+      "line": 429,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-folder",
+      "line": 500,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-grid",
+      "line": 511,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-list",
+      "line": 512,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-heart",
+      "line": 522,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "https://github.com/kurizzuuuu-code",
+      "line": 524,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-arrow-ur",
+      "line": 524,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "https://github.com/kurizzuuuu-code",
+      "line": 532,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-github",
+      "line": 532,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-gamepad",
+      "line": 554,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-play",
+      "line": 564,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-play",
+      "line": 589,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-sparkle",
+      "line": 590,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "game/index.html",
+      "line": 591,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-external",
+      "line": 591,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#kurizu3d",
+      "line": 592,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-sparkle",
+      "line": 592,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-play",
+      "line": 616,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-play",
+      "line": 632,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-pause",
+      "line": 633,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-arrow-r",
+      "line": 643,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-sparkle",
+      "line": 654,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-run",
+      "line": 683,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-jump",
+      "line": 684,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-slide",
+      "line": 685,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-bulb",
+      "line": 696,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-pause",
+      "line": 697,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-bolt",
+      "line": 698,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-refresh",
+      "line": 699,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-sparkle",
+      "line": 700,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-mesh",
+      "line": 701,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-camera",
+      "line": 702,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-refresh",
+      "line": 703,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-sparkle",
+      "line": 718,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-mail",
+      "line": 753,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-heart",
+      "line": 763,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "https://ko-fi.com/kurizudev",
+      "line": 765,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-kofi",
+      "line": 765,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-heart",
+      "line": 767,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-star",
+      "line": 774,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#contact",
+      "line": 821,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-arrow-ur",
+      "line": 821,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#home",
+      "line": 826,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#about",
+      "line": 827,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#work",
+      "line": 828,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#media",
+      "line": 829,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#contact",
+      "line": 830,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#",
+      "line": 835,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-arrow-r",
+      "line": 849,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-heart",
+      "line": 859,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#home",
+      "line": 863,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-desktop",
+      "line": 863,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#work",
+      "line": 864,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-folder",
+      "line": 864,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#media",
+      "line": 865,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-sparkle",
+      "line": 865,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#contact",
+      "line": 866,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-mail",
+      "line": 866,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-chat",
+      "line": 868,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-bolt",
+      "line": 873,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-volume-off",
+      "line": 877,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-volume",
+      "line": 878,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-volume",
+      "line": 882,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-bell",
+      "line": 885,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-search",
+      "line": 904,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-desktop",
+      "line": 910,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-volume-off",
+      "line": 911,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-volume",
+      "line": 911,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-refresh",
+      "line": 912,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-gamepad",
+      "line": 921,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "game/index.html",
+      "line": 923,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-external",
+      "line": 923,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-fullscreen",
+      "line": 924,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-close",
+      "line": 925,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-close",
+      "line": 945,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-send",
+      "line": 954,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-globe",
+      "line": 958,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-star",
+      "line": 960,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "dropship/index.html",
+      "line": 961,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-external",
+      "line": 961,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-chess",
+      "line": 973,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-chess",
+      "line": 978,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "chess/index.html?v=70",
+      "line": 982,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-external",
+      "line": 982,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-sword",
+      "line": 994,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-sword",
+      "line": 998,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "last-stand/index.html?v=18",
+      "line": 1000,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-external",
+      "line": 1000,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-sword",
+      "line": 1012,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-sword",
+      "line": 1016,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "buckshot/index.html?v=30",
+      "line": 1018,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-external",
+      "line": 1018,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-sparkle",
+      "line": 1030,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-sparkle",
+      "line": 1034,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "wigglypaint/index.html?v=7",
+      "line": 1036,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-external",
+      "line": 1036,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-sparkle",
+      "line": 1048,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-sparkle",
+      "line": 1052,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "omori/index.html?v=35",
+      "line": 1054,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-external",
+      "line": 1054,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-terminal",
+      "line": 1066,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-folder",
+      "line": 1103,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-heart",
+      "line": 1142,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-sparkle",
+      "line": 1152,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-globe",
+      "line": 1165,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-folder",
+      "line": 1204,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-sparkle",
+      "line": 1212,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-arrow-l",
+      "line": 1214,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-arrow-r",
+      "line": 1215,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-close",
+      "line": 1216,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-lock",
+      "line": 1229,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-close",
+      "line": 1230,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-bell",
+      "line": 1275,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-heart",
+      "line": 1296,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-cookie",
+      "line": 1301,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-close",
+      "line": 1319,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-send",
+      "line": 1336,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-terminal",
+      "line": 1345,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-bell",
+      "line": 1380,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-refresh",
+      "line": 1387,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-close",
+      "line": 1388,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "#i-bolt",
+      "line": 1447,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "i-heart",
+      "line": 32,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "i-star",
+      "line": 33,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "i-kofi",
+      "line": 34,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "i-sparkle",
+      "line": 35,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "i-folder",
+      "line": 36,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "i-globe",
+      "line": 37,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "i-desktop",
+      "line": 38,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "i-gamepad",
+      "line": 39,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "i-phone",
+      "line": 40,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "i-puzzle",
+      "line": 41,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "i-search",
+      "line": 42,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "i-play",
+      "line": 43,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "i-pause",
+      "line": 44,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "i-prev",
+      "line": 45,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "i-next",
+      "line": 46,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "i-shuffle",
+      "line": 47,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "i-repeat",
+      "line": 48,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "i-fullscreen",
+      "line": 49,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "i-arrow-ur",
+      "line": 50,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "i-arrow-r",
+      "line": 51,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "i-arrow-l",
+      "line": 52,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "i-chevron",
+      "line": 53,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "i-close",
+      "line": 54,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "i-menu",
+      "line": 55,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "i-volume",
+      "line": 56,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "i-volume-off",
+      "line": 57,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "i-github",
+      "line": 58,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "i-youtube",
+      "line": 59,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "i-instagram",
+      "line": 60,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "i-tiktok",
+      "line": 61,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "i-copy",
+      "line": 62,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "i-check",
+      "line": 63,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "i-external",
+      "line": 64,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "i-grid",
+      "line": 65,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "i-list",
+      "line": 66,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "i-mail",
+      "line": 67,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "i-lock",
+      "line": 68,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "i-refresh",
+      "line": 69,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "i-mouse",
+      "line": 70,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "i-download",
+      "line": 71,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "i-chat",
+      "line": 72,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "i-send",
+      "line": 73,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "i-run",
+      "line": 74,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "i-jump",
+      "line": 75,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "i-slide",
+      "line": 76,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "i-bulb",
+      "line": 77,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "i-bolt",
+      "line": 78,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "i-mesh",
+      "line": 79,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "i-camera",
+      "line": 80,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "i-terminal",
+      "line": 81,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "i-cookie",
+      "line": 82,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "i-chess",
+      "line": 83,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "i-sword",
+      "line": 84,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "i-bell",
+      "line": 85,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "cursorHearts",
+      "line": 89,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "customCursor",
+      "line": 92,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "main",
+      "line": 97,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "osDesktop",
+      "line": 99,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "osDesktopIcons",
+      "line": 134,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "home",
+      "line": 138,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "heroTitle",
+      "line": 139,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "nowPlayingWidget",
+      "line": 161,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "musicPrev",
+      "line": 171,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "musicNext",
+      "line": 176,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "shuffleBtn",
+      "line": 179,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "repeatBtn",
+      "line": 180,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "volumeSlider",
+      "line": 184,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "volumePct",
+      "line": 185,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "heroBrowser",
+      "line": 192,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "browserTabs",
+      "line": 193,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "browserCatTab",
+      "line": 210,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "browserPlusBtn",
+      "line": 215,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "browserBackBtn",
+      "line": 219,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "browserForwardBtn",
+      "line": 220,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "browserRefreshBtn",
+      "line": 221,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "browserUrlText",
+      "line": 223,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "browserUrlHeartBtn",
+      "line": 223,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "browserBody",
+      "line": 226,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "browserAppsGrid",
+      "line": 249,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "browserRestoreTabsBtn",
+      "line": 287,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "browserHeartBtn",
+      "line": 302,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "browserHeartCount",
+      "line": 302,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "desktopLaunchpad",
+      "line": 307,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "desktopRestoreAllBtn",
+      "line": 311,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "desktopAppsGrid",
+      "line": 314,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "desktopSelectionStatus",
+      "line": 316,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "featuredMini",
+      "line": 322,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "profileAdminBadge",
+      "line": 340,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "donateBtn",
+      "line": 353,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "kofiBtn",
+      "line": 354,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "about",
+      "line": 399,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "aboutTitle",
+      "line": 404,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "interactiveTerminal",
+      "line": 439,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "terminalLines",
+      "line": 445,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "terminalForm",
+      "line": 452,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "terminalInput",
+      "line": 454,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "toolkitChips",
+      "line": 468,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "work",
+      "line": 487,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "workTitle",
+      "line": 492,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "breadcrumbCurrent",
+      "line": 506,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "resultCount",
+      "line": 509,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "categoryList",
+      "line": 520,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "projectsGrid",
+      "line": 529,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "arcade",
+      "line": 541,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "arcadeTitle",
+      "line": 546,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "media",
+      "line": 602,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "mediaTitle",
+      "line": 607,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "reel",
+      "line": 613,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "reelState",
+      "line": 617,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "reelScreen",
+      "line": 619,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "reelSlides",
+      "line": 620,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "reelTimecode",
+      "line": 624,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "reelKicker",
+      "line": 627,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "reelTitle",
+      "line": 628,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "reelToggle",
+      "line": 630,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "reelProgress",
+      "line": 637,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "reelDots",
+      "line": 638,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "reelCounter",
+      "line": 642,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "reelStageBtn",
+      "line": 643,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "videoLinks",
+      "line": 647,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "kurizu3d",
+      "line": 651,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "model3dStage",
+      "line": 666,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "model3dCanvas",
+      "line": 667,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "model3dLoading",
+      "line": 674,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "model3dLoadingText",
+      "line": 676,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "model3dLightBtn",
+      "line": 696,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "model3dPlayPauseBtn",
+      "line": 697,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "model3dSpeedBtn",
+      "line": 698,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "model3dTurntableBtn",
+      "line": 699,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "model3dSparklesBtn",
+      "line": 700,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "model3dWireframeBtn",
+      "line": 701,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "model3dSnapBtn",
+      "line": 702,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "model3dResetCamBtn",
+      "line": 703,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "model3dStatusAnim",
+      "line": 708,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "galleryFilters",
+      "line": 728,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "gallery",
+      "line": 729,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "galleryCount",
+      "line": 731,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "contact",
+      "line": 740,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "contactTitle",
+      "line": 745,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "contactActions",
+      "line": 761,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "contactDonateBtn",
+      "line": 764,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "contactKofiBtn",
+      "line": 765,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "backToTop",
+      "line": 849,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "helpTooltip",
+      "line": 854,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "startToggle",
+      "line": 858,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "petChatToggle",
+      "line": 867,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "taskbarTray",
+      "line": 870,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "sfxToggle",
+      "line": 872,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "musicTrayToggle",
+      "line": 881,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "notifBellBtn",
+      "line": 884,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "notifBadge",
+      "line": 886,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "showDesktopBtn",
+      "line": 890,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "startMenu",
+      "line": 893,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "startSecretLoginTrigger",
+      "line": 895,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "startOpBadge",
+      "line": 899,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "startMenuSearch",
+      "line": 905,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "startMenuSectionLabel",
+      "line": 907,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "startMenuPrograms",
+      "line": 908,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "startShowDesktop",
+      "line": 910,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "startRestart",
+      "line": 912,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "gameDialog",
+      "line": 917,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "gameDialogTitle",
+      "line": 921,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "gameFullscreen",
+      "line": 924,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "gameIframe",
+      "line": 933,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "gameWisteriaPilot",
+      "line": 934,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "gameWisteriaSprite",
+      "line": 935,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "gameWisteriaText",
+      "line": 938,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "gameBotToggle",
+      "line": 944,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "dropshipWindow",
+      "line": 951,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "dropshipInfoBtn",
+      "line": 960,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "dropshipIframe",
+      "line": 965,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "chessWindow",
+      "line": 970,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "chessUrlForm",
+      "line": 977,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "chessUrlInput",
+      "line": 979,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "chessIframe",
+      "line": 986,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "lastStandWindow",
+      "line": 991,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "lastStandIframe",
+      "line": 1004,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "buckshotWindow",
+      "line": 1009,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "buckshotUrlInput",
+      "line": 1016,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "buckshotIframe",
+      "line": 1022,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "wigglyWindow",
+      "line": 1027,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "wigglyIframe",
+      "line": 1040,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "omoriWindow",
+      "line": 1045,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "omoriIframe",
+      "line": 1058,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "terminalWindow",
+      "line": 1063,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "linuxTermBody",
+      "line": 1069,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "linuxTermOutput",
+      "line": 1070,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "linuxTermForm",
+      "line": 1071,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "linuxTermCwd",
+      "line": 1073,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "linuxTermInput",
+      "line": 1077,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "filesWindow",
+      "line": 1100,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "filesBackBtn",
+      "line": 1108,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "filesFwdBtn",
+      "line": 1109,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "filesUpBtn",
+      "line": 1110,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "filesAddress",
+      "line": 1112,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "filesSearch",
+      "line": 1113,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "filesShowHidden",
+      "line": 1115,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "filesSidebar",
+      "line": 1120,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "filesGrid",
+      "line": 1122,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "filesPreview",
+      "line": 1124,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "filesPreviewName",
+      "line": 1126,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "filesPreviewClose",
+      "line": 1127,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "filesPreviewBody",
+      "line": 1129,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "filesStatusCount",
+      "line": 1133,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "kinitoWindow",
+      "line": 1139,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "kinitoBody",
+      "line": 1145,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "kinitoWorldWindow",
+      "line": 1149,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "kinitoWorldTitle",
+      "line": 1152,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "kinitoWorldBody",
+      "line": 1155,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "kinitoPopupLayer",
+      "line": 1159,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "kinitoSearchWindow",
+      "line": 1162,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "kinitoSearchInput",
+      "line": 1169,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "kinitoSearchGo",
+      "line": 1170,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "kinitoSearchBody",
+      "line": 1172,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "kinitoTraceCmd",
+      "line": 1176,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "kinitoTraceClose",
+      "line": 1179,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "kinitoTraceLog",
+      "line": 1181,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "kinitoHijackCursor",
+      "line": 1185,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "kinitoBlackout",
+      "line": 1190,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "kinitoStareImg",
+      "line": 1191,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "omoriSecretBulb",
+      "line": 1195,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "projectDialog",
+      "line": 1200,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "appWindow",
+      "line": 1201,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "appWindowTitleText",
+      "line": 1204,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "projectContent",
+      "line": 1206,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "lightbox",
+      "line": 1210,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "lightboxTitle",
+      "line": 1212,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "lightboxPrev",
+      "line": 1214,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "lightboxNext",
+      "line": 1215,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "lightboxImage",
+      "line": 1220,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "lightboxMeta",
+      "line": 1221,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "lightboxCaption",
+      "line": 1221,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "kurizuGateDialog",
+      "line": 1225,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "kurizuGateTitle",
+      "line": 1229,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "kurizuGateAuthView",
+      "line": 1233,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "kurizuGateSprite",
+      "line": 1235,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "kurizuGateSpeech",
+      "line": 1237,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "kurizuGateSub",
+      "line": 1238,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "kurizuGateForm",
+      "line": 1241,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "kurizuGatePassword",
+      "line": 1246,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "kurizuGateEye",
+      "line": 1255,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "kurizuGateError",
+      "line": 1257,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "kurizuGateSubmit",
+      "line": 1259,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "kurizuGateSessionView",
+      "line": 1265,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "kurizuGateMode",
+      "line": 1273,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "kurizuOpenNotifComposerBtn",
+      "line": 1275,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "kurizuLogoutBtn",
+      "line": 1276,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "pet",
+      "line": 1283,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "petBubble",
+      "line": 1285,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "petKinitoPrompt",
+      "line": 1286,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "petKinitoTag",
+      "line": 1288,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "petKinitoClose",
+      "line": 1289,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "petKinitoQ",
+      "line": 1291,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "petKinitoControls",
+      "line": 1292,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "petHud",
+      "line": 1294,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "petHappyFill",
+      "line": 1297,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "petHappyVal",
+      "line": 1298,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "petFeedBtn",
+      "line": 1300,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "petAnimWrap",
+      "line": 1304,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "petImg",
+      "line": 1305,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "petChat",
+      "line": 1310,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "petChatLog",
+      "line": 1321,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "petChatChips",
+      "line": 1322,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "petChatForm",
+      "line": 1334,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "petChatInput",
+      "line": 1335,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "wisteriaMadCmd",
+      "line": 1342,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "madCmdDragBar",
+      "line": 1343,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "madCmdTitle",
+      "line": 1344,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "madCmdDenyClose",
+      "line": 1349,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "madCmdLog",
+      "line": 1352,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "madCmdForm",
+      "line": 1353,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "madCmdInput",
+      "line": 1357,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "notifPanel",
+      "line": 1377,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "notifRefreshBtn",
+      "line": 1387,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "notifCloseBtn",
+      "line": 1388,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "notifOpComposer",
+      "line": 1393,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "notifTypeInput",
+      "line": 1401,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "notifAppInput",
+      "line": 1410,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "notifHeadingInput",
+      "line": 1425,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "notifMessageInput",
+      "line": 1429,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "notifDurationInput",
+      "line": 1433,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "notifComposerStatus",
+      "line": 1446,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "notifSendBtn",
+      "line": 1447,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "notifList",
+      "line": 1451,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "auraNotifDock",
+      "line": 1458,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "siteAuraToast",
+      "line": 1459,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "toast",
+      "line": 1462,
+      "file": "index.html"
+    },
+    {
+      "kind": "file",
+      "value": "css/style.css",
+      "file": "css/style.css",
+      "line": 1
+    },
+    {
+      "kind": "link",
+      "value": "#work",
+      "line": 7188,
+      "file": "css/style.css"
+    },
+    {
+      "kind": "link",
+      "value": "#media",
+      "line": 7189,
+      "file": "css/style.css"
+    },
+    {
+      "kind": "link",
+      "value": "#contact",
+      "line": 7190,
+      "file": "css/style.css"
+    },
+    {
+      "kind": "file",
+      "value": "js/main.js",
+      "file": "js/main.js",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onNext null",
+      "line": 8618,
+      "file": "js/main.js"
+    },
+    {
+      "kind": "id",
+      "value": "caseCompare",
+      "line": 512,
+      "file": "js/main.js"
+    },
+    {
+      "kind": "id",
+      "value": "caseCompareRange",
+      "line": 520,
+      "file": "js/main.js"
+    },
+    {
+      "kind": "id",
+      "value": "projectDialogTitle",
+      "line": 568,
+      "file": "js/main.js"
+    },
+    {
+      "kind": "id",
+      "value": "caseReviews",
+      "line": 618,
+      "file": "js/main.js"
+    },
+    {
+      "kind": "id",
+      "value": "caseReviewSummary",
+      "line": 621,
+      "file": "js/main.js"
+    },
+    {
+      "kind": "id",
+      "value": "caseReviewAvg",
+      "line": 622,
+      "file": "js/main.js"
+    },
+    {
+      "kind": "id",
+      "value": "caseReviewStarsDisplay",
+      "line": 623,
+      "file": "js/main.js"
+    },
+    {
+      "kind": "id",
+      "value": "caseReviewCount",
+      "line": 624,
+      "file": "js/main.js"
+    },
+    {
+      "kind": "id",
+      "value": "caseReviewForm",
+      "line": 627,
+      "file": "js/main.js"
+    },
+    {
+      "kind": "id",
+      "value": "caseStarPicker",
+      "line": 630,
+      "file": "js/main.js"
+    },
+    {
+      "kind": "id",
+      "value": "caseStarText",
+      "line": 633,
+      "file": "js/main.js"
+    },
+    {
+      "kind": "id",
+      "value": "caseReviewAdminIdentity",
+      "line": 636,
+      "file": "js/main.js"
+    },
+    {
+      "kind": "id",
+      "value": "caseReviewName",
+      "line": 643,
+      "file": "js/main.js"
+    },
+    {
+      "kind": "id",
+      "value": "caseReviewText",
+      "line": 644,
+      "file": "js/main.js"
+    },
+    {
+      "kind": "id",
+      "value": "caseReviewChar",
+      "line": 647,
+      "file": "js/main.js"
+    },
+    {
+      "kind": "id",
+      "value": "caseReviewStatus",
+      "line": 648,
+      "file": "js/main.js"
+    },
+    {
+      "kind": "id",
+      "value": "caseReviewSubmit",
+      "line": 649,
+      "file": "js/main.js"
+    },
+    {
+      "kind": "id",
+      "value": "caseCommentsToolbarInfo",
+      "line": 653,
+      "file": "js/main.js"
+    },
+    {
+      "kind": "id",
+      "value": "caseReviewSort",
+      "line": 656,
+      "file": "js/main.js"
+    },
+    {
+      "kind": "id",
+      "value": "caseCommentsList",
+      "line": 666,
+      "file": "js/main.js"
+    },
+    {
+      "kind": "id",
+      "value": "c_",
+      "line": 6378,
+      "file": "js/main.js"
+    },
+    {
+      "kind": "id",
+      "value": "ksTabAll",
+      "line": 8692,
+      "file": "js/main.js"
+    },
+    {
+      "kind": "id",
+      "value": "ksTabImg",
+      "line": 8692,
+      "file": "js/main.js"
+    },
+    {
+      "kind": "id",
+      "value": "kCamYes",
+      "line": 8745,
+      "file": "js/main.js"
+    },
+    {
+      "kind": "id",
+      "value": "kCamNo",
+      "line": 8746,
+      "file": "js/main.js"
+    },
+    {
+      "kind": "id",
+      "value": "petKinitoForm",
+      "line": 9065,
+      "file": "js/main.js"
+    },
+    {
+      "kind": "id",
+      "value": "petKinitoInp",
+      "line": 9066,
+      "file": "js/main.js"
+    },
+    {
+      "kind": "id",
+      "value": "kSeeCoolBtn",
+      "line": 9124,
+      "file": "js/main.js"
+    },
+    {
+      "kind": "file",
+      "value": "js/site.config.js",
+      "file": "js/site.config.js",
+      "line": 1
+    }
+  ]
+}

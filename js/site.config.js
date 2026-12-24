@@ -223,6 +223,115 @@ window.KURIZU = {
 
   projects: [
     {
+      id: "drift",
+      title: "Drift",
+      subtitle: "Native Android download manager with torrents, HLS, yt-dlp & an ad-block browser",
+      category: "mobile",
+      categoryLabel: "Android app",
+      year: "2026",
+      status: "shipped",
+      isNew: true,
+      featured: true,
+      mini: true,
+      image: "assets/images/project-drift.jpg",
+      imageAlt: "Drift — downloads that float purple pixel Android download manager banner",
+      blurb:
+        "downloads that float — a native Android download manager built with Kotlin + Jetpack Compose in the kurizu.exe purple pixel aesthetic, inspired by Maglev: segmented HTTP, HLS streams, yt-dlp video extraction, BitTorrent, an ad-block browser, torrent search, subtitles and RSS auto-download.",
+      description:
+        "Drift is a native Android 8.0+ download manager inspired by Maglev and rebuilt from scratch in Kotlin + Jetpack Compose. It pulls files with parallel segmented HTTP Range requests, grabs HLS streams (AES-128 + live playlists), extracts single-file video & audio via bundled yt-dlp, and downloads magnet links / .torrent files with libtorrent4j. A built-in ad-blocking browser sniffs media links on the pages you visit, torrent search queries The Pirate Bay and Nyaa, OpenSubtitles search drops .srt files straight into Downloads/Drift, and RSS feeds auto-grab new matching releases in the background.",
+      highlights: [
+        "Native Android 8.0+ app built with Kotlin, Jetpack Compose & Material 3 in the kurizu.exe purple Y2K pixel aesthetic",
+        "Segmented HTTP engine: parallel Range workers (1–16, boost mode), disk-backed resume, If-Range / ETag checks, shared speed limit & auto-gunzip",
+        "HLS downloader (highest-bandwidth variant, AES-128, EXT-X-MAP, live reload) + yt-dlp video options + libtorrent4j BitTorrent with per-file selection & seeding",
+        "Ad-blocking WebView browser with media sniffing (grab bag), desktop UA toggle, history & clipboard link watch",
+        "Torrent search (TPB apibay + Nyaa), OpenSubtitles search, RSS / Atom auto-download feeds, foreground download service & JSON backup of settings + feeds",
+      ],
+      tags: ["Android", "Kotlin", "Jetpack Compose", "BitTorrent", "Download Manager"],
+      gallery: [
+        "assets/images/project-drift.jpg",
+        "assets/images/drift-icon.png",
+      ],
+      links: [
+        {
+          label: "download APK (62.4 MB)",
+          icon: "download",
+          url: "assets/downloads/Drift.apk",
+          download: "Drift.apk",
+          primary: true,
+        },
+      ],
+      devlogs: [
+        {
+          version: "v1.0.0",
+          tag: "latest · direct apk",
+          date: "Dec 2026",
+          summary: "First release: segmented HTTP, HLS, yt-dlp, BitTorrent, ad-block browser, torrent search, subtitles and RSS auto-download.",
+          added: [
+            "Multi-engine queue with pause / resume / retry, parallel slots, speed throttle and foreground download notification",
+            "Browser grab bag with ad/tracker blocking, media sniffing, magnet / .torrent hand-off and history",
+            "TPB + Nyaa torrent search, OpenSubtitles search, RSS feeds with keyword auto-download worker and clipboard backup / restore",
+          ],
+        },
+      ],
+    },
+    {
+      id: "kizuna",
+      title: "Kizuna",
+      subtitle: "Native Android manga & manhwa reader with Mihon extensions",
+      category: "mobile",
+      categoryLabel: "Android app",
+      year: "2026",
+      status: "shipped",
+      isNew: true,
+      featured: true,
+      mini: true,
+      image: "assets/images/project-kizuna.jpg",
+      imageAlt: "Kizuna — manga, but make it yours purple pixel Android manga reader banner",
+      video: {
+        src: "assets/videos/kizuna-preview.mp4",
+        poster: "assets/images/project-kizuna.jpg",
+        label: "Kizuna app preview · 0:20",
+      },
+      blurb:
+        "manga, but make it yours — a native Android manga & manhwa shelf/reader built with Kotlin + Jetpack Compose in the kurizu.exe purple pixel aesthetic, with local CBZ imports, MangaDex, and Mihon/Tachiyomi extension support.",
+      description:
+        "Kizuna (Japanese for bond) is a local-first Android 8.0+ manga & manhwa reader built with Kotlin and Jetpack Compose. Read local .cbz archives and image folders offline, browse MangaDex out of the box, or install Mihon / Tachiyomi-compatible extensions from Keiyoushi and custom repositories. Features continuous vertical webtoon scrolling, manhwa-safe GPU texture rendering, pinned global search, a dedicated live download queue, and single-file JSON backup & restore.",
+      highlights: [
+        "Native Android 8.0+ reader built with Kotlin, Jetpack Compose & Material 3 in the kurizu.exe pixel aesthetic",
+        "Mihon / Tachiyomi 1.6 extension compatibility layer with pre-configured Keiyoushi repo & custom index.json support",
+        "Manhwa-safe continuous vertical scrolling (auto-preloads next chapter) + classic LTR/RTL paged modes & zoom",
+        "Dedicated live Downloads tab with per-page progress, batch chapter download & instant cancel",
+        "Local .cbz / folder imports, pinned-source global search, multi-select shelf cleanup & JSON backup/restore",
+      ],
+      tags: ["Android", "Kotlin", "Jetpack Compose", "Mihon", "Manga Reader"],
+      gallery: [
+        "assets/images/project-kizuna.jpg",
+        "assets/images/kizuna-icon.png",
+      ],
+      links: [
+        {
+          label: "download APK (36.6 MB)",
+          icon: "download",
+          url: "assets/downloads/Kizuna.apk",
+          download: "Kizuna.apk",
+          primary: true,
+        },
+      ],
+      devlogs: [
+        {
+          version: "v1.0.0",
+          tag: "latest · direct apk",
+          date: "Dec 2026",
+          summary: "Direct Android APK release with Mihon/Keiyoushi extension support, manhwa-safe reader, and live download queue.",
+          added: [
+            "Native Kotlin + Jetpack Compose shelf, detail view, reader, downloads tab, updates, and history",
+            "Built-in MangaDex + local CBZ/folder reader + Mihon/Tachiyomi 1.6 extension compatibility",
+            "Pinned-source global search, language filters, and full JSON library backup & restore",
+          ],
+        },
+      ],
+    },
+    {
       id: "free-game-claimer",
       title: "Free Game Claimer",
       subtitle: "Auto-claim free games on Epic, Steam, GOG, IndieGala & Prime",
@@ -661,8 +770,8 @@ window.KURIZU = {
           title: "32 Motion Presets, Color-Match Flood Fill & Sprite Sheet Exporter",
           added: [
             "Expanded preset library to 32 procedural motions including breathe, hair flutter, jelly bounce, flame flicker, and heartbeat",
-            "Smart tolerance flood-fill bucket and feathered falloff brush for seamless limb/hair zones",
-            "Seamless loop exporter for sprite sheets, PNG frame zips, and WebM/MP4 video clips",
+            "Smart tolerance flood-fill bucket and feathered falloff brush for clean limb/hair zones",
+            "Loop exporter for sprite sheets, PNG frame zips, and WebM/MP4 video clips",
           ],
           changed: [
             "Upgraded WebGL2 displacement shader with Gaussian rubber-sheet weight falloff so painted edges never tear pixels",
