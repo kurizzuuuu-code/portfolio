@@ -5986,6 +5986,8 @@ body.is-desktop-os {
   max-height: 100vh !important;
   max-height: 100dvh !important;
   overflow: hidden !important;
+  background-color: #240842 !important;
+  background-image: none !important;
 }
 
 /* Pause background wallpaper animations while the 3D game modal is open */
@@ -5994,9 +5996,9 @@ body:has(#gameDialog[open]) .os-bg-grid {
   animation-play-state: paused !important;
 }
 
-body.is-desktop-os > main > .hero,
-body.is-desktop-os > main > .section,
-body.is-desktop-os > .footer {
+body.is-desktop-os main > .hero,
+body.is-desktop-os main > .section,
+body.is-desktop-os .footer {
   display: none !important;
 }
 
@@ -6005,6 +6007,9 @@ body.is-desktop-os > .footer {
   inset: 0 0 var(--taskbar-h, 54px) 0;
   z-index: 6;
   overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
   background:
     radial-gradient(circle at 75% 24%, rgba(255, 110, 199, 0.22), transparent 42%),
     radial-gradient(circle at 22% 78%, rgba(168, 85, 247, 0.28), transparent 48%),
@@ -7005,9 +7010,32 @@ body.is-resizing-win iframe {
 /* ============================================================
    MOBILE PHONE & TABLET RESPONSIVE DESKTOP OS (<= 860px)
    ============================================================ */
+@media (pointer: coarse) {
+  .os-bg-orb {
+    filter: none !important;
+    will-change: auto !important;
+    opacity: 0.32;
+  }
+  .os-bg-grid,
+  .os-bg-cloud {
+    will-change: auto !important;
+  }
+}
+
 @media (max-width: 860px) {
   .os-desktop {
     inset: 0 0 var(--taskbar-h, 52px) 0;
+  }
+
+  /* Prevent mobile/tablet Brave & Chromium GPU blur-layer glitches that can turn the wallpaper solid pink */
+  .os-bg-orb {
+    filter: none !important;
+    will-change: auto !important;
+    opacity: 0.32;
+  }
+  .os-bg-grid,
+  .os-bg-cloud {
+    will-change: auto !important;
   }
 
   .os-desktop::after {

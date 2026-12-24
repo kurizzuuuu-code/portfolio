@@ -2052,10 +2052,13 @@
     isActive: () => active
   };
 
-  // Start preloading the 3D room IMMEDIATELY during the BIOS boot + Welcome screens so it's ready the instant you reach the desktop!
-  window.setTimeout(() => {
-    if (!initialized && !initPromise) {
-      initScene().catch(() => {});
-    }
-  }, 150);
+  // Start preloading the 3D room on desktop only (skip auto-preload on phones/tablets so mobile browsers don't spike GPU/RAM memory)
+  const isTouchOrSmallScreen = window.innerWidth <= 900 || (window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+  if (!isTouchOrSmallScreen) {
+    window.setTimeout(() => {
+      if (!initialized && !initPromise) {
+        initScene().catch(() => {});
+      }
+    }, 150);
+  }
 })();

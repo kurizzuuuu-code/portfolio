@@ -310,19 +310,19 @@ window.KURIZU = {
       ],
       links: [
         {
-          label: "download APK (36.6 MB)",
+          label: "download APK v1.2.3 (35.6 MB)",
           icon: "download",
-          url: "assets/downloads/Kizuna.apk",
-          download: "Kizuna.apk",
+          url: "assets/downloads/Kizuna.apk?v=1.2.3",
+          download: "Kizuna-v1.2.3.apk",
           primary: true,
         },
       ],
       devlogs: [
         {
-          version: "v1.0.0",
+          version: "v1.2.3",
           tag: "latest · direct apk",
           date: "Dec 2026",
-          summary: "Direct Android APK release with Mihon/Keiyoushi extension support, manhwa-safe reader, and live download queue.",
+          summary: "Latest Android APK release (v1.2.3) with Mihon/Keiyoushi extension support, manhwa-safe reader, and live download queue.",
           added: [
             "Native Kotlin + Jetpack Compose shelf, detail view, reader, downloads tab, updates, and history",
             "Built-in MangaDex + local CBZ/folder reader + Mihon/Tachiyomi 1.6 extension compatibility",
